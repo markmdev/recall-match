@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "SP001-0026",
+    "SP003-0002"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "The error is not related to any serial numbers or LOT numbers. The error is limited to the software module cSRS in combination with cMotion module"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

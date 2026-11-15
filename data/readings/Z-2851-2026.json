@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "Quantum 4Front 2HD"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Version: 2.0.11 (new version: 2.0.13); code text lists only product name, 0060650920020*2, K143383, D246699, 41875, ITI, no lot or serial list"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

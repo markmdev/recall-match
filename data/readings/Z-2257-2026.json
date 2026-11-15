@@ -1,0 +1,23 @@
+{
+ "products": [
+  {
+   "models": [
+    "405637",
+    "405707"
+   ],
+   "all": false,
+   "ids": [
+    "B01V160D",
+    "B01V241D",
+    "B01V265D",
+    "B02V183D",
+    "B02V230D"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,66 @@
+// The whole matcher: is this unit (a model and a lot or serial) named by this recall?
+//   "yes"    the recall names the unit
+//   "check"  the recall names the model, but its list can't decide the unit: a person looks
+//   "no"     the recall doesn't name it
+// Code reads the recall's text where it can. Where it says it can't (parse's flags), a model's reading of the text
+// is used, and code has already checked that every id in that reading is written in the text.
+import { bare, computable, gtinOk, has, inRange, isDate, match, norm, parse, versioned } from "./parse.js";
+
+/** The same question asked of a model's reading: { products: [{ models, all, ids, ranges, condition }], short }. */
+function matchReading(reading, recall, model, ident) {
+  const products = reading.products;
+  let mine = products.filter((p) => (p.models ?? []).some((m) => has(String(m), model) || has(model, String(m))));
+  if (!mine.length) {
+    if (!has(recall.desc, model) && !has(recall.code, model)) return "no";
+    mine = products.filter((p) => !(p.models ?? []).length);
+    if (!mine.length) mine = products;
+  }
+  const i = norm(ident);
+  const listed = (p) => (p.ids ?? []).some((x) => norm(x) === i);
+  let out = "no";
+  for (const p of mine) {
+    if (listed(p)) return "yes";
+    if (bare(i).length >= 5 && (p.ids ?? []).some((x) => bare(x) === bare(i))) return "yes";
+    const ranges = (p.ranges ?? []).filter((r) => r && typeof r === "object" && !Array.isArray(r)).map((r) => [String(r.from ?? ""), String(r.to ?? "")]);
+    if (ranges.some(([a, z]) => inRange(i, a, z))) return "yes";
+    if (ranges.some(([a, z]) => !computable(a, z))) out = "check";
+    if (p.all && !p.condition && !versioned(recall.desc)) return "yes";
+    if (p.condition || p.all || !((p.ids ?? []).length || (p.ranges ?? []).length)) out = "check";
+  }
+  if (out === "no" && products.some(listed)) out = "check";
+  return out;
+}
+
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+
+/** The id is in the recall's own text, and the recall names the model: never answer "no" to that. */
+function written(recall, model, ident) {
+  if (gtinOk(ident) || isDate(ident) || !has(recall.code + " " + recall.desc, model)) return false;
+  return new RegExp(`(?<![A-Za-z0-9])0*${escape(ident.replace(/^0+/, "") || ident)}(?![A-Za-z0-9])`, "iu").test(recall.code);
+}
+
+const ORDER = { no: 0, check: 1, yes: 2 };
+
+/**
+ * recall: { code, desc }, the recall's lot and serial text and its product description.
+ * reading: a model's reading of the text, or null when there is none. It is used only where code flags the text.
+ * parsed: parse(recall.code, recall.desc), when the caller has it already.
+ * Returns { answer, by }: by says who read the text.
+ */
+export function decide(recall, model, ident, reading = null, parsed = parse(recall.code, recall.desc)) {
+  let answer = match(parsed, model, ident), by = "code";
+  if (parsed.flags.length) {
+    if (!reading) {
+      // Code can't be trusted with this text and nobody else has read it: a model the recall names goes to a person.
+      if (answer === "no" && has(recall.code + " " + recall.desc, model)) answer = "check";
+      by = "code, unsure";
+    } else {
+      const theirs = matchReading(reading, recall, model, ident);
+      if (reading.short) { answer = theirs; by = "model"; }
+      // A long list was shortened for the model, so it saw the text's shape and code saw every id: take the stronger.
+      else { answer = ORDER[theirs] > ORDER[answer] ? theirs : answer; by = "model and code"; }
+    }
+  }
+  if (answer === "no" && written(recall, model, ident)) return { answer: "check", by: by + ", then found in the text" };
+  return { answer, by };
+}

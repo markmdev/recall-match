@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "uMI 780"
+   ],
+   "all": false,
+   "ids": [
+    "300098"
+   ],
+   "ranges": [],
+   "condition": "Serial Number/Software: 300098/R001. 19.0.1812568"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,34 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1781"
+   ],
+   "all": false,
+   "ids": [
+    "NG2665223H",
+    "NG2748200H",
+    "NG2748664H",
+    "NG2755237H",
+    "NG2716176H",
+    "NG3547582H"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "MMT-1782"
+   ],
+   "all": false,
+   "ids": [
+    "NG2768190H"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

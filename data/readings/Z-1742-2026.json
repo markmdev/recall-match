@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1880",
+    "MMT-1881",
+    "MMT-1882",
+    "MMT-1890",
+    "MMT-1891",
+    "MMT-1892"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Coverage depends on UDI-DI/GTIN and user guide name/part-version listing, not lots or serials: pumps supplied with MiniMed 770G user guides (M010831C001 1; M984970A002 1, M978700A002 1, M030281C001 3, M030281C002 1, M811470A261 2, M984970A004 1, M020090C001 3, M020090C002 1, M020090C003 1, M998590A012 2, M998590A003 1, M998590A004 1; M000039C021 1, M811470A021 2)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

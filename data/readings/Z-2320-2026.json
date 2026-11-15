@@ -1,0 +1,30 @@
+{
+ "products": [
+  {
+   "models": [
+    "P10P-001"
+   ],
+   "all": false,
+   "ids": [
+    "2230714",
+    "2230709"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "P30P-001x01"
+   ],
+   "all": false,
+   "ids": [
+    "2230254"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

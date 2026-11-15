@@ -1,0 +1,42 @@
+{
+ "products": [
+  {
+   "models": [
+    "REA4001-01",
+    "REA4002-01",
+    "REA4007-01",
+    "REA4011-01",
+    "REA4019-01",
+    "REA4020-01",
+    "REA4025-01",
+    "REA4031-01",
+    "REA4054-01",
+    "REA4066-01",
+    "REA4081-01",
+    "REA4081-40",
+    "REA4081-43",
+    "REA4089-01",
+    "REA4094-01",
+    "REA4094-01RX",
+    "REA4203-01",
+    "REA4211-01",
+    "REA4H01-01",
+    "REA4H01-40",
+    "REA4H01-43",
+    "REA4i03-01",
+    "REA4i03-02",
+    "REA4i04-00",
+    "REA4i81-11",
+    "REA4i82-11",
+    "REA4i82-12"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Device serial numbers: Prefixes \"TB\" or \"TA\" followed by a seven-digit numeric sequence. Owner's Booklets: REA4TVH03 Rev 57 and prior, REA4TVH35 Rev 51 and prior, REA4TVH35S Rev 51 and prior, REA4RLN03 Rev 52 and prior, REA4RLN35 Rev 52 and prior, REA4ITV03 Rev 55 and prior, REA4UKT03 Rev 55 and prior, REA4LAT03 Rev 51 and prior, REA4AUT03 Rev 58 and prior"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,45 @@
+{
+ "products": [
+  {
+   "models": [
+    "R8HALF1B",
+    "R8HALF1H",
+    "R8HALF2B",
+    "R8HALF2H",
+    "R8HALF3B",
+    "R8HALF3H",
+    "R8HALF4B",
+    "R8HALF4H",
+    "R8HALF5B",
+    "R8HALF5H",
+    "R8HALF6B",
+    "R8HALF6H",
+    "R8HALFSETB",
+    "R8HALFSETH",
+    "S8HALF1H",
+    "S8HALF2B",
+    "S8HALF2H",
+    "S8HALF3B",
+    "S8HALF3H",
+    "S8HALF4B",
+    "S8HALF4H",
+    "S8HALF5B",
+    "S8HALF5H",
+    "S8HALF6H",
+    "S8HALFSETH",
+    "U8HALF3B",
+    "U8HALF3H",
+    "U8HALF4H",
+    "U8HALF5H",
+    "U8HALF6H"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All serial numbers are affected that were manufactured with Xenolite 800 attenuation material from 01/16/2025 to 01/21/2026."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,148 @@
+{
+ "products": [
+  {
+   "models": [
+    "CT5500T"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ALL LOT NUMBERS LESS THAN OR EQUAL TO 22GASN045"
+  },
+  {
+   "models": [
+    "CT5502T"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ALL LOT NUMBERS LESS THAN OR EQUAL TO 22GASN044"
+  },
+  {
+   "models": [
+    "CT5503T"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ALL LOT NUMBERS LESS THAN OR EQUAL TO 22GASN036"
+  },
+  {
+   "models": [
+    "CT5504T"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ALL LOT NUMBERS LESS THAN OR EQUAL TO 22EASN004"
+  },
+  {
+   "models": [
+    "CT5505T"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ALL LOT NUMBERS LESS THAN OR EQUAL TO 22GASN043"
+  },
+  {
+   "models": [
+    "DP5001GT"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ALL LOT NUMBERS LESS THAN OR EQUAL TO 22GASN033"
+  },
+  {
+   "models": [
+    "DP5002GT"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ALL LOT NUMBERS LESS THAN OR EQUAL TO 22EASN020"
+  },
+  {
+   "models": [
+    "DP5003GT"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ALL LOT NUMBERS LESS THAN OR EQUAL TO 22GASN020"
+  },
+  {
+   "models": [
+    "DP5004GT"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ALL LOT NUMBERS LESS THAN OR EQUAL TO 22BASN087"
+  },
+  {
+   "models": [
+    "CT5500TS"
+   ],
+   "all": false,
+   "ids": [
+    "21KAS095"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CT5502TS"
+   ],
+   "all": false,
+   "ids": [
+    "21KAS059"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CT5503TS"
+   ],
+   "all": false,
+   "ids": [
+    "21KAS106",
+    "21LAS004",
+    "21LAS017"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CT5504TS"
+   ],
+   "all": false,
+   "ids": [
+    "21KAS064",
+    "21KAS072",
+    "21KAS109"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CT5505TS"
+   ],
+   "all": false,
+   "ids": [
+    "21KAS019",
+    "21KAS031"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,161 @@
+{
+ "products": [
+  {
+   "models": [
+    "722063",
+    "722221"
+   ],
+   "all": false,
+   "ids": [
+    "122",
+    "64",
+    "121",
+    "181",
+    "3",
+    "172"
+   ],
+   "ranges": [],
+   "condition": "Software Versions: R2.1.10 and R2.2.10"
+  },
+  {
+   "models": [
+    "722064",
+    "722222",
+    "722280"
+   ],
+   "all": false,
+   "ids": [
+    "209",
+    "238",
+    "6",
+    "332",
+    "111",
+    "222",
+    "224",
+    "235",
+    "106"
+   ],
+   "ranges": [],
+   "condition": "Software Versions: R2.1.10 and R2.2.10"
+  },
+  {
+   "models": [
+    "722227"
+   ],
+   "all": false,
+   "ids": [
+    "265",
+    "135",
+    "199",
+    "151",
+    "183",
+    "191",
+    "174",
+    "171"
+   ],
+   "ranges": [],
+   "condition": "Software Versions: R2.1.10 and R2.2.10"
+  },
+  {
+   "models": [
+    "722228",
+    "722281"
+   ],
+   "all": false,
+   "ids": [
+    "67",
+    "524",
+    "33",
+    "304",
+    "345",
+    "69"
+   ],
+   "ranges": [],
+   "condition": "Software Versions: R2.1.10 and R2.2.10"
+  },
+  {
+   "models": [
+    "722067",
+    "722225"
+   ],
+   "all": false,
+   "ids": [
+    "221",
+    "42",
+    "21",
+    "104",
+    "153",
+    "286"
+   ],
+   "ranges": [],
+   "condition": "Software Versions: R2.1.10 and R2.2.10"
+  },
+  {
+   "models": [
+    "722068",
+    "722226"
+   ],
+   "all": false,
+   "ids": [
+    "547",
+    "467",
+    "451",
+    "125",
+    "127",
+    "558"
+   ],
+   "ranges": [],
+   "condition": "Software Versions: R2.1.10 and R2.2.10"
+  },
+  {
+   "models": [
+    "722078",
+    "722223"
+   ],
+   "all": false,
+   "ids": [
+    "302",
+    "585",
+    "39",
+    "122",
+    "46",
+    "50",
+    "127",
+    "167",
+    "324",
+    "2"
+   ],
+   "ranges": [],
+   "condition": "Software Versions: R2.1.10 and R2.2.10"
+  },
+  {
+   "models": [
+    "722079",
+    "722224",
+    "722282"
+   ],
+   "all": false,
+   "ids": [
+    "1023",
+    "645",
+    "704145",
+    "704089",
+    "704237",
+    "1383",
+    "704142",
+    "704200",
+    "1229",
+    "450",
+    "731",
+    "122",
+    "97",
+    "7"
+   ],
+   "ranges": [],
+   "condition": "Software Versions: R2.1.10 and R2.2.10"
+  }
+ ],
+ "short": false,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "PIG1260T"
+   ],
+   "all": false,
+   "ids": [
+    "0001623320",
+    "0001623069"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

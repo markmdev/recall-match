@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "8100E1-ST-US",
+    "8100E1-US",
+    "8100EP1",
+    "8100EP1-ST",
+    "8100EP1-ST-US",
+    "8100EP1-US",
+    "8100EP1R"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All units with CO2 option SN beginning with 424, 125, 225, 325, 425, 126, 226, 326, 426, date range 2024-1st qt 2026"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,78 @@
+{
+ "products": [
+  {
+   "models": [
+    "5625150",
+    "5625200",
+    "5625240",
+    "5625300",
+    "5626120",
+    "5626150",
+    "5626200",
+    "5626240"
+   ],
+   "all": false,
+   "ids": [
+    "REKS1082",
+    "REKS2493",
+    "REKU1654",
+    "REKV2899",
+    "REKX0416",
+    "REKY1371",
+    "REKZ0520",
+    "REKQ3365",
+    "REKR0913",
+    "REKR3442",
+    "REKS3566",
+    "REKT3039",
+    "REKV0934",
+    "REKW2112",
+    "REKX1756",
+    "REKY1379",
+    "REKZ2330",
+    "RELP1350",
+    "REKS1561",
+    "REKU1624",
+    "REKW1234",
+    "REKY0255",
+    "REKY2419",
+    "RELP2149",
+    "REKQ1106",
+    "REKS1554",
+    "REKW1239",
+    "REKY1363",
+    "RELN2943",
+    "REKU1592",
+    "REKW0662",
+    "REKY2397",
+    "REKQ3359",
+    "REKS3561",
+    "REKW0658",
+    "REKY1388",
+    "RELP1359",
+    "REKW1244",
+    "REKY0237",
+    "REKR2191",
+    "REKU1680",
+    "REKW1230",
+    "REKY0250"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "5766200"
+   ],
+   "all": false,
+   "ids": [
+    "REKT1903"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

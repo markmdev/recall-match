@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-551",
+    "MMT-751"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial list stated; coverage identified only by UDI-DI and user guide versions: MiniMed 530G user guides MP6026081-012DOC, MP6025813-013DOC, MP6025813-014DOC"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

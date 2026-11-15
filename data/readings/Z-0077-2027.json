@@ -1,0 +1,20 @@
+{
+ "products": [
+  {
+   "models": [
+    "49332"
+   ],
+   "all": false,
+   "ids": [
+    "GL25271CXA",
+    "GL25296CXA",
+    "GL26076CXA"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

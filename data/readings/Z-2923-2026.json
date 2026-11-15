@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "MSC351400AN"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots produced between 05/20/2025 and 05/8/2026"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

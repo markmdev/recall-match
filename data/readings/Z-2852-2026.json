@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "4Front"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Version: 2.0.11, new version: 2.0.13; Lot Code: 4Front 0060650920003*5 K143383 D246699 41875 ITI (no specific lots or serials listed)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

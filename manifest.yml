@@ -1,0 +1,66 @@
+modules:
+  jira:globalPage:
+    - key: recall-match
+      resource: main
+      resolver:
+        function: resolver
+      title: Recall Match
+  consumer:
+    - key: jobs
+      queue: jobs
+      function: job
+  scheduledTrigger:
+    - key: weekly-check
+      function: weekly
+      interval: week
+  sql:
+    - key: main
+      engine: mysql
+  function:
+    - key: resolver
+      handler: index.handler
+      timeoutSeconds: 55
+    - key: job
+      handler: index.job
+      timeoutSeconds: 900
+    - key: weekly
+      handler: index.weekly
+      timeoutSeconds: 900
+resources:
+  - key: main
+    path: ui/dist
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - manage:jira-configuration
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - manage:servicedesk-customer
+    - read:cmdb-schema:jira
+    - read:cmdb-object:jira
+    - read:cmdb-type:jira
+    - read:cmdb-attribute:jira
+    - read:cmdb-icon:jira
+    - write:cmdb-schema:jira
+    - delete:cmdb-schema:jira
+    - write:cmdb-type:jira
+    - write:cmdb-attribute:jira
+    - write:cmdb-object:jira
+  external:
+    fetch:
+      backend:
+        - api.fda.gov
+  content:
+    styles:
+      - unsafe-inline
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 1024
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/ce99a647-8625-4d53-a90d-a56d097971c0
+  package:
+    extraFiles:
+      - recalls/*

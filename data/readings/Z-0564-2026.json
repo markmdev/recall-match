@@ -1,0 +1,29 @@
+{
+ "products": [
+  {
+   "models": [
+    "06 0402"
+   ],
+   "all": false,
+   "ids": [
+    "22A4541",
+    "22G4485",
+    "22K4018",
+    "23A4160",
+    "23C4340",
+    "23F4168",
+    "23F4169",
+    "23H4107",
+    "23I4055",
+    "23J4039",
+    "24E4129",
+    "24F4189"
+   ],
+   "ranges": [],
+   "condition": "All Lots produced from 01AUG2020 to 28FEB2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

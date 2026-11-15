@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "M08474"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lot numbers distributed beginning on 4/28/2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

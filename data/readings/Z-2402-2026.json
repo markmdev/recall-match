@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "CSK-TC10",
+    "CSK-TC10-3M",
+    "CSK-TC15",
+    "CSK-TC15-3M",
+    "CSK-TC20",
+    "CSK-TC5",
+    "CSK-TC5-3M"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

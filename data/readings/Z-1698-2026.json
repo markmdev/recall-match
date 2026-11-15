@@ -1,0 +1,47 @@
+{
+ "products": [
+  {
+   "models": [
+    "420194",
+    "420194-08"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "420194",
+    "420194-10"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "420194",
+    "420194-12"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "420194",
+    "420194-13"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 549,
+ "model": "sonnet"
+}

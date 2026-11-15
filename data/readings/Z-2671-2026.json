@@ -1,0 +1,51 @@
+{
+ "products": [
+  {
+   "models": [
+    "4825"
+   ],
+   "all": false,
+   "ids": [
+    "21G6S",
+    "22JHV",
+    "23H03",
+    "23J05",
+    "24DBV",
+    "24NGG",
+    "25ADG",
+    "E21D31",
+    "E21JWM",
+    "E23FVD"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "4826"
+   ],
+   "all": false,
+   "ids": [
+    "21HVX",
+    "22ELB",
+    "23G31",
+    "23H04",
+    "23HWL",
+    "23J06",
+    "24DBW",
+    "24MNP",
+    "24NGF",
+    "25ADF",
+    "E21D32",
+    "E21F04",
+    "E21JFA",
+    "E21KHK"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

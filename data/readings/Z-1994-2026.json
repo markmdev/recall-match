@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "010.0304"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Article 010.0304. UDI: (01)07630031779977(11)YYMMDD(10)XXXXX. Project Numbers: 28000US_00811_00_b00, 28000US_00811_01_b00, 28000US_00426_00_b00, 28000US_00449_00_b00, 28000US_01266_00_b00. No lot or serial list given; coverage identified by article number and project numbers."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "KD-VC431Q-0730",
+    "N5391610",
+    "N5391630",
+    "N5777930"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Lots with a valid expiration date"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

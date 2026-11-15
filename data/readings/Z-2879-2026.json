@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "SC-2317-50",
+    "SC-2317-70"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All unused products."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

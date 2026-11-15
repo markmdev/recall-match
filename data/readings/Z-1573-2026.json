@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "VS100",
+    "901029"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Serial Numbers: Refer to attached Affected Product Table; Software version 3.2.0.1"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

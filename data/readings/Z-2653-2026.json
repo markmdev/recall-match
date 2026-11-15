@@ -1,0 +1,28 @@
+{
+ "products": [
+  {
+   "models": [
+    "DDCP",
+    "4DCFN",
+    "4DCFS",
+    "4DFEN",
+    "6DCFN",
+    "6DCFS",
+    "6DFEN",
+    "8DCFN",
+    "8DCFS",
+    "8DFEN",
+    "10DCFN",
+    "10DCFS",
+    "10DFEN"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial numbers stated; only product numbers and UDI-DI codes listed"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

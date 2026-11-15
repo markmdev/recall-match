@@ -1,0 +1,40 @@
+{
+ "products": [
+  {
+   "models": [
+    "BMT1104STL"
+   ],
+   "all": false,
+   "ids": [
+    "11650679"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "BMET1104TL"
+   ],
+   "all": false,
+   "ids": [
+    "11654764"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "BMT1104CATL"
+   ],
+   "all": false,
+   "ids": [
+    "11650887"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

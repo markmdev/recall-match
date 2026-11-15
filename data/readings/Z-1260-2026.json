@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "Menopause Test Cassette (Urine)"
+   ],
+   "all": false,
+   "ids": [
+    "GT-FSH 20251601"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

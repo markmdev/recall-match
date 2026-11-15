@@ -1,0 +1,35 @@
+{
+ "products": [
+  {
+   "models": [
+    "1004004",
+    "1010750",
+    "1012676",
+    "1012719",
+    "1013655",
+    "1013656",
+    "1013501",
+    "1013700",
+    "1014081",
+    "1014801",
+    "1014811",
+    "1014813",
+    "1014936",
+    "1016911",
+    "1016912",
+    "1016913",
+    "1016914",
+    "1018075",
+    "1018077",
+    "1018078"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All affected pump models and serial numbers may be affected. Pump serial numbers with frequent false-positive occlusion alarms to be exchanged: (long serial list, 1198599 through 1654055, not enumerated here)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

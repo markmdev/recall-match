@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "LCB007"
+   ],
+   "all": false,
+   "ids": [
+    "260810",
+    "260810A",
+    "261106",
+    "270116"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

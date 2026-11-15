@@ -1,0 +1,20 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1809",
+    "MMT-1810",
+    "MMT-1859",
+    "MMT-1860",
+    "MMT-1867"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Code information lists only UDI-DI/GTINs and user guide part-versions (M000187C022 1, M000186C002 1, etc.), no lot or serial numbers; coverage not stated by lot/serial"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

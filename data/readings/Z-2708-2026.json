@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "400115A"
+   ],
+   "all": false,
+   "ids": [
+    "11655174",
+    "11655183",
+    "11655185",
+    "11659131"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

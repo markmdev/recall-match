@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "IN-28000",
+    "IN-10500",
+    "IN-10600",
+    "IN-16400",
+    "IN-16100",
+    "IN-28050"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

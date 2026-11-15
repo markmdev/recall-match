@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "LVP-SW-0005"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software versions 5.10.2 and prior."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

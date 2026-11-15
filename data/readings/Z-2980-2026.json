@@ -1,0 +1,43 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1711"
+   ],
+   "all": false,
+   "ids": [
+    "NG2660048H",
+    "NG2663343H",
+    "NG3015306H"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "MMT-1712"
+   ],
+   "all": false,
+   "ids": [
+    "NG2628486H",
+    "NG2758213H",
+    "NG2999651H",
+    "NG3349198H",
+    "NG3351719H",
+    "NG2678842H",
+    "NG2831821H",
+    "NG2831546H",
+    "NG2932027H",
+    "NG3049657H",
+    "NG3033094H",
+    "NG2831538H",
+    "NG3738739H"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

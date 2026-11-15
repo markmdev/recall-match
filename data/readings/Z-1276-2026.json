@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "KD-V431M-0730",
+    "N1090530",
+    "N1090510",
+    "N5412030"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Lots with a valid expiration date"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

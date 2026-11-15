@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "6543-6-519"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lot numbers used prior to the correction date of May 8, 2026 are impacted."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

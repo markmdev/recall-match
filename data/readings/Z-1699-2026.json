@@ -1,0 +1,43 @@
+{
+ "products": [
+  {
+   "models": [
+    "420278-04"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "420278-06"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "420278-07"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "420278-09"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 115,
+ "model": "sonnet"
+}

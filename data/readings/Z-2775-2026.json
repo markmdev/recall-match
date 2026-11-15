@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "KB100",
+    "KB100AA"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Revisions v4.2.0 and v4.1.3"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

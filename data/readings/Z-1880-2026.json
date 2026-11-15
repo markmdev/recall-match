@@ -1,0 +1,81 @@
+{
+ "products": [
+  {
+   "models": [
+    "DYNJ0101278F"
+   ],
+   "all": false,
+   "ids": [
+    "22CDB133",
+    "22EDA975",
+    "22FDA831",
+    "22HDC403",
+    "21ADC024",
+    "21CDA355",
+    "21EDA527",
+    "21GDC529",
+    "21IDA040",
+    "21IDA786",
+    "21JDB214",
+    "21KDC443",
+    "22ADC117",
+    "22GDA789"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ0101278G"
+   ],
+   "all": false,
+   "ids": [
+    "22KDB109",
+    "22LDA476",
+    "23CDA805",
+    "23DDB546",
+    "23EDC278",
+    "23FDC023",
+    "23JDA625",
+    "23KDB893",
+    "24ADB642",
+    "24BDB842",
+    "24CDB908",
+    "24GDA043",
+    "24IDA026",
+    "23HDC100"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ0101278I"
+   ],
+   "all": false,
+   "ids": [
+    "24JDC169",
+    "25AME306",
+    "25AMI354",
+    "25BMG147",
+    "25BMG147A"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ56262"
+   ],
+   "all": false,
+   "ids": [
+    "24ABO125"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

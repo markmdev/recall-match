@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "OME6000U"
+   ],
+   "all": false,
+   "ids": [
+    "77UBV500003",
+    "77UBV500004",
+    "77UBV500005",
+    "77UBV500006",
+    "77UBV500010"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

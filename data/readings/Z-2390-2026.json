@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "SAC-01218-B",
+    "SAC-01218-C",
+    "SAC-01618-B"
+   ],
+   "all": false,
+   "ids": [
+    "33F26C0515",
+    "33F26C0517",
+    "33F26C0518"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

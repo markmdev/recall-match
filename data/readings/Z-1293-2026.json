@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "KD-401Q-0320",
+    "5856630"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Lots with a valid expiration date"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

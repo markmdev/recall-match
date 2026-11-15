@@ -1,0 +1,52 @@
+{
+ "products": [
+  {
+   "models": [
+    "K12T-04270A"
+   ],
+   "all": false,
+   "ids": [
+    "T2643938",
+    "T2728112",
+    "T2783917",
+    "T2806210",
+    "T2811252"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "K12T-07956"
+   ],
+   "all": false,
+   "ids": [
+    "K2618155",
+    "K2618156"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "K12T-10922B"
+   ],
+   "all": false,
+   "ids": [
+    "T2851185",
+    "T2876341",
+    "T2990792",
+    "T3063197",
+    "T3070788",
+    "T3165727",
+    "T3223759",
+    "T3312055"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,45 @@
+{
+ "products": [
+  {
+   "models": [
+    "000-0241"
+   ],
+   "all": false,
+   "ids": [
+    "C02RP36YG8WP",
+    "C02QPCF5G8WN"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "000-0250"
+   ],
+   "all": false,
+   "ids": [
+    "C02RF44TG8WN",
+    "C02QW25RG8WL",
+    "C02QH355G8WM",
+    "C02S22N9G8WP"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "000-0249"
+   ],
+   "all": false,
+   "ids": [
+    "C02RQ3FUG8WN",
+    "C02R4451G8WN"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

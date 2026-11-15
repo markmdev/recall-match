@@ -1,0 +1,23 @@
+{
+ "products": [
+  {
+   "models": [
+    "07 7121"
+   ],
+   "all": false,
+   "ids": [
+    "23J4038",
+    "24B4194",
+    "24B4195",
+    "24D4020",
+    "24H4128",
+    "24J4337"
+   ],
+   "ranges": [],
+   "condition": "All Lots produced from 01AUG2023 to 28FEB2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

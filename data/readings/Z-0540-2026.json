@@ -1,0 +1,39 @@
+{
+ "products": [
+  {
+   "models": [
+    "M80 SB008"
+   ],
+   "all": false,
+   "ids": [
+    "EBL10B13C"
+   ],
+   "ranges": [
+    {
+     "from": "EBL10112",
+     "to": "EBL10115"
+    },
+    {
+     "from": "EBL10051",
+     "to": "EBL10053"
+    },
+    {
+     "from": "EBL10055",
+     "to": "EBL10058"
+    },
+    {
+     "from": "EBL10064",
+     "to": "EBL10073"
+    },
+    {
+     "from": "EBL10075",
+     "to": "EBL10109"
+    }
+   ],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

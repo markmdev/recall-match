@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "120031"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Units operating with firmware version 1.26.2"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

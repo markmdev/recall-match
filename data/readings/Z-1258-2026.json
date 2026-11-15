@@ -1,0 +1,38 @@
+{
+ "products": [
+  {
+   "models": [],
+   "all": false,
+   "ids": [
+    "2024032508",
+    "2024071602",
+    "2024102108"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "URS-5"
+   ],
+   "all": false,
+   "ids": [
+    "2025043007"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [],
+   "all": false,
+   "ids": [
+    "2024013122"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

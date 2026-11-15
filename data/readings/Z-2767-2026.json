@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "3mensio Workstation (Vascular Fenestrated)"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Version 10.7, including 10.7 SP1, 10.7 SP2, 10.7 SP3, 10.7 SP4, 10.7 SP5"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

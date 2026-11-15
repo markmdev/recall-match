@@ -1,0 +1,39 @@
+{
+ "products": [
+  {
+   "models": [
+    "4842"
+   ],
+   "all": false,
+   "ids": [
+    "25AJH",
+    "25KMA",
+    "25MSC"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "4695"
+   ],
+   "all": false,
+   "ids": [
+    "24N17",
+    "25BBJ",
+    "25DMH",
+    "25FBR",
+    "24KLV",
+    "25AGZ",
+    "25D10",
+    "25GJM",
+    "25KBF"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

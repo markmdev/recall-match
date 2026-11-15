@@ -1,0 +1,67 @@
+{
+ "products": [
+  {
+   "models": [
+    "4044EG-1"
+   ],
+   "all": false,
+   "ids": [
+    "6141992",
+    "6156228"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "4080P-2"
+   ],
+   "all": false,
+   "ids": [
+    "6141999",
+    "6142000",
+    "6147906"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "4084P-1"
+   ],
+   "all": false,
+   "ids": [
+    "6147907"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "4080PE"
+   ],
+   "all": false,
+   "ids": [
+    "6131839"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "4080PG"
+   ],
+   "all": false,
+   "ids": [
+    "6131838",
+    "6142001",
+    "6142002"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,434 @@
+{
+ "products": [
+  {
+   "models": [
+    "ASK-44063-NS"
+   ],
+   "all": false,
+   "ids": [
+    "33F25F0100"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-45052-NS"
+   ],
+   "all": false,
+   "ids": [
+    "33F24L0864"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-45541-MHBV"
+   ],
+   "all": false,
+   "ids": [
+    "33F25D0410",
+    "33F26C0012",
+    "33S24A0690",
+    "33F25B0574"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-45552-RH"
+   ],
+   "all": false,
+   "ids": [
+    "33F25B0575",
+    "33F25D0361",
+    "33F25F0197",
+    "33F25K0373",
+    "33F25A0082"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-45552-CURVB"
+   ],
+   "all": false,
+   "ids": [
+    "33F25E0506",
+    "33F25E0833",
+    "33F26C0038",
+    "33S24B0518",
+    "33F24L0982"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-45552-CURVC"
+   ],
+   "all": false,
+   "ids": [
+    "33F25B0386",
+    "33F25D0381",
+    "33F25D0624",
+    "33F25E0765",
+    "33F25F0225",
+    "33F25H0602",
+    "33F26C0182",
+    "33F25B0390"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-45552-HPKB"
+   ],
+   "all": false,
+   "ids": [
+    "33F25D0454",
+    "33F25D0677",
+    "33F25E0834",
+    "33F25J0446",
+    "33F25M0172",
+    "33F26B0867",
+    "33S24A0586",
+    "33S24A1370",
+    "33F24F0097"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-45563-CURVB"
+   ],
+   "all": false,
+   "ids": [
+    "33F25C0339",
+    "33F25E0836",
+    "33F25A0321"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-35041-NH"
+   ],
+   "all": false,
+   "ids": [
+    "33F26B0140",
+    "33F25G0460"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-35052-NH"
+   ],
+   "all": false,
+   "ids": [
+    "33F25H0412",
+    "33F24L1080"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-35541-VPSC"
+   ],
+   "all": false,
+   "ids": [
+    "33F25C0449",
+    "33F25D0245",
+    "33F25H0501",
+    "33F24L1148"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-35552-CURVB"
+   ],
+   "all": false,
+   "ids": [
+    "33F25C0214",
+    "33F25E0511",
+    "33F25E0832",
+    "33F26C0120",
+    "33F26C0732",
+    "33F25C0373"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-35563-CURVB"
+   ],
+   "all": false,
+   "ids": [
+    "33F25C0337",
+    "33F26B0155",
+    "33F25D0453"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-35563-VPSB"
+   ],
+   "all": false,
+   "ids": [
+    "33F25C0395"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-45552-HPK1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25D0067",
+    "33F25D0243",
+    "33F25E0452",
+    "33F25E0658",
+    "33F25E0829",
+    "33F26B0891",
+    "33F26C0202",
+    "33S23K0168",
+    "33S24A0419",
+    "33S24A0523",
+    "33S24A1387",
+    "33F25K0317"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-45563-HPK1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25G0283",
+    "33F25H0626",
+    "33S24A0543",
+    "33F24D0497"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-45541-UOI1"
+   ],
+   "all": false,
+   "ids": [
+    "33F25H0411",
+    "33F25J0399",
+    "33S24A1368",
+    "33F26A0226"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-45541-VFH1"
+   ],
+   "all": false,
+   "ids": [
+    "33F25B0655",
+    "33F25E0573",
+    "33F25G0210",
+    "33F26A1533",
+    "33F26B0841",
+    "33F25G0584"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-45552-UOI1"
+   ],
+   "all": false,
+   "ids": [
+    "33F26A0227"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-45552-VFH1"
+   ],
+   "all": false,
+   "ids": [
+    "33F25D0362",
+    "33F25E0866",
+    "33F25J0226",
+    "33F25M0180",
+    "33F26A1455",
+    "33F25H0408"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-45563-UWH1"
+   ],
+   "all": false,
+   "ids": [
+    "33F25D0660",
+    "33F25J0227",
+    "33F24K0066"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-45541-CURVB"
+   ],
+   "all": false,
+   "ids": [
+    "33F25B0385",
+    "33F25D0250",
+    "33F25E0760",
+    "33F25J0336",
+    "33F25K0194",
+    "33F24L1115"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-45541-CURVC"
+   ],
+   "all": false,
+   "ids": [
+    "33F25B0507",
+    "33F25C0216",
+    "33F25E0761",
+    "33F25F0223",
+    "33F25G0362",
+    "33F25J0337",
+    "33F25E0762"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-45541-VPSC"
+   ],
+   "all": false,
+   "ids": [
+    "33F24L0390",
+    "33F24L1130",
+    "33F25C0247",
+    "33F25D0251",
+    "33F25D0380",
+    "33F25D0623",
+    "33F25E0764",
+    "33F25E0900",
+    "33F25F0224",
+    "33F25H0604",
+    "33F25J0445",
+    "33F26A1541",
+    "33F26B0460",
+    "33F26C0220",
+    "33F26C0717",
+    "33F25B0387"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-45552-VPSB"
+   ],
+   "all": false,
+   "ids": [
+    "33F25C0249",
+    "33F25D0253",
+    "33F25D0314",
+    "33F25D0382",
+    "33F24L0392"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DLX-45552-VPSC"
+   ],
+   "all": false,
+   "ids": [
+    "33F24L0939",
+    "33F25B0508",
+    "33F25D0254",
+    "33F25D0315",
+    "33F25D0383",
+    "33F25D0626",
+    "33F25E0581",
+    "33F25E0709",
+    "33F25E0835",
+    "33F25J0129",
+    "33F25J0257",
+    "33F25M0167",
+    "33F26B0712",
+    "33F26B0937",
+    "33F25B0388"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-35041-VPS"
+   ],
+   "all": false,
+   "ids": [
+    "33X25K0001",
+    "33F25E0425"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-05531-PK1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25C0641",
+    "33F25D0435",
+    "33F25E0646",
+    "33F25J0416",
+    "33F26B0711",
+    "33F25D0765"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

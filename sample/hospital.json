@@ -1,0 +1,4167 @@
+{
+ "name": "Sample hospital",
+ "made": "2026-11-15",
+ "units": [
+  {
+   "type": "Anesthesia workstation",
+   "maker": "Draeger",
+   "model": "Atlan A350",
+   "serial": "ASSH-0234",
+   "where": "OR 1",
+   "owner": "Anesthesia",
+   "placed": {
+    "recall": "Z-2207-2026",
+    "event": "98914",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20001"
+  },
+  {
+   "type": "Anesthesia workstation",
+   "maker": "Draeger",
+   "model": "Atlan A350",
+   "serial": "ASSH-0245",
+   "where": "OR 2",
+   "owner": "Anesthesia",
+   "placed": {
+    "recall": "Z-2207-2026",
+    "event": "98914",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20002"
+  },
+  {
+   "type": "Anesthesia workstation",
+   "maker": "Draeger",
+   "model": "Atlan A350",
+   "serial": "ASSN0188",
+   "where": "OR 3",
+   "owner": "Anesthesia",
+   "placed": {
+    "recall": "Z-2207-2026",
+    "event": "98914",
+    "expect": "yes",
+    "how": "on the list, written with no hyphen"
+   },
+   "tag": "BME-20003"
+  },
+  {
+   "type": "Anesthesia workstation",
+   "maker": "Draeger",
+   "model": "Atlan A350",
+   "serial": "ASSH-0244",
+   "where": "OR 4",
+   "owner": "Anesthesia",
+   "placed": {
+    "recall": "Z-2207-2026",
+    "event": "98914",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20004"
+  },
+  {
+   "type": "Anesthesia workstation",
+   "maker": "Draeger",
+   "model": "Atlan 350 XL",
+   "serial": "ASSL-0355",
+   "where": "OR 5",
+   "owner": "Anesthesia",
+   "placed": {
+    "recall": "Z-2208-2026",
+    "event": "98914",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20005"
+  },
+  {
+   "type": "Anesthesia workstation",
+   "maker": "Draeger",
+   "model": "Atlan 350 XL",
+   "serial": "ASSL-0362",
+   "where": "OR 6",
+   "owner": "Anesthesia",
+   "placed": {
+    "recall": "Z-2208-2026",
+    "event": "98914",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20006"
+  },
+  {
+   "type": "Anesthesia workstation",
+   "maker": "Draeger",
+   "model": "Atlan 350 XL",
+   "serial": "ASTA-0397",
+   "where": "OR 7",
+   "owner": "Anesthesia",
+   "placed": {
+    "recall": "Z-2208-2026",
+    "event": "98914",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20007"
+  },
+  {
+   "type": "Bladder scanner",
+   "maker": "Verathon",
+   "model": "BladderScan Prime Plus",
+   "serial": "B4097828",
+   "where": "4 East, room 404",
+   "owner": "Nursing",
+   "tag": "BME-20008"
+  },
+  {
+   "type": "Bladder scanner",
+   "maker": "Verathon",
+   "model": "BladderScan Prime Plus",
+   "serial": "B3986393",
+   "where": "4 East, room 418",
+   "owner": "Nursing",
+   "tag": "BME-20009"
+  },
+  {
+   "type": "Bladder scanner",
+   "maker": "Verathon",
+   "model": "BladderScan Prime Plus",
+   "serial": "B9603094",
+   "where": "5 West, room 508",
+   "owner": "Nursing",
+   "tag": "BME-20010"
+  },
+  {
+   "type": "Bladder scanner",
+   "maker": "Verathon",
+   "model": "BladderScan Prime Plus",
+   "serial": "B0768167",
+   "where": "5 West, room 517",
+   "owner": "Nursing",
+   "tag": "BME-20011"
+  },
+  {
+   "type": "Bladder scanner",
+   "maker": "Verathon",
+   "model": "BladderScan Prime Plus",
+   "serial": "B3930973",
+   "where": "PACU, bay 7",
+   "owner": "Nursing",
+   "tag": "BME-20012"
+  },
+  {
+   "type": "Bladder scanner",
+   "maker": "Verathon",
+   "model": "BladderScan Prime Plus",
+   "serial": "B4479020",
+   "where": "PACU, bay 7",
+   "owner": "Nursing",
+   "tag": "BME-20013"
+  },
+  {
+   "type": "Blood and fluid warmer",
+   "maker": "3M",
+   "model": "Ranger 245",
+   "serial": "91354",
+   "where": "OR 1",
+   "owner": "Anesthesia",
+   "tag": "BME-20014"
+  },
+  {
+   "type": "Blood and fluid warmer",
+   "maker": "3M",
+   "model": "Ranger 245",
+   "serial": "77342",
+   "where": "OR 2",
+   "owner": "Anesthesia",
+   "tag": "BME-20015"
+  },
+  {
+   "type": "Blood and fluid warmer",
+   "maker": "3M",
+   "model": "Ranger 245",
+   "serial": "47683",
+   "where": "OR 3",
+   "owner": "Anesthesia",
+   "tag": "BME-20016"
+  },
+  {
+   "type": "Blood and fluid warmer",
+   "maker": "3M",
+   "model": "Ranger 245",
+   "serial": "42100",
+   "where": "OR 5",
+   "owner": "Anesthesia",
+   "tag": "BME-20017"
+  },
+  {
+   "type": "Blood and fluid warmer",
+   "maker": "3M",
+   "model": "Ranger 245",
+   "serial": "31373",
+   "where": "OR 6",
+   "owner": "Anesthesia",
+   "tag": "BME-20018"
+  },
+  {
+   "type": "Defibrillator, public access",
+   "maker": "HeartSine",
+   "model": "SAM 350P",
+   "serial": "23D98146973L30",
+   "where": "Administration, 2nd floor",
+   "owner": "Facilities",
+   "placed": {
+    "recall": "Z-3120-2026",
+    "event": "99568",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20019"
+  },
+  {
+   "type": "Defibrillator, public access",
+   "maker": "HeartSine",
+   "model": "SAM 350P",
+   "serial": "23D98124865J23",
+   "where": "Cafeteria",
+   "owner": "Facilities",
+   "placed": {
+    "recall": "Z-3120-2026",
+    "event": "99568",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20020"
+  },
+  {
+   "type": "Defibrillator, public access",
+   "maker": "HeartSine",
+   "model": "SAM 350P",
+   "serial": "23D98109147I23",
+   "where": "Main entrance, lobby",
+   "owner": "Facilities",
+   "placed": {
+    "recall": "Z-3120-2026",
+    "event": "99568",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20021"
+  },
+  {
+   "type": "Defibrillator, public access",
+   "maker": "HeartSine",
+   "model": "SAM 350P",
+   "serial": "23D98104257J30",
+   "where": "Outpatient clinic, front desk",
+   "owner": "Facilities",
+   "placed": {
+    "recall": "Z-3120-2026",
+    "event": "99568",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20022"
+  },
+  {
+   "type": "Defibrillator, public access",
+   "maker": "HeartSine",
+   "model": "SAM 350P",
+   "serial": "24D98046516A24",
+   "where": "Parking garage, level 1",
+   "owner": "Facilities",
+   "placed": {
+    "recall": "Z-3120-2026",
+    "event": "99568",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20023"
+  },
+  {
+   "type": "Defibrillator, public access",
+   "maker": "HeartSine",
+   "model": "SAM 350P",
+   "serial": "23D98121223J30",
+   "where": "Staff gym",
+   "owner": "Facilities",
+   "placed": {
+    "recall": "Z-3120-2026",
+    "event": "99568",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20024"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF64X456985",
+   "where": "5 West, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20025"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF07R946940",
+   "where": "Cardiology, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20026"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF00R583532",
+   "where": "Dialysis, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20027"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF64R456029",
+   "where": "Dialysis, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20028"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF81U080554",
+   "where": "Emergency, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20029"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF96J297210",
+   "where": "Imaging, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20030"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF23Y567337",
+   "where": "Imaging, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20031"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF91P630104",
+   "where": "Imaging, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20032"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF98J426235",
+   "where": "Labor and Delivery, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20033"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF37U492573",
+   "where": "OR corridor, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20034"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF57J424838",
+   "where": "Oncology infusion, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20035"
+  },
+  {
+   "type": "Defibrillator",
+   "maker": "ZOLL",
+   "model": "R Series",
+   "serial": "AF41R753305",
+   "where": "PACU, crash cart",
+   "owner": "Nursing",
+   "tag": "BME-20036"
+  },
+  {
+   "type": "Electrocardiograph",
+   "maker": "GE Healthcare",
+   "model": "MAC 5500 HD",
+   "serial": "SCD40282723PA",
+   "where": "5 West, room 505",
+   "owner": "Cardiology",
+   "tag": "BME-20037"
+  },
+  {
+   "type": "Electrocardiograph",
+   "maker": "GE Healthcare",
+   "model": "MAC 5500 HD",
+   "serial": "SCD19458603PA",
+   "where": "5 West, room 511",
+   "owner": "Cardiology",
+   "tag": "BME-20038"
+  },
+  {
+   "type": "Electrocardiograph",
+   "maker": "GE Healthcare",
+   "model": "MAC 5500 HD",
+   "serial": "SCD09838639PA",
+   "where": "Cardiology, room 1",
+   "owner": "Cardiology",
+   "tag": "BME-20039"
+  },
+  {
+   "type": "Electrocardiograph",
+   "maker": "GE Healthcare",
+   "model": "MAC 5500 HD",
+   "serial": "SCD07740274PA",
+   "where": "Cardiology, room 3",
+   "owner": "Cardiology",
+   "tag": "BME-20040"
+  },
+  {
+   "type": "Electrocardiograph",
+   "maker": "GE Healthcare",
+   "model": "MAC 5500 HD",
+   "serial": "SCD17649188PA",
+   "where": "Cardiology, room 3",
+   "owner": "Cardiology",
+   "tag": "BME-20041"
+  },
+  {
+   "type": "Electrosurgical generator",
+   "maker": "Covidien",
+   "model": "Valleylab FT10",
+   "serial": "T59X98091EX",
+   "where": "OR 2",
+   "owner": "Surgery",
+   "tag": "BME-20042"
+  },
+  {
+   "type": "Electrosurgical generator",
+   "maker": "Covidien",
+   "model": "Valleylab FT10",
+   "serial": "T49T33873EX",
+   "where": "OR 3",
+   "owner": "Surgery",
+   "tag": "BME-20043"
+  },
+  {
+   "type": "Electrosurgical generator",
+   "maker": "Covidien",
+   "model": "Valleylab FT10",
+   "serial": "T49H59913EX",
+   "where": "OR 3",
+   "owner": "Surgery",
+   "tag": "BME-20044"
+  },
+  {
+   "type": "Electrosurgical generator",
+   "maker": "Covidien",
+   "model": "Valleylab FT10",
+   "serial": "T29S07901EX",
+   "where": "OR 3",
+   "owner": "Surgery",
+   "tag": "BME-20045"
+  },
+  {
+   "type": "Electrosurgical generator",
+   "maker": "Covidien",
+   "model": "Valleylab FT10",
+   "serial": "T97M16889EX",
+   "where": "OR 6",
+   "owner": "Surgery",
+   "tag": "BME-20046"
+  },
+  {
+   "type": "Electrosurgical generator",
+   "maker": "Covidien",
+   "model": "Valleylab FT10",
+   "serial": "T93B00498EX",
+   "where": "OR 7",
+   "owner": "Surgery",
+   "tag": "BME-20047"
+  },
+  {
+   "type": "Electrosurgical generator",
+   "maker": "Covidien",
+   "model": "Valleylab FT10",
+   "serial": "T11T51535EX",
+   "where": "OR 8",
+   "owner": "Surgery",
+   "tag": "BME-20048"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D96225924",
+   "where": "4 East, room 408",
+   "owner": "Nursing",
+   "tag": "BME-20049"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D15477841",
+   "where": "Emergency, bay 10",
+   "owner": "Nursing",
+   "tag": "BME-20050"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D62243629",
+   "where": "ICU, bed 3",
+   "owner": "Nursing",
+   "tag": "BME-20051"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D18560519",
+   "where": "ICU, bed 5",
+   "owner": "Nursing",
+   "tag": "BME-20052"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D00528943",
+   "where": "Oncology infusion, chair 2",
+   "owner": "Nursing",
+   "tag": "BME-20053"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D91000758",
+   "where": "Oncology infusion, chair 5",
+   "owner": "Nursing",
+   "tag": "BME-20054"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D42193172",
+   "where": "Oncology infusion, chair 5",
+   "owner": "Nursing",
+   "tag": "BME-20055"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D48120392",
+   "where": "Oncology infusion, chair 6",
+   "owner": "Nursing",
+   "tag": "BME-20056"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D52352334",
+   "where": "Oncology infusion, chair 7",
+   "owner": "Nursing",
+   "tag": "BME-20057"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D00410031",
+   "where": "PACU, bay 4",
+   "owner": "Nursing",
+   "tag": "BME-20058"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D65890402",
+   "where": "PACU, bay 4",
+   "owner": "Nursing",
+   "tag": "BME-20059"
+  },
+  {
+   "type": "Enteral feeding pump",
+   "maker": "Cardinal Health",
+   "model": "Kangaroo ePump",
+   "serial": "D01852978",
+   "where": "PACU, bay 8",
+   "owner": "Nursing",
+   "tag": "BME-20060"
+  },
+  {
+   "type": "Fetal monitor",
+   "maker": "Philips",
+   "model": "Avalon FM20",
+   "serial": "DE79569489",
+   "where": "Labor and Delivery, room 1",
+   "owner": "Labor and Delivery",
+   "placed": {
+    "recall": "Z-2522-2026",
+    "event": "99084",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20061"
+  },
+  {
+   "type": "Fetal monitor",
+   "maker": "Philips",
+   "model": "Avalon FM20",
+   "serial": "DE79569457",
+   "where": "Labor and Delivery, room 2",
+   "owner": "Labor and Delivery",
+   "placed": {
+    "recall": "Z-2522-2026",
+    "event": "99084",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20062"
+  },
+  {
+   "type": "Fetal monitor",
+   "maker": "Philips",
+   "model": "Avalon FM20",
+   "serial": "DE79569354",
+   "where": "Labor and Delivery, room 4",
+   "owner": "Labor and Delivery",
+   "placed": {
+    "recall": "Z-2522-2026",
+    "event": "99084",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20063"
+  },
+  {
+   "type": "Fetal monitor",
+   "maker": "Philips",
+   "model": "Avalon FM20",
+   "serial": "DE79569258",
+   "where": "Labor and Delivery, room 6",
+   "owner": "Labor and Delivery",
+   "placed": {
+    "recall": "Z-2522-2026",
+    "event": "99084",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20064"
+  },
+  {
+   "type": "Fetal monitor",
+   "maker": "Philips",
+   "model": "Avalon FM20",
+   "serial": "DE79569265",
+   "where": "Labor and Delivery, triage",
+   "owner": "Labor and Delivery",
+   "placed": {
+    "recall": "Z-2522-2026",
+    "event": "99084",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20065"
+  },
+  {
+   "type": "Glucose meter",
+   "maker": "Nova Biomedical",
+   "model": "StatStrip",
+   "serial": "785795097785",
+   "where": "4 East, nurses' station",
+   "owner": "Laboratory",
+   "placed": {
+    "recall": "Z-3128-2026",
+    "event": "99546",
+    "expect": "check",
+    "how": "the recall gives no list, only a software version"
+   },
+   "tag": "BME-20066"
+  },
+  {
+   "type": "Glucose meter",
+   "maker": "Nova Biomedical",
+   "model": "StatStrip",
+   "serial": "730408457048",
+   "where": "5 West, nurses' station",
+   "owner": "Laboratory",
+   "placed": {
+    "recall": "Z-3128-2026",
+    "event": "99546",
+    "expect": "check",
+    "how": "the recall gives no list, only a software version"
+   },
+   "tag": "BME-20067"
+  },
+  {
+   "type": "Glucose meter",
+   "maker": "Nova Biomedical",
+   "model": "StatStrip",
+   "serial": "346605737746",
+   "where": "Emergency, nurses' station",
+   "owner": "Laboratory",
+   "placed": {
+    "recall": "Z-3128-2026",
+    "event": "99546",
+    "expect": "check",
+    "how": "the recall gives no list, only a software version"
+   },
+   "tag": "BME-20068"
+  },
+  {
+   "type": "Glucose meter",
+   "maker": "Nova Biomedical",
+   "model": "StatStrip",
+   "serial": "439329456971",
+   "where": "ICU, nurses' station",
+   "owner": "Laboratory",
+   "placed": {
+    "recall": "Z-3128-2026",
+    "event": "99546",
+    "expect": "check",
+    "how": "the recall gives no list, only a software version"
+   },
+   "tag": "BME-20069"
+  },
+  {
+   "type": "Glucose meter",
+   "maker": "Nova Biomedical",
+   "model": "StatStrip",
+   "serial": "293537615674",
+   "where": "NICU, nurses' station",
+   "owner": "Laboratory",
+   "placed": {
+    "recall": "Z-3128-2026",
+    "event": "99546",
+    "expect": "check",
+    "how": "the recall gives no list, only a software version"
+   },
+   "tag": "BME-20070"
+  },
+  {
+   "type": "Hemodialysis machine",
+   "maker": "Fresenius Medical Care",
+   "model": "2008T BlueStar",
+   "serial": "5T0S291227",
+   "where": "Dialysis, station 1",
+   "owner": "Dialysis",
+   "placed": {
+    "recall": "Z-3017-2026",
+    "event": "99438",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20071"
+  },
+  {
+   "type": "Hemodialysis machine",
+   "maker": "Fresenius Medical Care",
+   "model": "2008T BlueStar",
+   "serial": "6T0S292013",
+   "where": "Dialysis, station 2",
+   "owner": "Dialysis",
+   "placed": {
+    "recall": "Z-3017-2026",
+    "event": "99438",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20072"
+  },
+  {
+   "type": "Hemodialysis machine",
+   "maker": "Fresenius Medical Care",
+   "model": "2008T BlueStar",
+   "serial": "6T0S291926",
+   "where": "Dialysis, station 3",
+   "owner": "Dialysis",
+   "placed": {
+    "recall": "Z-3017-2026",
+    "event": "99438",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20073"
+  },
+  {
+   "type": "Hemodialysis machine",
+   "maker": "Fresenius Medical Care",
+   "model": "2008T BlueStar",
+   "serial": "6T0S292568",
+   "where": "Dialysis, station 4",
+   "owner": "Dialysis",
+   "placed": {
+    "recall": "Z-3017-2026",
+    "event": "99438",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20074"
+  },
+  {
+   "type": "Hemodialysis machine",
+   "maker": "Fresenius Medical Care",
+   "model": "2008T BlueStar",
+   "serial": "6T0S292740",
+   "where": "Dialysis, station 5",
+   "owner": "Dialysis",
+   "placed": {
+    "recall": "Z-3017-2026",
+    "event": "99438",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20075"
+  },
+  {
+   "type": "Hemodialysis machine",
+   "maker": "Fresenius Medical Care",
+   "model": "2008T BlueStar",
+   "serial": "6T0S292658",
+   "where": "Dialysis, station 6",
+   "owner": "Dialysis",
+   "placed": {
+    "recall": "Z-3017-2026",
+    "event": "99438",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20076"
+  },
+  {
+   "type": "High-flow oxygen therapy unit",
+   "maker": "Fisher & Paykel",
+   "model": "Airvo 2",
+   "serial": "920610282367",
+   "where": "5 West, room 504",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20077"
+  },
+  {
+   "type": "High-flow oxygen therapy unit",
+   "maker": "Fisher & Paykel",
+   "model": "Airvo 2",
+   "serial": "977425873388",
+   "where": "5 West, room 507",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20078"
+  },
+  {
+   "type": "High-flow oxygen therapy unit",
+   "maker": "Fisher & Paykel",
+   "model": "Airvo 2",
+   "serial": "187532946473",
+   "where": "5 West, room 515",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20079"
+  },
+  {
+   "type": "High-flow oxygen therapy unit",
+   "maker": "Fisher & Paykel",
+   "model": "Airvo 2",
+   "serial": "019731050059",
+   "where": "ICU, bed 1",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20080"
+  },
+  {
+   "type": "High-flow oxygen therapy unit",
+   "maker": "Fisher & Paykel",
+   "model": "Airvo 2",
+   "serial": "454359246568",
+   "where": "ICU, bed 3",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20081"
+  },
+  {
+   "type": "High-flow oxygen therapy unit",
+   "maker": "Fisher & Paykel",
+   "model": "Airvo 2",
+   "serial": "422296555942",
+   "where": "Oncology infusion, chair 4",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20082"
+  },
+  {
+   "type": "High-flow oxygen therapy unit",
+   "maker": "Fisher & Paykel",
+   "model": "Airvo 2",
+   "serial": "623370693598",
+   "where": "PACU, bay 2",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20083"
+  },
+  {
+   "type": "High-flow oxygen therapy unit",
+   "maker": "Fisher & Paykel",
+   "model": "Airvo 2",
+   "serial": "544797355836",
+   "where": "PACU, bay 6",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20084"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "M110DR5209",
+   "where": "4 East, room 401",
+   "owner": "Facilities",
+   "tag": "BME-20085"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "K748VY0329",
+   "where": "4 East, room 404",
+   "owner": "Facilities",
+   "tag": "BME-20086"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "Z350WU8121",
+   "where": "4 East, room 404",
+   "owner": "Facilities",
+   "tag": "BME-20087"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "X865CV3837",
+   "where": "4 East, room 405",
+   "owner": "Facilities",
+   "tag": "BME-20088"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "M066ZS5361",
+   "where": "4 East, room 405",
+   "owner": "Facilities",
+   "tag": "BME-20089"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "A596SS0648",
+   "where": "4 East, room 406",
+   "owner": "Facilities",
+   "tag": "BME-20090"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "D868ZZ7282",
+   "where": "4 East, room 408",
+   "owner": "Facilities",
+   "tag": "BME-20091"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "H391CL0314",
+   "where": "4 East, room 409",
+   "owner": "Facilities",
+   "tag": "BME-20092"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "K765TK3907",
+   "where": "4 East, room 414",
+   "owner": "Facilities",
+   "tag": "BME-20093"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "H149XC8044",
+   "where": "4 East, room 416",
+   "owner": "Facilities",
+   "tag": "BME-20094"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "Z110KP4946",
+   "where": "4 East, room 417",
+   "owner": "Facilities",
+   "tag": "BME-20095"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "D383NX3847",
+   "where": "4 East, room 417",
+   "owner": "Facilities",
+   "tag": "BME-20096"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "L199HV8616",
+   "where": "4 East, room 418",
+   "owner": "Facilities",
+   "tag": "BME-20097"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "M036DV0995",
+   "where": "5 West, room 507",
+   "owner": "Facilities",
+   "tag": "BME-20098"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "A307SU6576",
+   "where": "5 West, room 510",
+   "owner": "Facilities",
+   "tag": "BME-20099"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "E843RA8402",
+   "where": "5 West, room 511",
+   "owner": "Facilities",
+   "tag": "BME-20100"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "E293HR1905",
+   "where": "5 West, room 514",
+   "owner": "Facilities",
+   "tag": "BME-20101"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "F038FL5683",
+   "where": "5 West, room 515",
+   "owner": "Facilities",
+   "tag": "BME-20102"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "M362GN1732",
+   "where": "5 West, room 517",
+   "owner": "Facilities",
+   "tag": "BME-20103"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "M483UV8270",
+   "where": "5 West, room 518",
+   "owner": "Facilities",
+   "tag": "BME-20104"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "F017BJ1773",
+   "where": "5 West, room 518",
+   "owner": "Facilities",
+   "tag": "BME-20105"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "B515YL1432",
+   "where": "ICU, bed 11",
+   "owner": "Facilities",
+   "tag": "BME-20106"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "K327NY4199",
+   "where": "ICU, bed 12",
+   "owner": "Facilities",
+   "tag": "BME-20107"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "J863KN8568",
+   "where": "ICU, bed 12",
+   "owner": "Facilities",
+   "tag": "BME-20108"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "R108XH7106",
+   "where": "ICU, bed 12",
+   "owner": "Facilities",
+   "tag": "BME-20109"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "G334KZ0158",
+   "where": "ICU, bed 3",
+   "owner": "Facilities",
+   "tag": "BME-20110"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "T136VU0438",
+   "where": "ICU, bed 3",
+   "owner": "Facilities",
+   "tag": "BME-20111"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "S809RG9849",
+   "where": "ICU, bed 3",
+   "owner": "Facilities",
+   "tag": "BME-20112"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "Z739NS4308",
+   "where": "ICU, bed 4",
+   "owner": "Facilities",
+   "tag": "BME-20113"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "W393KM5876",
+   "where": "ICU, bed 5",
+   "owner": "Facilities",
+   "tag": "BME-20114"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "M219JW9955",
+   "where": "ICU, bed 7",
+   "owner": "Facilities",
+   "tag": "BME-20115"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "S674SA2474",
+   "where": "ICU, bed 9",
+   "owner": "Facilities",
+   "tag": "BME-20116"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "L796TH3053",
+   "where": "Labor and Delivery, room 1",
+   "owner": "Facilities",
+   "tag": "BME-20117"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "S042AP0202",
+   "where": "Labor and Delivery, room 3",
+   "owner": "Facilities",
+   "tag": "BME-20118"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "R748DZ0782",
+   "where": "Labor and Delivery, room 3",
+   "owner": "Facilities",
+   "tag": "BME-20119"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "R698CX2164",
+   "where": "Labor and Delivery, room 3",
+   "owner": "Facilities",
+   "tag": "BME-20120"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "Z644TK8635",
+   "where": "Labor and Delivery, room 4",
+   "owner": "Facilities",
+   "tag": "BME-20121"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "A690HX8713",
+   "where": "Labor and Delivery, room 4",
+   "owner": "Facilities",
+   "tag": "BME-20122"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "K270LV7090",
+   "where": "Labor and Delivery, room 6",
+   "owner": "Facilities",
+   "tag": "BME-20123"
+  },
+  {
+   "type": "Hospital bed",
+   "maker": "Hill-Rom",
+   "model": "Centrella",
+   "serial": "A270RB3626",
+   "where": "Labor and Delivery, room 6",
+   "owner": "Facilities",
+   "tag": "BME-20124"
+  },
+  {
+   "type": "Infant incubator and warmer",
+   "maker": "GE Healthcare",
+   "model": "Giraffe OmniBed",
+   "serial": "HDGN51414",
+   "where": "NICU, bay 1",
+   "owner": "NICU",
+   "placed": {
+    "recall": "Z-2475-2026",
+    "event": "98986",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20125"
+  },
+  {
+   "type": "Infant incubator and warmer",
+   "maker": "GE Healthcare",
+   "model": "Giraffe OmniBed",
+   "serial": "HDGS50160",
+   "where": "NICU, bay 2",
+   "owner": "NICU",
+   "placed": {
+    "recall": "Z-2475-2026",
+    "event": "98986",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20126"
+  },
+  {
+   "type": "Infant incubator and warmer",
+   "maker": "GE Healthcare",
+   "model": "Giraffe OmniBed",
+   "serial": "HDGE50380",
+   "where": "NICU, bay 4",
+   "owner": "NICU",
+   "placed": {
+    "recall": "Z-2475-2026",
+    "event": "98986",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20127"
+  },
+  {
+   "type": "Infant incubator and warmer",
+   "maker": "GE Healthcare",
+   "model": "Giraffe OmniBed",
+   "serial": "hdgj50896",
+   "where": "NICU, bay 5",
+   "owner": "NICU",
+   "placed": {
+    "recall": "Z-2475-2026",
+    "event": "98986",
+    "expect": "yes",
+    "how": "on the list, written with lower case"
+   },
+   "tag": "BME-20128"
+  },
+  {
+   "type": "Infant incubator and warmer",
+   "maker": "GE Healthcare",
+   "model": "Giraffe OmniBed",
+   "serial": "HDGT60275",
+   "where": "NICU, bay 7",
+   "owner": "NICU",
+   "placed": {
+    "recall": "Z-2475-2026",
+    "event": "98986",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20129"
+  },
+  {
+   "type": "Infant incubator and warmer",
+   "maker": "GE Healthcare",
+   "model": "Giraffe OmniBed",
+   "serial": "HDGH60507",
+   "where": "NICU, bay 8",
+   "owner": "NICU",
+   "placed": {
+    "recall": "Z-2475-2026",
+    "event": "98986",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20130"
+  },
+  {
+   "type": "Infant radiant warmer",
+   "maker": "GE Healthcare",
+   "model": "Panda iRes",
+   "serial": "HDJB46088",
+   "where": "NICU, bay 2",
+   "owner": "NICU",
+   "tag": "BME-20131"
+  },
+  {
+   "type": "Infant radiant warmer",
+   "maker": "GE Healthcare",
+   "model": "Panda iRes",
+   "serial": "HDJK55495",
+   "where": "NICU, bay 2",
+   "owner": "NICU",
+   "tag": "BME-20132"
+  },
+  {
+   "type": "Infant radiant warmer",
+   "maker": "GE Healthcare",
+   "model": "Panda iRes",
+   "serial": "HDJJ77447",
+   "where": "NICU, bay 5",
+   "owner": "NICU",
+   "tag": "BME-20133"
+  },
+  {
+   "type": "Infant radiant warmer",
+   "maker": "GE Healthcare",
+   "model": "Panda iRes",
+   "serial": "HDJK85214",
+   "where": "NICU, bay 5",
+   "owner": "NICU",
+   "tag": "BME-20134"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "98531234",
+   "where": "4 East, room 401",
+   "owner": "Nursing",
+   "tag": "BME-20135"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "00483763",
+   "where": "4 East, room 403",
+   "owner": "Nursing",
+   "tag": "BME-20136"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "31056055",
+   "where": "4 East, room 405",
+   "owner": "Nursing",
+   "tag": "BME-20137"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "74272627",
+   "where": "4 East, room 405",
+   "owner": "Nursing",
+   "tag": "BME-20138"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "51314828",
+   "where": "4 East, room 406",
+   "owner": "Nursing",
+   "tag": "BME-20139"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "91582437",
+   "where": "4 East, room 410",
+   "owner": "Nursing",
+   "tag": "BME-20140"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "55786409",
+   "where": "4 East, room 413",
+   "owner": "Nursing",
+   "tag": "BME-20141"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "37861653",
+   "where": "4 East, room 414",
+   "owner": "Nursing",
+   "tag": "BME-20142"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "50421449",
+   "where": "4 East, room 415",
+   "owner": "Nursing",
+   "tag": "BME-20143"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "64331129",
+   "where": "4 East, room 415",
+   "owner": "Nursing",
+   "tag": "BME-20144"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "18578219",
+   "where": "4 East, room 417",
+   "owner": "Nursing",
+   "tag": "BME-20145"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "46897716",
+   "where": "5 West, room 502",
+   "owner": "Nursing",
+   "tag": "BME-20146"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "87650554",
+   "where": "5 West, room 503",
+   "owner": "Nursing",
+   "tag": "BME-20147"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "52019024",
+   "where": "5 West, room 503",
+   "owner": "Nursing",
+   "tag": "BME-20148"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "00647715",
+   "where": "5 West, room 509",
+   "owner": "Nursing",
+   "tag": "BME-20149"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "09976716",
+   "where": "5 West, room 510",
+   "owner": "Nursing",
+   "tag": "BME-20150"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "67705058",
+   "where": "5 West, room 515",
+   "owner": "Nursing",
+   "tag": "BME-20151"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "09448925",
+   "where": "5 West, room 516",
+   "owner": "Nursing",
+   "tag": "BME-20152"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "63321662",
+   "where": "5 West, room 518",
+   "owner": "Nursing",
+   "tag": "BME-20153"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "46377747",
+   "where": "Emergency, bay 1",
+   "owner": "Nursing",
+   "tag": "BME-20154"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "17816182",
+   "where": "Emergency, bay 10",
+   "owner": "Nursing",
+   "tag": "BME-20155"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "34232008",
+   "where": "Emergency, bay 2",
+   "owner": "Nursing",
+   "tag": "BME-20156"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "42523359",
+   "where": "Emergency, bay 5",
+   "owner": "Nursing",
+   "tag": "BME-20157"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "88585763",
+   "where": "Emergency, bay 6",
+   "owner": "Nursing",
+   "tag": "BME-20158"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "45372556",
+   "where": "Emergency, bay 8",
+   "owner": "Nursing",
+   "tag": "BME-20159"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "03065227",
+   "where": "ICU, bed 1",
+   "owner": "Nursing",
+   "tag": "BME-20160"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "46372253",
+   "where": "ICU, bed 10",
+   "owner": "Nursing",
+   "tag": "BME-20161"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "00382373",
+   "where": "ICU, bed 10",
+   "owner": "Nursing",
+   "tag": "BME-20162"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "92411130",
+   "where": "ICU, bed 12",
+   "owner": "Nursing",
+   "tag": "BME-20163"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "17227145",
+   "where": "ICU, bed 12",
+   "owner": "Nursing",
+   "tag": "BME-20164"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "11275322",
+   "where": "ICU, bed 2",
+   "owner": "Nursing",
+   "tag": "BME-20165"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "17209025",
+   "where": "ICU, bed 3",
+   "owner": "Nursing",
+   "tag": "BME-20166"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "93447807",
+   "where": "ICU, bed 3",
+   "owner": "Nursing",
+   "tag": "BME-20167"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "24716229",
+   "where": "ICU, bed 4",
+   "owner": "Nursing",
+   "tag": "BME-20168"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "84231427",
+   "where": "ICU, bed 6",
+   "owner": "Nursing",
+   "tag": "BME-20169"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "24790003",
+   "where": "ICU, bed 9",
+   "owner": "Nursing",
+   "tag": "BME-20170"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "47830925",
+   "where": "Oncology infusion, chair 2",
+   "owner": "Nursing",
+   "tag": "BME-20171"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "07831700",
+   "where": "Oncology infusion, chair 2",
+   "owner": "Nursing",
+   "tag": "BME-20172"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "56662570",
+   "where": "Oncology infusion, chair 3",
+   "owner": "Nursing",
+   "tag": "BME-20173"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "18261265",
+   "where": "Oncology infusion, chair 7",
+   "owner": "Nursing",
+   "tag": "BME-20174"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "52694502",
+   "where": "Oncology infusion, chair 8",
+   "owner": "Nursing",
+   "tag": "BME-20175"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "82723116",
+   "where": "Oncology infusion, chair 8",
+   "owner": "Nursing",
+   "tag": "BME-20176"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "28570702",
+   "where": "PACU, bay 1",
+   "owner": "Nursing",
+   "tag": "BME-20177"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "55709668",
+   "where": "PACU, bay 1",
+   "owner": "Nursing",
+   "tag": "BME-20178"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "34840591",
+   "where": "PACU, bay 4",
+   "owner": "Nursing",
+   "tag": "BME-20179"
+  },
+  {
+   "type": "Infusion pump module",
+   "maker": "BD",
+   "model": "8100",
+   "serial": "43576754",
+   "where": "PACU, bay 7",
+   "owner": "Nursing",
+   "tag": "BME-20180"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "13828006",
+   "where": "4 East, room 403",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20181"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "13994556",
+   "where": "4 East, room 408",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20182"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "14609978",
+   "where": "4 East, room 412",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20183"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "14157187",
+   "where": "4 East, room 415",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20184"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "14348193",
+   "where": "5 West, room 502",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20185"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "15255227",
+   "where": "5 West, room 507",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20186"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "14548443",
+   "where": "5 West, room 511",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20187"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "14790026",
+   "where": "5 West, room 516",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20188"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "15578321",
+   "where": "Cardiology, room 2",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20189"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "14041988",
+   "where": "Emergency, bay 2",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20190"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "13482449",
+   "where": "Emergency, bay 5",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20191"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "13646326",
+   "where": "Emergency, bay 8",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20192"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "15459574",
+   "where": "Equipment pool",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20193"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "12494267",
+   "where": "ICU, bed 1",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20194"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "13196003",
+   "where": "ICU, bed 11",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20195"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "12735762",
+   "where": "ICU, bed 2",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20196"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "12823200",
+   "where": "ICU, bed 4",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20197"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "13004898",
+   "where": "ICU, bed 6",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20198"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "13519383",
+   "where": "ICU, bed 9",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20199"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "15578434",
+   "where": "Labor and Delivery, room 3",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20200"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "15024139",
+   "where": "Oncology infusion, chair 2",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20201"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "15815501",
+   "where": "Oncology infusion, chair 6",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20202"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "15214604",
+   "where": "PACU, bay 3",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20203"
+  },
+  {
+   "type": "Infusion pump, point-of-care unit",
+   "maker": "BD",
+   "model": "8015",
+   "serial": "15371541",
+   "where": "PACU, bay 7",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1645-2026",
+    "event": "98250",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20204"
+  },
+  {
+   "type": "Mobile C-arm",
+   "maker": "GE Healthcare",
+   "model": "OEC 9900 Elite",
+   "serial": "EA-5027",
+   "where": "OR 6",
+   "owner": "Imaging",
+   "tag": "BME-20205"
+  },
+  {
+   "type": "Mobile C-arm",
+   "maker": "GE Healthcare",
+   "model": "OEC 9900 Elite",
+   "serial": "EL-2161",
+   "where": "OR 8",
+   "owner": "Imaging",
+   "tag": "BME-20206"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496-223539",
+   "where": "Cardiology, room 1",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1793-2026",
+    "event": "98374",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20207"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496-225131",
+   "where": "Cardiology, room 4",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1793-2026",
+    "event": "98374",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20208"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496-224009",
+   "where": "Emergency, bay 1",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-1793-2026",
+    "event": "98374",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20209"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496-224700",
+   "where": "ICU, bed 10",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-2052-2026",
+    "event": "98722",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20210"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496-224912",
+   "where": "ICU, bed 12",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-2052-2026",
+    "event": "98722",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20211"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496-224679",
+   "where": "ICU, bed 3",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-2052-2026",
+    "event": "98722",
+    "expect": "yes",
+    "how": "on the list"
+   },
+   "tag": "BME-20212"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496-224916",
+   "where": "ICU, bed 5",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-2052-2026",
+    "event": "98722",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20213"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496224708",
+   "where": "ICU, bed 7",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-2052-2026",
+    "event": "98722",
+    "expect": "yes",
+    "how": "on the list, written with no hyphen"
+   },
+   "tag": "BME-20214"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496-224914",
+   "where": "ICU, bed 8",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-2052-2026",
+    "event": "98722",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20215"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496-224915",
+   "where": "PACU, bay 1",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-2052-2026",
+    "event": "98722",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20216"
+  },
+  {
+   "type": "Patient monitor module",
+   "maker": "Spacelabs",
+   "model": "91496",
+   "serial": "1496-224918",
+   "where": "PACU, bay 4",
+   "owner": "Nursing",
+   "placed": {
+    "recall": "Z-2052-2026",
+    "event": "98722",
+    "expect": "no",
+    "how": "not on the list"
+   },
+   "tag": "BME-20217"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE15300194",
+   "where": "4 East, room 404",
+   "owner": "Nursing",
+   "tag": "BME-20218"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE57686591",
+   "where": "4 East, room 405",
+   "owner": "Nursing",
+   "tag": "BME-20219"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-101345",
+   "where": "4 East, room 408",
+   "owner": "Nursing",
+   "tag": "BME-20220"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE86020223",
+   "where": "4 East, room 408",
+   "owner": "Nursing",
+   "tag": "BME-20221"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-251069",
+   "where": "4 East, room 409",
+   "owner": "Nursing",
+   "tag": "BME-20222"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE17742549",
+   "where": "4 East, room 412",
+   "owner": "Nursing",
+   "tag": "BME-20223"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE61483298",
+   "where": "4 East, room 415",
+   "owner": "Nursing",
+   "tag": "BME-20224"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-850541",
+   "where": "4 East, room 417",
+   "owner": "Nursing",
+   "tag": "BME-20225"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-570084",
+   "where": "5 West, room 501",
+   "owner": "Nursing",
+   "tag": "BME-20226"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-006429",
+   "where": "5 West, room 510",
+   "owner": "Nursing",
+   "tag": "BME-20227"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-000833",
+   "where": "5 West, room 512",
+   "owner": "Nursing",
+   "tag": "BME-20228"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE93127787",
+   "where": "5 West, room 512",
+   "owner": "Nursing",
+   "tag": "BME-20229"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-618260",
+   "where": "5 West, room 513",
+   "owner": "Nursing",
+   "tag": "BME-20230"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-925095",
+   "where": "Emergency, bay 10",
+   "owner": "Nursing",
+   "tag": "BME-20231"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-220821",
+   "where": "Emergency, bay 2",
+   "owner": "Nursing",
+   "tag": "BME-20232"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-202106",
+   "where": "Emergency, bay 4",
+   "owner": "Nursing",
+   "tag": "BME-20233"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE81492385",
+   "where": "Emergency, bay 5",
+   "owner": "Nursing",
+   "tag": "BME-20234"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-596214",
+   "where": "ICU, bed 10",
+   "owner": "Nursing",
+   "tag": "BME-20235"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE52165662",
+   "where": "ICU, bed 10",
+   "owner": "Nursing",
+   "tag": "BME-20236"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE81719867",
+   "where": "ICU, bed 12",
+   "owner": "Nursing",
+   "tag": "BME-20237"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-515655",
+   "where": "ICU, bed 3",
+   "owner": "Nursing",
+   "tag": "BME-20238"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE92524008",
+   "where": "ICU, bed 3",
+   "owner": "Nursing",
+   "tag": "BME-20239"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-476855",
+   "where": "ICU, bed 4",
+   "owner": "Nursing",
+   "tag": "BME-20240"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-323677",
+   "where": "ICU, bed 4",
+   "owner": "Nursing",
+   "tag": "BME-20241"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-549607",
+   "where": "ICU, bed 6",
+   "owner": "Nursing",
+   "tag": "BME-20242"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE67625872",
+   "where": "ICU, bed 7",
+   "owner": "Nursing",
+   "tag": "BME-20243"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE59962920",
+   "where": "Oncology infusion, chair 2",
+   "owner": "Nursing",
+   "tag": "BME-20244"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-726257",
+   "where": "Oncology infusion, chair 4",
+   "owner": "Nursing",
+   "tag": "BME-20245"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-741635",
+   "where": "Oncology infusion, chair 4",
+   "owner": "Nursing",
+   "tag": "BME-20246"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-670244",
+   "where": "Oncology infusion, chair 5",
+   "owner": "Nursing",
+   "tag": "BME-20247"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-182845",
+   "where": "Oncology infusion, chair 8",
+   "owner": "Nursing",
+   "tag": "BME-20248"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-353207",
+   "where": "PACU, bay 2",
+   "owner": "Nursing",
+   "tag": "BME-20249"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE11025215",
+   "where": "PACU, bay 2",
+   "owner": "Nursing",
+   "tag": "BME-20250"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "serial": "DE25165576",
+   "where": "PACU, bay 6",
+   "owner": "Nursing",
+   "tag": "BME-20251"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-722051",
+   "where": "PACU, bay 8",
+   "owner": "Nursing",
+   "tag": "BME-20252"
+  },
+  {
+   "type": "Patient monitor",
+   "maker": "Spacelabs",
+   "model": "91393",
+   "serial": "1393-806408",
+   "where": "PACU, bay 8",
+   "owner": "Nursing",
+   "tag": "BME-20253"
+  },
+  {
+   "type": "Patient warming unit",
+   "maker": "3M",
+   "model": "Bair Hugger 775",
+   "serial": "90454",
+   "where": "OR 1",
+   "owner": "Anesthesia",
+   "tag": "BME-20254"
+  },
+  {
+   "type": "Patient warming unit",
+   "maker": "3M",
+   "model": "Bair Hugger 775",
+   "serial": "42336",
+   "where": "OR 1",
+   "owner": "Anesthesia",
+   "tag": "BME-20255"
+  },
+  {
+   "type": "Patient warming unit",
+   "maker": "3M",
+   "model": "Bair Hugger 775",
+   "serial": "79059",
+   "where": "OR 2",
+   "owner": "Anesthesia",
+   "tag": "BME-20256"
+  },
+  {
+   "type": "Patient warming unit",
+   "maker": "3M",
+   "model": "Bair Hugger 775",
+   "serial": "15230",
+   "where": "OR 4",
+   "owner": "Anesthesia",
+   "tag": "BME-20257"
+  },
+  {
+   "type": "Patient warming unit",
+   "maker": "3M",
+   "model": "Bair Hugger 775",
+   "serial": "50106",
+   "where": "OR 4",
+   "owner": "Anesthesia",
+   "tag": "BME-20258"
+  },
+  {
+   "type": "Patient warming unit",
+   "maker": "3M",
+   "model": "Bair Hugger 775",
+   "serial": "57515",
+   "where": "OR 5",
+   "owner": "Anesthesia",
+   "tag": "BME-20259"
+  },
+  {
+   "type": "Patient warming unit",
+   "maker": "3M",
+   "model": "Bair Hugger 775",
+   "serial": "94746",
+   "where": "OR 6",
+   "owner": "Anesthesia",
+   "tag": "BME-20260"
+  },
+  {
+   "type": "Patient warming unit",
+   "maker": "3M",
+   "model": "Bair Hugger 775",
+   "serial": "79333",
+   "where": "OR 7",
+   "owner": "Anesthesia",
+   "tag": "BME-20261"
+  },
+  {
+   "type": "Phototherapy light",
+   "maker": "Natus",
+   "model": "neoBLUE",
+   "serial": "438415",
+   "where": "NICU, bay 2",
+   "owner": "NICU",
+   "tag": "BME-20262"
+  },
+  {
+   "type": "Phototherapy light",
+   "maker": "Natus",
+   "model": "neoBLUE",
+   "serial": "985309",
+   "where": "NICU, bay 2",
+   "owner": "NICU",
+   "tag": "BME-20263"
+  },
+  {
+   "type": "Phototherapy light",
+   "maker": "Natus",
+   "model": "neoBLUE",
+   "serial": "334112",
+   "where": "NICU, bay 5",
+   "owner": "NICU",
+   "tag": "BME-20264"
+  },
+  {
+   "type": "Phototherapy light",
+   "maker": "Natus",
+   "model": "neoBLUE",
+   "serial": "544799",
+   "where": "NICU, bay 7",
+   "owner": "NICU",
+   "tag": "BME-20265"
+  },
+  {
+   "type": "Pulse oximeter",
+   "maker": "Masimo",
+   "model": "Rad-97",
+   "serial": "2951277499",
+   "where": "4 East, room 411",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20266"
+  },
+  {
+   "type": "Pulse oximeter",
+   "maker": "Masimo",
+   "model": "Rad-97",
+   "serial": "2264809852",
+   "where": "4 East, room 416",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20267"
+  },
+  {
+   "type": "Pulse oximeter",
+   "maker": "Masimo",
+   "model": "Rad-97",
+   "serial": "5531015771",
+   "where": "5 West, room 516",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20268"
+  },
+  {
+   "type": "Pulse oximeter",
+   "maker": "Masimo",
+   "model": "Rad-97",
+   "serial": "8600914828",
+   "where": "Emergency, bay 9",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20269"
+  },
+  {
+   "type": "Pulse oximeter",
+   "maker": "Masimo",
+   "model": "Rad-97",
+   "serial": "0133623355",
+   "where": "Oncology infusion, chair 6",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20270"
+  },
+  {
+   "type": "Pulse oximeter",
+   "maker": "Masimo",
+   "model": "Rad-97",
+   "serial": "5974023193",
+   "where": "PACU, bay 5",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20271"
+  },
+  {
+   "type": "Pulse oximeter",
+   "maker": "Masimo",
+   "model": "Rad-97",
+   "serial": "8719116612",
+   "where": "PACU, bay 7",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20272"
+  },
+  {
+   "type": "Pulse oximeter",
+   "maker": "Masimo",
+   "model": "Rad-97",
+   "serial": "0183384460",
+   "where": "PACU, bay 8",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20273"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V30434039",
+   "where": "4 East, room 402",
+   "owner": "Nursing",
+   "tag": "BME-20274"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V42337824",
+   "where": "4 East, room 405",
+   "owner": "Nursing",
+   "tag": "BME-20275"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V33440037",
+   "where": "4 East, room 411",
+   "owner": "Nursing",
+   "tag": "BME-20276"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V56014940",
+   "where": "4 East, room 414",
+   "owner": "Nursing",
+   "tag": "BME-20277"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V66769375",
+   "where": "5 West, room 503",
+   "owner": "Nursing",
+   "tag": "BME-20278"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V46474338",
+   "where": "5 West, room 506",
+   "owner": "Nursing",
+   "tag": "BME-20279"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V82010138",
+   "where": "5 West, room 518",
+   "owner": "Nursing",
+   "tag": "BME-20280"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V19868126",
+   "where": "Emergency, bay 10",
+   "owner": "Nursing",
+   "tag": "BME-20281"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V98963392",
+   "where": "Emergency, bay 5",
+   "owner": "Nursing",
+   "tag": "BME-20282"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V14573186",
+   "where": "ICU, bed 10",
+   "owner": "Nursing",
+   "tag": "BME-20283"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V74543870",
+   "where": "ICU, bed 12",
+   "owner": "Nursing",
+   "tag": "BME-20284"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V86943334",
+   "where": "ICU, bed 12",
+   "owner": "Nursing",
+   "tag": "BME-20285"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V54969759",
+   "where": "ICU, bed 3",
+   "owner": "Nursing",
+   "tag": "BME-20286"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V78739863",
+   "where": "ICU, bed 9",
+   "owner": "Nursing",
+   "tag": "BME-20287"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V38581371",
+   "where": "ICU, bed 9",
+   "owner": "Nursing",
+   "tag": "BME-20288"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V14066489",
+   "where": "Oncology infusion, chair 1",
+   "owner": "Nursing",
+   "tag": "BME-20289"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V18626922",
+   "where": "PACU, bay 6",
+   "owner": "Nursing",
+   "tag": "BME-20290"
+  },
+  {
+   "type": "Sequential compression device",
+   "maker": "Cardinal Health",
+   "model": "Kendall SCD 700",
+   "serial": "V18786615",
+   "where": "PACU, bay 8",
+   "owner": "Nursing",
+   "tag": "BME-20291"
+  },
+  {
+   "type": "Steam sterilizer",
+   "maker": "Steris",
+   "model": "AMSCO 400",
+   "serial": "0913593828",
+   "where": "Sterile Processing",
+   "owner": "Sterile Processing",
+   "tag": "BME-20292"
+  },
+  {
+   "type": "Steam sterilizer",
+   "maker": "Steris",
+   "model": "AMSCO 400",
+   "serial": "4305039978",
+   "where": "Sterile Processing",
+   "owner": "Sterile Processing",
+   "tag": "BME-20293"
+  },
+  {
+   "type": "Steam sterilizer",
+   "maker": "Steris",
+   "model": "AMSCO 400",
+   "serial": "3186409783",
+   "where": "Sterile Processing",
+   "owner": "Sterile Processing",
+   "tag": "BME-20294"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "5355694889",
+   "where": "Emergency, bay 10",
+   "owner": "Facilities",
+   "tag": "BME-20295"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "8399835968",
+   "where": "Emergency, bay 5",
+   "owner": "Facilities",
+   "tag": "BME-20296"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "5944768713",
+   "where": "Emergency, bay 7",
+   "owner": "Facilities",
+   "tag": "BME-20297"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "4030788126",
+   "where": "Emergency, bay 7",
+   "owner": "Facilities",
+   "tag": "BME-20298"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "0073022588",
+   "where": "Emergency, bay 8",
+   "owner": "Facilities",
+   "tag": "BME-20299"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "9031033419",
+   "where": "Emergency, bay 8",
+   "owner": "Facilities",
+   "tag": "BME-20300"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "2214993005",
+   "where": "Emergency, bay 9",
+   "owner": "Facilities",
+   "tag": "BME-20301"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "7982869259",
+   "where": "Emergency, trauma room",
+   "owner": "Facilities",
+   "tag": "BME-20302"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "6889229991",
+   "where": "Emergency, trauma room",
+   "owner": "Facilities",
+   "tag": "BME-20303"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "1206014441",
+   "where": "Emergency, trauma room",
+   "owner": "Facilities",
+   "tag": "BME-20304"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "5433704203",
+   "where": "Emergency, trauma room",
+   "owner": "Facilities",
+   "tag": "BME-20305"
+  },
+  {
+   "type": "Stretcher",
+   "maker": "Stryker",
+   "model": "Prime 1105",
+   "serial": "5379222545",
+   "where": "Emergency, trauma room",
+   "owner": "Facilities",
+   "tag": "BME-20306"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "BB776912",
+   "where": "4 East, room 414",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20307"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "CP927754",
+   "where": "5 West, room 503",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20308"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "FH140356",
+   "where": "5 West, room 505",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20309"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "RS467806",
+   "where": "Emergency, bay 4",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20310"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "JZ958888",
+   "where": "Emergency, bay 4",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20311"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "LL273767",
+   "where": "ICU, bed 12",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20312"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "VP296832",
+   "where": "Oncology infusion, chair 1",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20313"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "CD480071",
+   "where": "PACU, bay 2",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20314"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "BL923840",
+   "where": "PACU, bay 3",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20315"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "FN995476",
+   "where": "PACU, bay 4",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20316"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "GW139326",
+   "where": "PACU, bay 4",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20317"
+  },
+  {
+   "type": "Suction regulator",
+   "maker": "Ohio Medical",
+   "model": "Push-To-Set",
+   "serial": "EM499932",
+   "where": "PACU, bay 5",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20318"
+  },
+  {
+   "type": "Surgical light",
+   "maker": "Steris",
+   "model": "Harmony LED585",
+   "serial": "7829761578",
+   "where": "OR 1",
+   "owner": "Surgery",
+   "tag": "BME-20319"
+  },
+  {
+   "type": "Surgical light",
+   "maker": "Steris",
+   "model": "Harmony LED585",
+   "serial": "5260063700",
+   "where": "OR 1",
+   "owner": "Surgery",
+   "tag": "BME-20320"
+  },
+  {
+   "type": "Surgical light",
+   "maker": "Steris",
+   "model": "Harmony LED585",
+   "serial": "8206505639",
+   "where": "OR 2",
+   "owner": "Surgery",
+   "tag": "BME-20321"
+  },
+  {
+   "type": "Surgical light",
+   "maker": "Steris",
+   "model": "Harmony LED585",
+   "serial": "7195635436",
+   "where": "OR 2",
+   "owner": "Surgery",
+   "tag": "BME-20322"
+  },
+  {
+   "type": "Surgical light",
+   "maker": "Steris",
+   "model": "Harmony LED585",
+   "serial": "5473411779",
+   "where": "OR 3",
+   "owner": "Surgery",
+   "tag": "BME-20323"
+  },
+  {
+   "type": "Surgical light",
+   "maker": "Steris",
+   "model": "Harmony LED585",
+   "serial": "2453045821",
+   "where": "OR 5",
+   "owner": "Surgery",
+   "tag": "BME-20324"
+  },
+  {
+   "type": "Surgical light",
+   "maker": "Steris",
+   "model": "Harmony LED585",
+   "serial": "7744570536",
+   "where": "OR 8",
+   "owner": "Surgery",
+   "tag": "BME-20325"
+  },
+  {
+   "type": "Syringe pump module",
+   "maker": "BD",
+   "model": "8110",
+   "serial": "15159093",
+   "where": "4 East, room 403",
+   "owner": "Nursing",
+   "tag": "BME-20326"
+  },
+  {
+   "type": "Syringe pump module",
+   "maker": "BD",
+   "model": "8110",
+   "serial": "21150852",
+   "where": "4 East, room 417",
+   "owner": "Nursing",
+   "tag": "BME-20327"
+  },
+  {
+   "type": "Syringe pump module",
+   "maker": "BD",
+   "model": "8110",
+   "serial": "46569801",
+   "where": "Emergency, bay 2",
+   "owner": "Nursing",
+   "tag": "BME-20328"
+  },
+  {
+   "type": "Syringe pump module",
+   "maker": "BD",
+   "model": "8110",
+   "serial": "79677819",
+   "where": "Emergency, bay 2",
+   "owner": "Nursing",
+   "tag": "BME-20329"
+  },
+  {
+   "type": "Syringe pump module",
+   "maker": "BD",
+   "model": "8110",
+   "serial": "06524156",
+   "where": "Emergency, bay 2",
+   "owner": "Nursing",
+   "tag": "BME-20330"
+  },
+  {
+   "type": "Syringe pump module",
+   "maker": "BD",
+   "model": "8110",
+   "serial": "77118464",
+   "where": "ICU, bed 3",
+   "owner": "Nursing",
+   "tag": "BME-20331"
+  },
+  {
+   "type": "Syringe pump module",
+   "maker": "BD",
+   "model": "8110",
+   "serial": "06983141",
+   "where": "ICU, bed 7",
+   "owner": "Nursing",
+   "tag": "BME-20332"
+  },
+  {
+   "type": "Syringe pump module",
+   "maker": "BD",
+   "model": "8110",
+   "serial": "46489297",
+   "where": "Oncology infusion, chair 1",
+   "owner": "Nursing",
+   "tag": "BME-20333"
+  },
+  {
+   "type": "Syringe pump module",
+   "maker": "BD",
+   "model": "8110",
+   "serial": "82283911",
+   "where": "Oncology infusion, chair 5",
+   "owner": "Nursing",
+   "tag": "BME-20334"
+  },
+  {
+   "type": "Syringe pump module",
+   "maker": "BD",
+   "model": "8110",
+   "serial": "94376653",
+   "where": "PACU, bay 2",
+   "owner": "Nursing",
+   "tag": "BME-20335"
+  },
+  {
+   "type": "Syringe pump",
+   "maker": "Smiths Medical",
+   "model": "Medfusion 4000",
+   "serial": "M381225",
+   "where": "NICU, bay 1",
+   "owner": "NICU",
+   "tag": "BME-20336"
+  },
+  {
+   "type": "Syringe pump",
+   "maker": "Smiths Medical",
+   "model": "Medfusion 4000",
+   "serial": "M621228",
+   "where": "NICU, bay 3",
+   "owner": "NICU",
+   "tag": "BME-20337"
+  },
+  {
+   "type": "Syringe pump",
+   "maker": "Smiths Medical",
+   "model": "Medfusion 4000",
+   "serial": "M719048",
+   "where": "NICU, bay 3",
+   "owner": "NICU",
+   "tag": "BME-20338"
+  },
+  {
+   "type": "Syringe pump",
+   "maker": "Smiths Medical",
+   "model": "Medfusion 4000",
+   "serial": "M723297",
+   "where": "NICU, bay 3",
+   "owner": "NICU",
+   "tag": "BME-20339"
+  },
+  {
+   "type": "Syringe pump",
+   "maker": "Smiths Medical",
+   "model": "Medfusion 4000",
+   "serial": "M091798",
+   "where": "NICU, bay 4",
+   "owner": "NICU",
+   "tag": "BME-20340"
+  },
+  {
+   "type": "Syringe pump",
+   "maker": "Smiths Medical",
+   "model": "Medfusion 4000",
+   "serial": "M395206",
+   "where": "NICU, bay 6",
+   "owner": "NICU",
+   "tag": "BME-20341"
+  },
+  {
+   "type": "Syringe pump",
+   "maker": "Smiths Medical",
+   "model": "Medfusion 4000",
+   "serial": "M532588",
+   "where": "NICU, bay 8",
+   "owner": "NICU",
+   "tag": "BME-20342"
+  },
+  {
+   "type": "Syringe pump",
+   "maker": "Smiths Medical",
+   "model": "Medfusion 4000",
+   "serial": "M801137",
+   "where": "NICU, bay 8",
+   "owner": "NICU",
+   "tag": "BME-20343"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US94495670",
+   "where": "5 West, room 503",
+   "owner": "Cardiology",
+   "tag": "BME-20344"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US44174283",
+   "where": "5 West, room 504",
+   "owner": "Cardiology",
+   "tag": "BME-20345"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US36519448",
+   "where": "5 West, room 506",
+   "owner": "Cardiology",
+   "tag": "BME-20346"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US39020137",
+   "where": "5 West, room 510",
+   "owner": "Cardiology",
+   "tag": "BME-20347"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US79633312",
+   "where": "5 West, room 511",
+   "owner": "Cardiology",
+   "tag": "BME-20348"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US57579592",
+   "where": "5 West, room 511",
+   "owner": "Cardiology",
+   "tag": "BME-20349"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US81579257",
+   "where": "5 West, room 512",
+   "owner": "Cardiology",
+   "tag": "BME-20350"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US25942748",
+   "where": "5 West, room 512",
+   "owner": "Cardiology",
+   "tag": "BME-20351"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US64744296",
+   "where": "Cardiology, room 1",
+   "owner": "Cardiology",
+   "tag": "BME-20352"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US18177726",
+   "where": "Cardiology, room 1",
+   "owner": "Cardiology",
+   "tag": "BME-20353"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US70120550",
+   "where": "Cardiology, room 1",
+   "owner": "Cardiology",
+   "tag": "BME-20354"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US01959417",
+   "where": "Cardiology, room 1",
+   "owner": "Cardiology",
+   "tag": "BME-20355"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US34866409",
+   "where": "Cardiology, room 2",
+   "owner": "Cardiology",
+   "tag": "BME-20356"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US00656659",
+   "where": "Cardiology, room 3",
+   "owner": "Cardiology",
+   "tag": "BME-20357"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US02248506",
+   "where": "Cardiology, room 3",
+   "owner": "Cardiology",
+   "tag": "BME-20358"
+  },
+  {
+   "type": "Telemetry transmitter",
+   "maker": "Philips",
+   "model": "IntelliVue MX40",
+   "serial": "US20808716",
+   "where": "Cardiology, room 3",
+   "owner": "Cardiology",
+   "tag": "BME-20359"
+  },
+  {
+   "type": "Tourniquet system",
+   "maker": "Zimmer",
+   "model": "ATS 4000",
+   "serial": "86505909",
+   "where": "OR 3",
+   "owner": "Surgery",
+   "tag": "BME-20360"
+  },
+  {
+   "type": "Tourniquet system",
+   "maker": "Zimmer",
+   "model": "ATS 4000",
+   "serial": "74026925",
+   "where": "OR 4",
+   "owner": "Surgery",
+   "tag": "BME-20361"
+  },
+  {
+   "type": "Tourniquet system",
+   "maker": "Zimmer",
+   "model": "ATS 4000",
+   "serial": "41414214",
+   "where": "OR 4",
+   "owner": "Surgery",
+   "tag": "BME-20362"
+  },
+  {
+   "type": "Tourniquet system",
+   "maker": "Zimmer",
+   "model": "ATS 4000",
+   "serial": "89349615",
+   "where": "OR 8",
+   "owner": "Surgery",
+   "tag": "BME-20363"
+  },
+  {
+   "type": "Ultrasound system",
+   "maker": "Fujifilm Sonosite",
+   "model": "X-Porte",
+   "serial": "CWCTCU",
+   "where": "Emergency, trauma room",
+   "owner": "Emergency",
+   "tag": "BME-20364"
+  },
+  {
+   "type": "Ultrasound system",
+   "maker": "Fujifilm Sonosite",
+   "model": "X-Porte",
+   "serial": "BDFZUU",
+   "where": "Emergency, trauma room",
+   "owner": "Emergency",
+   "tag": "BME-20365"
+  },
+  {
+   "type": "Ultrasound system",
+   "maker": "Fujifilm Sonosite",
+   "model": "X-Porte",
+   "serial": "FCXRTD",
+   "where": "Emergency, trauma room",
+   "owner": "Emergency",
+   "tag": "BME-20366"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Philips Respironics",
+   "model": "Trilogy Evo",
+   "serial": "TV649008010",
+   "where": "5 West, room 503",
+   "owner": "Respiratory Therapy",
+   "placed": {
+    "recall": "Z-1614-2026",
+    "event": "98537",
+    "expect": "check",
+    "how": "the recall gives no list, only a software version"
+   },
+   "tag": "BME-20367"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "ResMed",
+   "model": "Astral 150",
+   "serial": "22231107455",
+   "where": "Emergency, bay 4",
+   "owner": "Respiratory Therapy",
+   "placed": {
+    "recall": "Z-2735-2026",
+    "event": "99304",
+    "expect": "yes",
+    "how": "under the serial number the recall gives as its limit"
+   },
+   "tag": "BME-20368"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Philips Respironics",
+   "model": "Trilogy Evo",
+   "serial": "TV280121997",
+   "where": "ICU, bed 2",
+   "owner": "Respiratory Therapy",
+   "placed": {
+    "recall": "Z-1614-2026",
+    "event": "98537",
+    "expect": "check",
+    "how": "the recall gives no list, only a software version"
+   },
+   "tag": "BME-20369"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Hamilton Medical",
+   "model": "C6",
+   "serial": "01056",
+   "where": "ICU, bed 2",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20370"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Hamilton Medical",
+   "model": "C6",
+   "serial": "47861",
+   "where": "ICU, bed 2",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20371"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Hamilton Medical",
+   "model": "C6",
+   "serial": "64447",
+   "where": "ICU, bed 2",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20372"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Medtronic",
+   "model": "Puritan Bennett 980",
+   "serial": "35B7759491",
+   "where": "ICU, bed 3",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20373"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Medtronic",
+   "model": "Puritan Bennett 980",
+   "serial": "35B2996789",
+   "where": "ICU, bed 5",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20374"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "ResMed",
+   "model": "Astral 150",
+   "serial": "22251620118",
+   "where": "ICU, bed 6",
+   "owner": "Respiratory Therapy",
+   "placed": {
+    "recall": "Z-2735-2026",
+    "event": "99304",
+    "expect": "no",
+    "how": "over the serial number the recall gives as its limit"
+   },
+   "tag": "BME-20375"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Hamilton Medical",
+   "model": "C6",
+   "serial": "27439",
+   "where": "ICU, bed 6",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20376"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Hamilton Medical",
+   "model": "C6",
+   "serial": "43566",
+   "where": "ICU, bed 7",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20377"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Medtronic",
+   "model": "Puritan Bennett 980",
+   "serial": "35B1384750",
+   "where": "ICU, bed 8",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20378"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Philips Respironics",
+   "model": "Trilogy Evo",
+   "serial": "TV298591725",
+   "where": "ICU, bed 9",
+   "owner": "Respiratory Therapy",
+   "placed": {
+    "recall": "Z-1614-2026",
+    "event": "98537",
+    "expect": "check",
+    "how": "the recall gives no list, only a software version"
+   },
+   "tag": "BME-20379"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Philips Respironics",
+   "model": "Trilogy Evo",
+   "serial": "TV252766039",
+   "where": "Respiratory Therapy, store",
+   "owner": "Respiratory Therapy",
+   "placed": {
+    "recall": "Z-1614-2026",
+    "event": "98537",
+    "expect": "check",
+    "how": "the recall gives no list, only a software version"
+   },
+   "tag": "BME-20380"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "ResMed",
+   "model": "Astral 150",
+   "serial": "22240913302",
+   "where": "Respiratory Therapy, store",
+   "owner": "Respiratory Therapy",
+   "placed": {
+    "recall": "Z-2735-2026",
+    "event": "99304",
+    "expect": "yes",
+    "how": "under the serial number the recall gives as its limit"
+   },
+   "tag": "BME-20381"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Hamilton Medical",
+   "model": "C6",
+   "serial": "19247",
+   "where": "Respiratory Therapy, store",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20382"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Hamilton Medical",
+   "model": "C6",
+   "serial": "77896",
+   "where": "Respiratory Therapy, store",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20383"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Hamilton Medical",
+   "model": "C6",
+   "serial": "12157",
+   "where": "Respiratory Therapy, store",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20384"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Medtronic",
+   "model": "Puritan Bennett 980",
+   "serial": "35B5125643",
+   "where": "Respiratory Therapy, store",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20385"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Medtronic",
+   "model": "Puritan Bennett 980",
+   "serial": "35B9554871",
+   "where": "Respiratory Therapy, store",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20386"
+  },
+  {
+   "type": "Ventilator",
+   "maker": "Medtronic",
+   "model": "Puritan Bennett 980",
+   "serial": "35B7644556",
+   "where": "Respiratory Therapy, store",
+   "owner": "Respiratory Therapy",
+   "tag": "BME-20387"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100057791471",
+   "where": "4 East, room 413",
+   "owner": "Nursing",
+   "tag": "BME-20388"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100001428396",
+   "where": "4 East, room 413",
+   "owner": "Nursing",
+   "tag": "BME-20389"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100036117536",
+   "where": "4 East, room 415",
+   "owner": "Nursing",
+   "tag": "BME-20390"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100080911576",
+   "where": "4 East, room 417",
+   "owner": "Nursing",
+   "tag": "BME-20391"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100089065956",
+   "where": "5 West, room 504",
+   "owner": "Nursing",
+   "tag": "BME-20392"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100084896512",
+   "where": "5 West, room 505",
+   "owner": "Nursing",
+   "tag": "BME-20393"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100060134435",
+   "where": "5 West, room 507",
+   "owner": "Nursing",
+   "tag": "BME-20394"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100047306527",
+   "where": "5 West, room 510",
+   "owner": "Nursing",
+   "tag": "BME-20395"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100098402438",
+   "where": "5 West, room 513",
+   "owner": "Nursing",
+   "tag": "BME-20396"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100039409261",
+   "where": "Emergency, bay 10",
+   "owner": "Nursing",
+   "tag": "BME-20397"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100003187305",
+   "where": "Emergency, bay 6",
+   "owner": "Nursing",
+   "tag": "BME-20398"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100054725627",
+   "where": "Emergency, bay 9",
+   "owner": "Nursing",
+   "tag": "BME-20399"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100093040667",
+   "where": "ICU, bed 3",
+   "owner": "Nursing",
+   "tag": "BME-20400"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100097076157",
+   "where": "ICU, bed 3",
+   "owner": "Nursing",
+   "tag": "BME-20401"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100078426162",
+   "where": "ICU, bed 5",
+   "owner": "Nursing",
+   "tag": "BME-20402"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100052504113",
+   "where": "Oncology infusion, chair 2",
+   "owner": "Nursing",
+   "tag": "BME-20403"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100083567083",
+   "where": "Oncology infusion, chair 3",
+   "owner": "Nursing",
+   "tag": "BME-20404"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100020020019",
+   "where": "Oncology infusion, chair 8",
+   "owner": "Nursing",
+   "tag": "BME-20405"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100066115186",
+   "where": "PACU, bay 1",
+   "owner": "Nursing",
+   "tag": "BME-20406"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100080181666",
+   "where": "PACU, bay 4",
+   "owner": "Nursing",
+   "tag": "BME-20407"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100099129272",
+   "where": "PACU, bay 4",
+   "owner": "Nursing",
+   "tag": "BME-20408"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100097795004",
+   "where": "PACU, bay 4",
+   "owner": "Nursing",
+   "tag": "BME-20409"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100058170186",
+   "where": "PACU, bay 5",
+   "owner": "Nursing",
+   "tag": "BME-20410"
+  },
+  {
+   "type": "Vital signs monitor",
+   "maker": "Welch Allyn",
+   "model": "Connex 6700",
+   "serial": "100031991292",
+   "where": "PACU, bay 8",
+   "owner": "Nursing",
+   "tag": "BME-20411"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "SGP010"
+   ],
+   "all": false,
+   "ids": [
+    "12617554",
+    "177871"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

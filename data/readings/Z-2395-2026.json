@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "ASK-04001-CG1"
+   ],
+   "all": false,
+   "ids": [
+    "33F25C0224",
+    "33F25D0647",
+    "33F25G0390",
+    "33F25J0348"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

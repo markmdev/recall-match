@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "S00010",
+    "P5"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Product Number/UDI-DI: S00010/00849436000389, P5/00849436000501, Instruction Manual: P20047 Rev E — no lots or serials stated"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

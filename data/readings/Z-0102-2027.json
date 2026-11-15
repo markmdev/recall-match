@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "MECV97W"
+   ],
+   "all": false,
+   "ids": [
+    "1691836",
+    "1696316"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

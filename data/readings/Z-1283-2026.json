@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "KD-VC433Q-0720",
+    "N5391710",
+    "N5391730",
+    "N5778030"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Lots with a valid expiration date"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

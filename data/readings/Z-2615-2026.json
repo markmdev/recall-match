@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "401206RH",
+    "401305RH"
+   ],
+   "all": false,
+   "ids": [
+    "EP250203"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

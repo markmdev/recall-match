@@ -1,0 +1,47 @@
+{
+ "products": [
+  {
+   "models": [
+    "MAJ-2138"
+   ],
+   "all": false,
+   "ids": [
+    "09A",
+    "0XA",
+    "0YA",
+    "0ZA",
+    "11A",
+    "12A",
+    "24A",
+    "25A",
+    "26A",
+    "27A",
+    "28A",
+    "29A",
+    "2XA",
+    "2YA",
+    "3XA",
+    "3YA",
+    "3ZA",
+    "41A",
+    "42A",
+    "43A",
+    "44A",
+    "45A",
+    "46A",
+    "47A",
+    "48A",
+    "49A",
+    "4XA",
+    "4YA",
+    "4ZA",
+    "51A"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

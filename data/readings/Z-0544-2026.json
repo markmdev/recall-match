@@ -1,0 +1,25 @@
+{
+ "products": [
+  {
+   "models": [
+    "07 6101"
+   ],
+   "all": false,
+   "ids": [
+    "23H4112",
+    "23I4019",
+    "23J4032",
+    "24B4189",
+    "24H4122",
+    "24I4319",
+    "24J4236",
+    "24L4003"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

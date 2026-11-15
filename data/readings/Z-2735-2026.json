@@ -1,0 +1,25 @@
+{
+ "products": [
+  {
+   "models": [
+    "Astral 100"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Astral Ventilators-Serial number < 22241890149; PCBA Spare Parts via physical PCBA or Ventilator UI - Characters 2 8 < 2707658; PCBA Spare Parts in Box - Box serial number < 22241978070"
+  },
+  {
+   "models": [
+    "Astral 150"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Astral Ventilator-Serial numbers < 22241440282; PCBA Spare Parts via physical PCBA or Ventilator UI - Characters 2 8 < 2707658; PCBA Spare Parts in Box - Box serial number < 22241978070"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

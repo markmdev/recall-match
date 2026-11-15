@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "C63519",
+    "C63520"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software version 1.4.5 or earlier."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-554",
+    "MMT-754"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Paradigm Veo pumps identified by listed UDI-DI/GTINs with user guide labeling/packaging (554/754 instructions, part numbers 6025362-xxx and MP6025679-xxx); no lot or serial numbers stated"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

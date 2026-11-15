@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "Glypto Device",
+    "Glypto Cryo Machine"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Glypto units distributed, placed, held, loaned, inventoried, or otherwise supplied by/through Limitless through the 08/11/2026 operational hold; 08/20/2026 preliminary field notice. Serial/account-specific consignee list attached or to be supplemented."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

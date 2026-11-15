@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "331362"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [
+    {
+     "from": "24U15250",
+     "to": "26U15766"
+    }
+   ],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

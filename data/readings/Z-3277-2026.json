@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "uCT 530"
+   ],
+   "all": false,
+   "ids": [
+    "300174",
+    "304006",
+    "304007",
+    "304008"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

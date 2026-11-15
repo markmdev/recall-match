@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "342-19-703"
+   ],
+   "all": false,
+   "ids": [
+    "177T1057"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "PVHM234-01"
+   ],
+   "all": false,
+   "ids": [
+    "1597314",
+    "1599022"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,20 @@
+{
+ "products": [
+  {
+   "models": [
+    "ePM 10M",
+    "ePM 12M",
+    "ePM 12MA",
+    "ePM 15M",
+    "ePM 10A"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Operator's Manuals up to and including: Guardian Plus (OEM, MDPro) revision 4.0, Part No. 046-026408-00; ePM 10A revision 12.0, Part No. 046-019796-00; ePM 12MA revision 13.0, Part No. 046-019797-00; ePM 10M/ePM 12M revision 13.0, Part No. 046-019798-00; ePM 15M revision 3.0, Part No. 046-028915-00"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

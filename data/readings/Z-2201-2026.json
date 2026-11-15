@@ -1,0 +1,113 @@
+{
+ "products": [
+  {
+   "models": [
+    "CT900A"
+   ],
+   "all": false,
+   "ids": [
+    "NPL0004445"
+   ],
+   "ranges": [],
+   "condition": "Software application (app) version 1.x and 2.x"
+  },
+  {
+   "models": [
+    "CT900B"
+   ],
+   "all": false,
+   "ids": [
+    "NPL1000042",
+    "NPL1000045",
+    "NPL1002800"
+   ],
+   "ranges": [],
+   "condition": "Software application (app) version 1.x and 2.x"
+  },
+  {
+   "models": [
+    "CT900C"
+   ],
+   "all": false,
+   "ids": [
+    "NPL1000429",
+    "NPL1000430",
+    "NPL1002310"
+   ],
+   "ranges": [],
+   "condition": "Software application (app) version 1.x and 2.x"
+  },
+  {
+   "models": [
+    "CT900D"
+   ],
+   "all": false,
+   "ids": [
+    "NPL3000277",
+    "NPL3000278",
+    "NPL3007589",
+    "NPL3007592",
+    "NPL3007593",
+    "NPL3007594",
+    "NPL3007596",
+    "NPL3015565",
+    "NPL3000006",
+    "NPL3000007",
+    "NPL3002266",
+    "NPL3002270",
+    "NPL3002274",
+    "NPL3002282",
+    "NPL3002284",
+    "NPL3022399",
+    "NPL3016404",
+    "NPL3016409",
+    "NPL3018609",
+    "NPL3018613",
+    "NPL3018614",
+    "NPL3018617",
+    "NPL3018619",
+    "NPL3022520"
+   ],
+   "ranges": [],
+   "condition": "Software application (app) version 1.x and 2.x"
+  },
+  {
+   "models": [
+    "CT900E"
+   ],
+   "all": false,
+   "ids": [
+    "NPL3020725",
+    "NPL3022005",
+    "NPL3038480",
+    "NPL3022833",
+    "NPL3022835",
+    "NPL3045032",
+    "NPL3038512",
+    "NPL3038518",
+    "NPL3045262"
+   ],
+   "ranges": [],
+   "condition": "Software application (app) version 1.x and 2.x"
+  },
+  {
+   "models": [
+    "CT900F"
+   ],
+   "all": false,
+   "ids": [
+    "NPL3041229",
+    "NPL3041230",
+    "NPL3060815",
+    "NPL3049809",
+    "NPL3049810",
+    "NPL3059593"
+   ],
+   "ranges": [],
+   "condition": "Software application (app) version 1.x and 2.x"
+  }
+ ],
+ "short": false,
+ "dropped": 0,
+ "model": "sonnet"
+}

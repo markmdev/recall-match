@@ -1,0 +1,104 @@
+{
+ "products": [
+  {
+   "models": [
+    "DYNJ900898I"
+   ],
+   "all": false,
+   "ids": [
+    "25DME064",
+    "25HMD841",
+    "25JMD489",
+    "25KME329",
+    "25KMH848",
+    "25LMC029",
+    "25LMH235",
+    "25LMK305"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ901922G"
+   ],
+   "all": false,
+   "ids": [
+    "24KBP812"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYKM1417I"
+   ],
+   "all": false,
+   "ids": [
+    "24DLA405",
+    "24ELA912",
+    "24GLA871",
+    "24ILA151",
+    "24JLA326"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYKM1417J"
+   ],
+   "all": false,
+   "ids": [
+    "25BLA761",
+    "25BLA886",
+    "25DLA353",
+    "25ELA056",
+    "25FLA429",
+    "25HLA196",
+    "25HLA242",
+    "25KLA388",
+    "25KLA610"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ58146A"
+   ],
+   "all": false,
+   "ids": [
+    "23KDA851",
+    "24ADC096",
+    "24CDB107",
+    "24DDB887",
+    "24IDA855",
+    "24JDB494",
+    "24LDA691",
+    "25BMF825",
+    "25DMD969",
+    "25FMC760",
+    "25GMD422"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNDA2138A"
+   ],
+   "all": false,
+   "ids": [
+    "24DBM325",
+    "24DBM383",
+    "25DBK159"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,20 @@
+{
+ "products": [
+  {
+   "models": [
+    "0020007400"
+   ],
+   "all": false,
+   "ids": [
+    "N0542231",
+    "N0250088",
+    "N0452249"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

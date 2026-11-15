@@ -1,0 +1,305 @@
+{
+ "products": [
+  {
+   "models": [
+    "0042-0000-AU"
+   ],
+   "all": false,
+   "ids": [
+    "IC5341",
+    "IC5523",
+    "IC5216"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0000-CA"
+   ],
+   "all": false,
+   "ids": [
+    "IC9415",
+    "IC9413",
+    "IC1346"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0000-EU"
+   ],
+   "all": false,
+   "ids": [
+    "IC7809",
+    "IC7720",
+    "IC4234",
+    "IC4362",
+    "IC4363",
+    "IC4356",
+    "IC4357",
+    "IC1217"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0000-IN"
+   ],
+   "all": false,
+   "ids": [
+    "IC6475",
+    "IC6139",
+    "IC6254"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0000-JP"
+   ],
+   "all": false,
+   "ids": [
+    "IC7901",
+    "IC8276",
+    "IC4732"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0000-UK"
+   ],
+   "all": false,
+   "ids": [
+    "IC7668",
+    "IC7669",
+    "IC1388"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0000-US"
+   ],
+   "all": false,
+   "ids": [
+    "IC4744",
+    "IC7919",
+    "IC6842",
+    "IC6840",
+    "IC6837",
+    "IC6838",
+    "IC6839",
+    "IC5877",
+    "IC5878",
+    "IC5870",
+    "IC5871",
+    "IC5854",
+    "IC1196",
+    "IC4826",
+    "IC4828",
+    "IC4800",
+    "IC4714",
+    "IC4020",
+    "IC4021",
+    "IC4016",
+    "IC4011",
+    "IC4009",
+    "IC3243",
+    "IC3235",
+    "IC3236",
+    "IC3237",
+    "IC3238",
+    "IC2550",
+    "IC2468",
+    "IC2495",
+    "IC2480",
+    "IC2482",
+    "IC1890",
+    "IC1893",
+    "IC1894",
+    "IC1536",
+    "IC1843",
+    "IC1190",
+    "IC1184",
+    "IC1168",
+    "IC1169",
+    "IC1170",
+    "IC1004"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0010-AU"
+   ],
+   "all": false,
+   "ids": [
+    "IC5131",
+    "IC5130"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0010-EU"
+   ],
+   "all": false,
+   "ids": [
+    "IC13013",
+    "IC13228",
+    "IC9383",
+    "IC9181A",
+    "IC8476A",
+    "IC9005A",
+    "IC9006A",
+    "IC9093",
+    "IC9090",
+    "IC4946"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0010-IN"
+   ],
+   "all": false,
+   "ids": [
+    "IC13057",
+    "IC13060",
+    "IC8609"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0010-UK"
+   ],
+   "all": false,
+   "ids": [
+    "IC13219",
+    "IC13221",
+    "IC8116"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0010-US"
+   ],
+   "all": false,
+   "ids": [
+    "IC13268",
+    "IC13270",
+    "IC13263"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0040-CA"
+   ],
+   "all": false,
+   "ids": [
+    "IC13503",
+    "IC13504",
+    "IC10312"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0040-EU"
+   ],
+   "all": false,
+   "ids": [
+    "IC13332",
+    "IC13321",
+    "IC8840",
+    "IC9000A",
+    "IC9001A",
+    "IC9003A",
+    "IC9004A",
+    "IC9002A",
+    "IC9015",
+    "IC9023",
+    "IC8820"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0040-JP"
+   ],
+   "all": false,
+   "ids": [
+    "IC13392",
+    "IC13393",
+    "IC8197"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0040-AU"
+   ],
+   "all": false,
+   "ids": [
+    "IC13093",
+    "IC13094",
+    "IC10163"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0040-UK"
+   ],
+   "all": false,
+   "ids": [
+    "IC13338",
+    "IC13235",
+    "IC10225"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  },
+  {
+   "models": [
+    "0042-0040-US"
+   ],
+   "all": false,
+   "ids": [
+    "IC13509",
+    "IC13512",
+    "IC10432",
+    "IC10428",
+    "IC10429",
+    "IC10431",
+    "IC10478",
+    "IC7185"
+   ],
+   "ranges": [],
+   "condition": "All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above"
+  }
+ ],
+ "short": false,
+ "dropped": 0,
+ "model": "sonnet"
+}

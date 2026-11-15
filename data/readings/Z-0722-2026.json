@@ -1,0 +1,32 @@
+{
+ "products": [
+  {
+   "models": [
+    "DP163CT02"
+   ],
+   "all": false,
+   "ids": [
+    "190523",
+    "171221"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DP163CT03-BLK-L",
+    "DP163CT03-BLK-XL"
+   ],
+   "all": false,
+   "ids": [
+    "150221",
+    "180821"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

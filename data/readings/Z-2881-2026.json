@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "10445390",
+    "7C219UL"
+   ],
+   "all": false,
+   "ids": [
+    "U2"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "KD-VC411Q-0725",
+    "N5424710"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Lots with a valid expiration date"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

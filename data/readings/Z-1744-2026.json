@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1801",
+    "MMT-1805",
+    "MMT-1850",
+    "MMT-1851"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial numbers stated; code lists only UDI-DI(GTIN)s 763000552541, 763000541323, 763000854737, 763000854720 and user guides MINIMEDTM 700 INSULIN PUMP USER GUIDE mmol/L(M984972A021 1), MINIMED 700 INSULIN PUMP USER GUIDE mg/dL(M015850C001 1)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,31 @@
+{
+ "products": [
+  {
+   "models": [
+    "2108523-01"
+   ],
+   "all": false,
+   "ids": [
+    "SS921120014SA",
+    "SS921120017SA",
+    "SS921120021SA",
+    "SS921120018SA",
+    "SS921120020SA",
+    "SS920390001SA",
+    "SS921120007SA",
+    "SS921120008SA",
+    "SS921120012SA",
+    "SS921120016SA",
+    "SS920500001SA",
+    "SS920500002SA",
+    "SS921120009SA",
+    "SS921120010SA"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

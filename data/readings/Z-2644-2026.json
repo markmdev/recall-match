@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "Cyberknife Treatment Deliver System equipped with the Xchange Robotic Collimator Changer"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ALL Cyberknife systems running software version 11.X and higher that utilize the Exchange Table."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

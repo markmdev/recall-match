@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "S3061"
+   ],
+   "all": false,
+   "ids": [
+    "260810",
+    "260810A",
+    "261106",
+    "270116",
+    "270302"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

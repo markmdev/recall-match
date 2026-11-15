@@ -1,0 +1,28 @@
+{
+ "products": [
+  {
+   "models": [
+    "722002",
+    "ALLURA Xper FD10F"
+   ],
+   "all": false,
+   "ids": [
+    "53",
+    "61",
+    "78",
+    "38",
+    "28",
+    "63",
+    "3",
+    "81",
+    "66",
+    "40"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

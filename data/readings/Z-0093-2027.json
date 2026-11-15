@@ -1,0 +1,42 @@
+{
+ "products": [
+  {
+   "models": [
+    "WRNM002-15"
+   ],
+   "all": false,
+   "ids": [
+    "1666722"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "FBCH108-03"
+   ],
+   "all": false,
+   "ids": [
+    "1659079",
+    "1696378"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A942216"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU3975",
+    "NGKU2887"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

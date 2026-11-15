@@ -1,0 +1,30 @@
+{
+ "products": [
+  {
+   "models": [
+    "DB+201-2.1"
+   ],
+   "all": false,
+   "ids": [
+    "NDB5E004"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DB+201-25"
+   ],
+   "all": false,
+   "ids": [
+    "NDB5M011",
+    "NDB4J003"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

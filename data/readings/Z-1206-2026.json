@@ -1,0 +1,37 @@
+{
+ "products": [
+  {
+   "models": [
+    "781341"
+   ],
+   "all": false,
+   "ids": [
+    "70311",
+    "84560",
+    "84403",
+    "84467",
+    "84462",
+    "70042",
+    "84433"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "781396"
+   ],
+   "all": false,
+   "ids": [
+    "41356",
+    "41354",
+    "41370"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

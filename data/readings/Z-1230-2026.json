@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "107142"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots including and manufactured after 24F0094CA"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

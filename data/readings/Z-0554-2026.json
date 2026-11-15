@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "07 7450"
+   ],
+   "all": false,
+   "ids": [
+    "23H4158"
+   ],
+   "ranges": [],
+   "condition": "All Lots produced from 01AUG2023 to 28FEB2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

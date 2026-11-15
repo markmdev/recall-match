@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "114093"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots including and manufactured after 24J0106"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

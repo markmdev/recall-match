@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "951001"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [
+    {
+     "from": "00001",
+     "to": "19732"
+    }
+   ],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

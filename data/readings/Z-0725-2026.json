@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "90010",
+    "90025",
+    "90030"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots produced from 7/23/2025-9/12/2025 with Test card lot TT241102"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

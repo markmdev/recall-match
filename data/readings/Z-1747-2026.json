@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1750"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial list stated; code information lists only UDI-DI/GTINs (643169559745, 643169721319, 763000375461, 763000253189) and user guide part numbers for MiniMed 620G Insulin Pump"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

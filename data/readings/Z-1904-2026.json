@@ -1,0 +1,34 @@
+{
+ "products": [
+  {
+   "models": [
+    "MAJ-2116"
+   ],
+   "all": false,
+   "ids": [
+    "09A",
+    "0XA",
+    "0YA",
+    "0ZA",
+    "11A",
+    "25A",
+    "26A",
+    "27A",
+    "28A",
+    "45A",
+    "46A",
+    "47A",
+    "48A",
+    "49A",
+    "4XA",
+    "4YA",
+    "51A"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

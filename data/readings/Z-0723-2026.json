@@ -1,0 +1,31 @@
+{
+ "products": [
+  {
+   "models": [],
+   "all": false,
+   "ids": [],
+   "ranges": [
+    {
+     "from": "PACS-5-6-1-R64",
+     "to": "R68"
+    },
+    {
+     "from": "PACS-5-7-1-R42",
+     "to": "R47"
+    },
+    {
+     "from": "PACS 5-8-1-R20",
+     "to": "R23"
+    },
+    {
+     "from": "PACS-5-9-1-R1",
+     "to": "R3"
+    }
+   ],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

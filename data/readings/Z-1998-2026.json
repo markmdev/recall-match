@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "66057897"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "all batches with numbers below 520215"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "0009800127"
+   ],
+   "all": false,
+   "ids": [
+    "B40005",
+    "B38062"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

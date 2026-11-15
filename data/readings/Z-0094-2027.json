@@ -1,0 +1,31 @@
+{
+ "products": [
+  {
+   "models": [
+    "SHND419-08"
+   ],
+   "all": false,
+   "ids": [
+    "1680504",
+    "1695337"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A319514AM"
+   ],
+   "all": false,
+   "ids": [
+    "NGKW2687",
+    "NGKV2393"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

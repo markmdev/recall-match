@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "1000798"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [
+    {
+     "from": "TDNM1-240628000004",
+     "to": "TDNM1-260617070001"
+    }
+   ],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,36 @@
+{
+ "products": [
+  {
+   "models": [
+    "DCA+200-25"
+   ],
+   "all": false,
+   "ids": [
+    "NDC5E015",
+    "NDC5E016",
+    "NDC5E017",
+    "NDC5E019",
+    "NDC5E012",
+    "NDC5B017",
+    "NDC5C023"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DCA+203-25"
+   ],
+   "all": false,
+   "ids": [
+    "NDC5C026",
+    "NDC5L026"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

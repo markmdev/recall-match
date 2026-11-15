@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-8600",
+    "MMT-8601"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Versions: 1.0.0, 1.1.0"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

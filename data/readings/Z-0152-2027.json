@@ -1,0 +1,25 @@
+{
+ "products": [
+  {
+   "models": [
+    "Philips Lumify Diagnostic Ultrasound System"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Android: 1.X, 3.X, 4.X, 5.X (software versions)"
+  },
+  {
+   "models": [
+    "Philips Lumify Diagnostic Ultrasound System"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "iOS: 2.X and 5.X (software versions)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

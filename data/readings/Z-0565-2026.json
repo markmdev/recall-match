@@ -1,0 +1,25 @@
+{
+ "products": [
+  {
+   "models": [
+    "07 9502"
+   ],
+   "all": false,
+   "ids": [
+    "21G4272",
+    "22F4084",
+    "22F4109",
+    "23A4170",
+    "23H4154",
+    "23H4228",
+    "23I4057",
+    "23I4058"
+   ],
+   "ranges": [],
+   "condition": "All Lots produced from 01JUN2022 to 28FEB2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

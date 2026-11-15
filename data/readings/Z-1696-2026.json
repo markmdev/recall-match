@@ -1,0 +1,70 @@
+{
+ "products": [
+  {
+   "models": [
+    "420179-10"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Material Number: 420179-10, Batch / System Numbers: paired batch and system number list (e.g. M10101102 SH0935 ... S12110708 USG294); list too long to reproduce"
+  },
+  {
+   "models": [
+    "420179-12"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Material Number: 420179-12, Batch / System Numbers: paired batch and system number list (e.g. M10130601 SH1390 ... S11130603 SH1378); list too long to reproduce"
+  },
+  {
+   "models": [
+    "420179-14"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Material Number: 420179-14, Batch / System Numbers: paired batch and system number list (e.g. N10140620 SH1182 ... N10150217 USG518); list too long to reproduce"
+  },
+  {
+   "models": [
+    "420179-15"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Material Number: 420179-15, Batch / System Numbers: paired batch and system number list (e.g. N11150625 SH1182 ... N10180122 RSH0152); list too long to reproduce"
+  },
+  {
+   "models": [
+    "420179-18"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Material Numbers: 420179-18, Batch / System Numbers: paired batch and system number list (e.g. N12180517 SH1182 ... N10180619 SH0761)"
+  },
+  {
+   "models": [
+    "420179-22"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Material Number: 420179-22, Batch / System Numbers: paired batch and system number list (e.g. N10180926 SH1182 ... N11191104 RSH0152); list too long to reproduce"
+  },
+  {
+   "models": [
+    "420179-23"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Material Number: 420179-23, Batch / System Numbers: paired batch and system number list (e.g. N13190522 SH1182 ... K10240125 SH1513); list too long to reproduce"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

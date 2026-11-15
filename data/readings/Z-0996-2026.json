@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "A71100",
+    "CT900A",
+    "CT900B",
+    "CT900C",
+    "CT900D",
+    "CT900E",
+    "CT900F"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "all software versions prior to v.1.0.4489 are affected"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

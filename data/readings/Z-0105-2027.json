@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "NAMC436-12"
+   ],
+   "all": false,
+   "ids": [
+    "1697826"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

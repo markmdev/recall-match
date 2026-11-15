@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "Q6 Edge 2.0"
+   ],
+   "all": false,
+   "ids": [
+    "0060650920004*2",
+    "K042612",
+    "D049086",
+    "41875"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

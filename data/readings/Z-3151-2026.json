@@ -1,0 +1,32 @@
+{
+ "products": [
+  {
+   "models": [
+    "DPGE002-02"
+   ],
+   "all": false,
+   "ids": [
+    "1641713",
+    "1641714",
+    "1659697",
+    "1668209"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DPGE002-02"
+   ],
+   "all": false,
+   "ids": [
+    "AB4003"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

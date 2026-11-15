@@ -1,0 +1,109 @@
+{
+ "products": [
+  {
+   "models": [],
+   "all": false,
+   "ids": [
+    "2025062001"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "URS-3N"
+   ],
+   "all": false,
+   "ids": [
+    "2025033101",
+    "2025080801",
+    "2025090844"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PALINOIA UTI-10 PARAMETER REAGENT STRIPS"
+   ],
+   "all": false,
+   "ids": [
+    "2025042110",
+    "2025021001"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "Vaunn Medical 8-in-1 Urinalysis Reagent Strip"
+   ],
+   "all": false,
+   "ids": [
+    "2024032508",
+    "2024071602",
+    "2024102108"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "JNW Direct 4-in-1 UTl Urinalysis Test Strips"
+   ],
+   "all": false,
+   "ids": [
+    "30D25WC",
+    "02D25WC",
+    "30E25WC",
+    "10H24WC"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "Urinify STRENGTH"
+   ],
+   "all": false,
+   "ids": [
+    "202403103-6",
+    "202504103-6",
+    "202505103-6",
+    "202504103-3",
+    "202505103-3"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "Urinify ESSENTIAL"
+   ],
+   "all": false,
+   "ids": [
+    "202403104-6",
+    "202504104-6",
+    "202505104-6",
+    "202504104-3",
+    "202505104-3"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "Urinify Urinary Tract Infection (UTI)"
+   ],
+   "all": false,
+   "ids": [
+    "202501105-5"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

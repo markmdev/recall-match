@@ -1,0 +1,24 @@
+{
+ "products": [
+  {
+   "models": [
+    "2108729-901"
+   ],
+   "all": false,
+   "ids": [
+    "SS920500004SA",
+    "SS920500005SA",
+    "SS920500003SA",
+    "SS920500006SA",
+    "SS921120011SA",
+    "SS921120019SA",
+    "SS921120015SA"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

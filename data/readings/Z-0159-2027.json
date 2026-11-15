@@ -1,0 +1,29 @@
+{
+ "products": [
+  {
+   "models": [
+    "OPRO-101"
+   ],
+   "all": false,
+   "ids": [
+    "OPRO29061A"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "OPRO-SP"
+   ],
+   "all": false,
+   "ids": [
+    "OPRO2906SA"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

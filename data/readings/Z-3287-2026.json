@@ -1,0 +1,23 @@
+{
+ "products": [
+  {
+   "models": [
+    "uMI Panvivo S"
+   ],
+   "all": false,
+   "ids": [
+    "11MI510005",
+    "20MI510001",
+    "20MI510002",
+    "20MI510003",
+    "20MI510004",
+    "20MI510005"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

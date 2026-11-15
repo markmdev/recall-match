@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "2076139-001-S"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "FRU 2076139-001-S, distributed between June 2, 2025 and October 21, 2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

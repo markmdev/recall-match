@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "454008P"
+   ],
+   "all": false,
+   "ids": [
+    "B26043FM"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

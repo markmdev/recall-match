@@ -1,0 +1,30 @@
+{
+ "products": [
+  {
+   "models": [
+    "UFCF004-06"
+   ],
+   "all": false,
+   "ids": [
+    "1666214",
+    "1672814"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "UFCF004-07"
+   ],
+   "all": false,
+   "ids": [
+    "1695181"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

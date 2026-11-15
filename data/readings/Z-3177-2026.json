@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "HEMO-7",
+    "HEMO-10",
+    "HEMO-7-EU",
+    "HEMO-10-EU"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

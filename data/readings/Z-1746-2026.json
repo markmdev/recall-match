@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1811",
+    "MMT-1812",
+    "MMT-1861",
+    "MMT-1862"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Coverage is given only as UDI-DI/GTINs (763000504908, 763000504915, ...) and user guide part-versions (M000149C002 1, ...), none of which are lot or serial numbers; no lot or serial list is stated"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,20 @@
+{
+ "products": [
+  {
+   "models": [
+    "Papablic18B"
+   ],
+   "all": false,
+   "ids": [
+    "PS2509A01",
+    "PS2511A01",
+    "PS2512A01"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

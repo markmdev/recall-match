@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "14.0.0",
+    "15.0.0",
+    "15.1.3"
+   ],
+   "all": false,
+   "ids": [
+    "14.0.0.3338",
+    "15.0.0.430",
+    "15.1.3.10"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

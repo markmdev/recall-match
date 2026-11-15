@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "CDC-25142-X1A"
+   ],
+   "all": false,
+   "ids": [
+    "36F25E0021",
+    "33F25B0467"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

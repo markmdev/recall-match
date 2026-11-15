@@ -1,0 +1,24 @@
+{
+ "products": [
+  {
+   "models": [
+    "CS-15242-I",
+    "CS-15282-I",
+    "CS-15322-I"
+   ],
+   "all": false,
+   "ids": [
+    "33F23G0536",
+    "33F23C0877",
+    "33F24A0281",
+    "33F24H0041",
+    "33F23G0545"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

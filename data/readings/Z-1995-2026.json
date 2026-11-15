@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "010.0158"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Article 010.0158. UDI: (01)07630031759764(11)YYMMDD(10)XXXXX. Project Numbers: 28000US_00622_00_b00, 28000US_00431_00_b00, 28000US_00489_00_b00, 28000US_00792_00_b00, 28000US_00908_00_b00, 28000US_00908_01_b00. No specific lots or serials listed; lot pattern given only as UDI template (10)XXXXX."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

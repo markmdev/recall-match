@@ -1,0 +1,40 @@
+{
+ "products": [
+  {
+   "models": [
+    "SGPT755P"
+   ],
+   "all": false,
+   "ids": [
+    "65869018",
+    "66010501",
+    "67122784"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SGPT54"
+   ],
+   "all": false,
+   "ids": [
+    "65956343"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SGPT64P"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "SGPT64P/00690103219371 - no lots or serials stated"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

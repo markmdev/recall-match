@@ -1,0 +1,295 @@
+{
+ "products": [
+  {
+   "models": [
+    "362032"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 60mths."
+  },
+  {
+   "models": [
+    "362033"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "362034"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 48mths."
+  },
+  {
+   "models": [
+    "362043"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 60mths."
+  },
+  {
+   "models": [
+    "362050"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 60mths."
+  },
+  {
+   "models": [
+    "362420"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: 36mths from Start Date."
+  },
+  {
+   "models": [
+    "362431"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 60mths."
+  },
+  {
+   "models": [
+    "362432"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 60mths."
+  },
+  {
+   "models": [
+    "363010"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 48mths."
+  },
+  {
+   "models": [
+    "363019"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 60mths."
+  },
+  {
+   "models": [
+    "363030"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 60mths."
+  },
+  {
+   "models": [
+    "363230"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 60mths."
+  },
+  {
+   "models": [
+    "363419"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "363420"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "363421"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "363422"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "363423"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "363424"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "363430"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: 36mths from Start Date."
+  },
+  {
+   "models": [
+    "363433"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "480254"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "480255"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "480256"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "480258"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "480263"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "490100"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: 36mths from Start Date."
+  },
+  {
+   "models": [
+    "490101"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "490102"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "490103"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "490104"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "490105"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  },
+  {
+   "models": [
+    "490655"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Shelf Life: Earliest Exp of Comp or 36mths."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

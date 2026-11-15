@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "EWO_02513",
+    "320122"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No UDI/All products labeled \"for Investigational Use Only\""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

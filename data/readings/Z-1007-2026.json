@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "795200",
+    "795201",
+    "795231",
+    "795232",
+    "795234",
+    "795117",
+    "795122"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Version Numbers: 9.0, 9.01, 9.02"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

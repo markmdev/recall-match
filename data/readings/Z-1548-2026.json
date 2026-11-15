@@ -1,0 +1,29 @@
+{
+ "products": [
+  {
+   "models": [
+    "RF4001-01BK",
+    "RF4007-01",
+    "RF4019-01",
+    "RF4023-01",
+    "RF4031-01",
+    "RF4048-01",
+    "RF4066-01",
+    "RF4209-01",
+    "RF4H01-01BK",
+    "RF4H01-40",
+    "RF4i29-11BK",
+    "RF4i81-11BK",
+    "RF4i82-11BK",
+    "RF4i82-12BK"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Device serial numbers: Prefix \"F\" followed by an eight-digit numeric sequence."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

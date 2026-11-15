@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "SL-2000M2095L"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots manufactured since 29JUN2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

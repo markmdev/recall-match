@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "LVEY27"
+   ],
+   "all": false,
+   "ids": [
+    "1680076",
+    "1680590"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

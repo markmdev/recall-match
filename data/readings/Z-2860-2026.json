@@ -1,0 +1,23 @@
+{
+ "products": [
+  {
+   "models": [
+    "Flow-i C20 6677200",
+    "Flow-i C30 6677300",
+    "Flow-i C40 6677400",
+    "Flow-i C20 6888520",
+    "Flow-i C30 6888530",
+    "Flow-i C40 6888540",
+    "Flow-c 6887700",
+    "Flow-e 6887900"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software versions 4.8, 4.10, and 4.11."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

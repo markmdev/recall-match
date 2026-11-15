@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "Photera 400"
+   ],
+   "all": false,
+   "ids": [
+    "4-01440NB10CL",
+    "4-01441NB10CL"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

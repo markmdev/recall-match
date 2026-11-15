@@ -1,0 +1,105 @@
+{
+ "products": [
+  {
+   "models": [
+    "ASK-41552-LTAC"
+   ],
+   "all": false,
+   "ids": [
+    "33F24J0142",
+    "33F24H0002"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-42063-LTAC"
+   ],
+   "all": false,
+   "ids": [
+    "33F24F1005"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-41541-JX1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25H0768"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-41552-JX1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25A0185",
+    "33F25E0826",
+    "33F24D0561"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-41563-JX1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25B0150"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-42041-JX1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25E0751",
+    "33F26C0353",
+    "33F25A0186"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-42052-JX1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25G0312",
+    "33F24J0131"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-42063-JX1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25C0447",
+    "33F25D0516",
+    "33F25E0752",
+    "33F25J0436",
+    "33F25C0370"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1885",
+    "MMT-1886",
+    "MMT-1895",
+    "MMT-1896"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software version 6.62"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

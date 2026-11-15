@@ -1,0 +1,108 @@
+{
+ "products": [
+  {
+   "models": [
+    "AK-12123-PCDC"
+   ],
+   "all": false,
+   "ids": [
+    "33F24J0419",
+    "33F25B0015",
+    "33F25F0022",
+    "33F25G0482",
+    "33F25J0029",
+    "33F25K0268",
+    "33F26B0056",
+    "33F24E0175"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "AK-15123-PCDC"
+   ],
+   "all": false,
+   "ids": [
+    "33F24G0140",
+    "33F24J0449",
+    "33F24M0074",
+    "33F25B0040",
+    "33F25J0604",
+    "33F24A0767"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-15123-XP1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25D0438",
+    "33F25E0649",
+    "33F25H0579",
+    "33F25J0313",
+    "33F26B0161",
+    "33F26C0198",
+    "33F24D0355"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-16123-XP1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25D0612",
+    "33F25G0291",
+    "33F25H0578",
+    "33F26C0190",
+    "33F24L0469"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-16123-XPN1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F25J0113",
+    "33F24D0974"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-25122-XN1A-U"
+   ],
+   "all": false,
+   "ids": [
+    "33F25J0114",
+    "33F25B0621"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CDC-22123-XN1A"
+   ],
+   "all": false,
+   "ids": [
+    "33F24D0928"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

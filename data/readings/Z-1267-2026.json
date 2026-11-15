@@ -1,0 +1,41 @@
+{
+ "products": [
+  {
+   "models": [
+    "Vivoo Sodium Test"
+   ],
+   "all": false,
+   "ids": [
+    "2024013123"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "Vivoo Vitamin C Test"
+   ],
+   "all": false,
+   "ids": [
+    "2024013124"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "Vivoo Hydration Test"
+   ],
+   "all": false,
+   "ids": [
+    "2024013119",
+    "2025051519"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

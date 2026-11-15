@@ -1,0 +1,76 @@
+{
+ "products": [
+  {
+   "models": [
+    "intelerad IntelePACS software"
+   ],
+   "all": false,
+   "ids": [
+    "PACS-4-3-4-R20",
+    "PACS-4-9-1-R80"
+   ],
+   "ranges": [
+    {
+     "from": "PACS-4-12-1-R81",
+     "to": "PACS-4-12-1-R90"
+    },
+    {
+     "from": "PACS-4-14-1-R46",
+     "to": "PACS-4-14-1-R137"
+    },
+    {
+     "from": "PACS-4-16-1-R50",
+     "to": "PACS-4-16-1-R137"
+    },
+    {
+     "from": "PACS-4-17-1-R23",
+     "to": "PACS-4-17-1-R117"
+    },
+    {
+     "from": "PACS-4-18-1-R31",
+     "to": "PACS-4-18-1-R91"
+    },
+    {
+     "from": "PACS-5-1-1-R17",
+     "to": "PACS-5-1-1-R102"
+    },
+    {
+     "from": "PACS-5-2-1-R36",
+     "to": "PACS-5-2-1-R93"
+    },
+    {
+     "from": "PACS-5-3-1-R26",
+     "to": "PACS-5-3-1-R128"
+    },
+    {
+     "from": "PACS-5-4-1-R15",
+     "to": "PACS-5-4-1-R101"
+    },
+    {
+     "from": "PACS-5-5-1-R7",
+     "to": "PACS-5-5-1-R89"
+    },
+    {
+     "from": "PACS-5-6-1-R12",
+     "to": "PACS-5-6-1-R81"
+    },
+    {
+     "from": "PACS-5-7-1-R2",
+     "to": "PACS-5-7-1-R61"
+    },
+    {
+     "from": "PACS-5-8-1-R2",
+     "to": "PACS-5-8-1-R42"
+    },
+    {
+     "from": "PACS-5-9-1-R8",
+     "to": "PACS-5-9-1-R19"
+    }
+   ],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

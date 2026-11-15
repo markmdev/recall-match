@@ -1,0 +1,40 @@
+{
+ "products": [
+  {
+   "models": [
+    "ASK-42703-PNHS2"
+   ],
+   "all": false,
+   "ids": [
+    "33F25J0107"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-45703-PNHS2"
+   ],
+   "all": false,
+   "ids": [
+    "33F25B0593"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ASK-45854-PNHS2"
+   ],
+   "all": false,
+   "ids": [
+    "33F24H0128"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

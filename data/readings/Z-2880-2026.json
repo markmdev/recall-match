@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "10445370",
+    "6N319UL"
+   ],
+   "all": false,
+   "ids": [
+    "U1"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

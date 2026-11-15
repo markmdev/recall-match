@@ -1,0 +1,32 @@
+{
+ "products": [
+  {
+   "models": [
+    "CH-200"
+   ],
+   "all": false,
+   "ids": [
+    "MP95A9F6A001",
+    "MP95A9F6B001",
+    "MP95A9F74001",
+    "MP95A9F74002",
+    "MP95A9F76001",
+    "MP95A9F78001",
+    "MP95AA783001",
+    "MP95AA983001",
+    "MP95AA983002",
+    "MP95AA983003",
+    "MP95AA985001",
+    "MP95AA985003",
+    "MP95AA985002",
+    "MP95AA988001",
+    "MP95AA988002"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

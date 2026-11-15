@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "CND0940"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "all lots/serial numbers manufactured between 02/03/2025 and 02/23/2026"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "321-09-05"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

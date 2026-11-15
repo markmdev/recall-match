@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "BB1001"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "iLet ACE Pump firmware BOM000072 Rev C (version 3.3.6) and BOM000072 Rev B (version 3.3.4)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

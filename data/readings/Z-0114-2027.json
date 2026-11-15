@@ -1,0 +1,34 @@
+{
+ "products": [
+  {
+   "models": [
+    "046-004417-00"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Passport 8_12 Operator's Manual up to and including revision 13.0"
+  },
+  {
+   "models": [
+    "046-005013-00"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Passport 17M 12M Operator's Manual up to and including revision 17.0"
+  },
+  {
+   "models": [
+    "0070-00-0704-02"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Passport V Patient Monitors Operating Instructions up to and including revision 10.0"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,46 @@
+{
+ "products": [
+  {
+   "models": [
+    "DYNJ35056A"
+   ],
+   "all": false,
+   "ids": [
+    "24ABN639"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ69318A"
+   ],
+   "all": false,
+   "ids": [
+    "23DMD456",
+    "23EMB847",
+    "23HMB969",
+    "23IMC364",
+    "23JME011",
+    "23JMI841",
+    "23LMC384",
+    "24BMD333",
+    "24CMB768",
+    "24CMJ586",
+    "24EMJ527",
+    "24GMD970",
+    "24JMB408",
+    "24JMI594",
+    "24KMC774",
+    "23FMA845",
+    "23FMA924",
+    "25BMF603"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

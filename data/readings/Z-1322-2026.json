@@ -1,0 +1,104 @@
+{
+ "products": [
+  {
+   "models": [
+    "401211RH",
+    "401260RH",
+    "401306RH",
+    "401309RH",
+    "401994RH",
+    "402008RH"
+   ],
+   "all": false,
+   "ids": [
+    "EP250317"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "401222RH",
+    "401223RH",
+    "401261RH"
+   ],
+   "all": false,
+   "ids": [
+    "EP250317",
+    "EP250203"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "401435RH",
+    "401877RH",
+    "401890RH",
+    "402009RH"
+   ],
+   "all": false,
+   "ids": [
+    "EP250307",
+    "EP250317"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "401226RH",
+    "401227RH",
+    "401430RH",
+    "401433RH",
+    "401441RH",
+    "401443RH",
+    "401450RH",
+    "401451RH",
+    "401860RH",
+    "402012RH",
+    "402004RH",
+    "402010RH"
+   ],
+   "all": false,
+   "ids": [
+    "EP250307",
+    "EP250317",
+    "EP250203"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "401312RH",
+    "401474RH",
+    "401878RH"
+   ],
+   "all": false,
+   "ids": [
+    "EP250307"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "401442RH",
+    "401448RH",
+    "401449RH",
+    "401891RH"
+   ],
+   "all": false,
+   "ids": [
+    "EP250307",
+    "EP250203"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

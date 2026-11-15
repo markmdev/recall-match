@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1714",
+    "MMT-1715",
+    "MMT-1754",
+    "MMT-1755"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

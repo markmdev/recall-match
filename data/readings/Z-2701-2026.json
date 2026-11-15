@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "341-14-711"
+   ],
+   "all": false,
+   "ids": [
+    "145T1067",
+    "135T1060"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

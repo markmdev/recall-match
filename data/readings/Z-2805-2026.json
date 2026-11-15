@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "120032"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Power Platform firmware versions 1.27 through 1.57"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

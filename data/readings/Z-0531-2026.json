@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "C0914"
+   ],
+   "all": false,
+   "ids": [
+    "T2502257",
+    "T2505144"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

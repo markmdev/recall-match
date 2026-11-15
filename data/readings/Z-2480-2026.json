@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "DYNC1816",
+    "DYND10350"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

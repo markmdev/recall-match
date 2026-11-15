@@ -1,0 +1,47 @@
+{
+ "products": [
+  {
+   "models": [
+    "BeneVision TMS60 (TD60)/TM80 (no alarms) Operator's Manual",
+    "046-011232-00"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "up to and including revision 5.0"
+  },
+  {
+   "models": [
+    "BeneVision TM70 Telemetry Monitor Operator's Manual",
+    "046-019362-00"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "up to and including revision 4.0"
+  },
+  {
+   "models": [
+    "TM80 Telemetry Monitor Operator's Manual",
+    "046-012662-00"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "up to and including revision 9.0"
+  },
+  {
+   "models": [
+    "TMS60 Telemetry Monitoring System Operator's Manual",
+    "046-007056-00"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "up to and including revision 4.0"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

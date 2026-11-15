@@ -1,0 +1,20 @@
+{
+ "products": [
+  {
+   "models": [
+    "1C8507"
+   ],
+   "all": false,
+   "ids": [
+    "DR26C27062",
+    "DR26D14031",
+    "DR26E13055"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

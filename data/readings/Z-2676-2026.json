@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "MAJ-2315"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Lot Numbers: H2530 or later"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

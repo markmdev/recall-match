@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "06 0185"
+   ],
+   "all": false,
+   "ids": [
+    "23I4061",
+    "24D4022",
+    "24F4009",
+    "24F4186"
+   ],
+   "ranges": [],
+   "condition": "All Lots produced from 31JUL2023 to 28FEB2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

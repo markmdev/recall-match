@@ -1,0 +1,183 @@
+{
+ "products": [
+  {
+   "models": [
+    "A300314AC"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2492"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A300316AC"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU2005"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A319516AMC"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2392"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A800366C"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2413"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A897514C"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU0852"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A897516C"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2393"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A902114C"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU0854"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A300416AC"
+   ],
+   "all": false,
+   "ids": [
+    "NGKX2635"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A303314AC"
+   ],
+   "all": false,
+   "ids": [
+    "NGKW2895"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A319514AMC"
+   ],
+   "all": false,
+   "ids": [
+    "NGKV2284"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A800061C"
+   ],
+   "all": false,
+   "ids": [
+    "NGKV1388"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A800065C"
+   ],
+   "all": false,
+   "ids": [
+    "NGKW1905"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A800360C"
+   ],
+   "all": false,
+   "ids": [
+    "NGKV5086"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A800361C"
+   ],
+   "all": false,
+   "ids": [
+    "NGKX4683"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A800362C"
+   ],
+   "all": false,
+   "ids": [
+    "NGKW2771"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A800365C"
+   ],
+   "all": false,
+   "ids": [
+    "NGKW1853"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

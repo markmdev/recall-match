@@ -1,0 +1,23 @@
+{
+ "products": [
+  {
+   "models": [
+    "TCN-5",
+    "TCN-10",
+    "TCN-15",
+    "TCN-20",
+    "TCN-5-3m",
+    "TCN-10-3M",
+    "TCN-15-3M",
+    "TCN-20-3M"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

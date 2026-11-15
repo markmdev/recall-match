@@ -1,0 +1,78 @@
+{
+ "products": [
+  {
+   "models": [
+    "A153200"
+   ],
+   "all": false,
+   "ids": [
+    "NGKS2397"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A304400A"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU1023",
+    "NGKU3043"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A399400"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU2042"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A399400A"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2456",
+    "NGKT3292",
+    "NGKU0999",
+    "NGKU1026"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A904400A"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT3231",
+    "NGKU2051"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "INTAAI"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU1409"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

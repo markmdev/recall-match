@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "66739"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Versions: All versions 0.00.13.10 through 1.5.14.25."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

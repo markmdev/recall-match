@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "ASK-07155-MGU"
+   ],
+   "all": false,
+   "ids": [
+    "33F25C0798"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

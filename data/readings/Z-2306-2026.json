@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "855001-001",
+    "8855002-001"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software version 3.00"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

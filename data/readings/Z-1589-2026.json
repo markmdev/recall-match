@@ -1,0 +1,154 @@
+{
+ "products": [
+  {
+   "models": [
+    "0043-0003"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "004334"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0043-0002",
+    "0043-0001"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "004413",
+    "005040"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0046-0011"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0048-0002"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0048-0002-BR"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0048-0014"
+   ],
+   "all": true,
+   "ids": [
+    "2024309080",
+    "2024309083"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0048-0044"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0048-0047"
+   ],
+   "all": true,
+   "ids": [
+    "2024332068",
+    "2024332069"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "005060"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0550-0002"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0550-0004"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "1000362"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "1000402"
+   ],
+   "all": true,
+   "ids": [
+    "2025501277",
+    "2025501292",
+    "2026813956"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": false,
+ "dropped": 0,
+ "model": "sonnet"
+}

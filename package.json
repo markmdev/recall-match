@@ -1,0 +1,13 @@
+{
+  "name": "recall-match",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Finds each unit a hospital owns that an FDA device recall names, and opens a service desk task for it.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test",
+    "measure": "node measure/run.js"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,350 @@
+{
+ "products": [
+  {
+   "models": [
+    "DYNJ50783B"
+   ],
+   "all": false,
+   "ids": [
+    "23FBF183",
+    "21DBL972",
+    "21FBK452",
+    "21GBA227",
+    "21IBA354",
+    "21JBO239",
+    "21KBP327",
+    "21LBB845",
+    "21LBU425",
+    "22DBC322",
+    "22DBN517",
+    "22EBK090",
+    "22FBK172",
+    "22HBU114",
+    "22KBQ551",
+    "22KBQ552",
+    "23BBJ725",
+    "23CBO941",
+    "23EBC283"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ37485C"
+   ],
+   "all": false,
+   "ids": [
+    "20BBX692",
+    "20DBC089",
+    "20EBG816",
+    "20FBR153",
+    "20HBN288",
+    "20IBK578",
+    "20KBW291",
+    "21BBB266",
+    "21CBW198",
+    "21FBH674",
+    "21GBS840",
+    "21GBS842",
+    "21JBU703",
+    "21LBX721",
+    "22BBV337",
+    "22EBN708",
+    "22IBJ467",
+    "22JBH996",
+    "22KBU901",
+    "22OBJ150",
+    "23ABG615",
+    "23BBF603",
+    "23CBC306"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ53064B"
+   ],
+   "all": false,
+   "ids": [
+    "23HMI416"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ39931D"
+   ],
+   "all": false,
+   "ids": [
+    "23BBB182",
+    "23DBK363",
+    "24HBJ427",
+    "24JBI915",
+    "24JBV985",
+    "24KBH817",
+    "25GBI670",
+    "25IBS445",
+    "21ABW861",
+    "21CBY118",
+    "21DBN140",
+    "21HBN105",
+    "21KBO171",
+    "21LBP808",
+    "21LBP811",
+    "22CBY154",
+    "22FBA263",
+    "22JBU799",
+    "23BBR777",
+    "23BBT177",
+    "23EBS918",
+    "23FBO983",
+    "23GBR315",
+    "23GBW410",
+    "23HBJ976",
+    "23IBJ863",
+    "23KBC962",
+    "23LBU944",
+    "24ABK323",
+    "24ABP442",
+    "24BBH773",
+    "24GBO821"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ0948060F"
+   ],
+   "all": false,
+   "ids": [
+    "23FMA240",
+    "24EBR693",
+    "24GLB224",
+    "24HLA705",
+    "24JLA904",
+    "21AMA919",
+    "21AMB491",
+    "21BMC178",
+    "21HMF800",
+    "21JMG472",
+    "22AMB406",
+    "22CMI927",
+    "22EMC824",
+    "22GMF261",
+    "22IMA651",
+    "22JMG952",
+    "22KME549",
+    "22LMD531",
+    "23AMD745",
+    "23AMJ626",
+    "23CMB808",
+    "23DMC060",
+    "23EMB613",
+    "23EMG672",
+    "23GMG693",
+    "23GMI438",
+    "23IMG055",
+    "23KBR802",
+    "24ABP567",
+    "25ALA622",
+    "25ALA678",
+    "25CLA317",
+    "25DLA949",
+    "25ELA692"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "NAM0003"
+   ],
+   "all": false,
+   "ids": [
+    "20DBO375",
+    "20GBC317",
+    "20GBJ719",
+    "20HBC159",
+    "20HBD815",
+    "20HBF519",
+    "20IBA514",
+    "23CMC981",
+    "23DMC490",
+    "23DMF161",
+    "23GMA353",
+    "23HME057",
+    "23HMG264",
+    "23IMF173",
+    "23JMF878",
+    "23JMH829",
+    "23KME885",
+    "23LMA780",
+    "23LMD088",
+    "23LMG059",
+    "24AMF167",
+    "24AMH128",
+    "24EMG747",
+    "24HMJ041",
+    "24JMC680",
+    "21BBF218",
+    "21CBE230",
+    "21DBV018",
+    "21EBS508",
+    "21GBI653",
+    "21KBO486",
+    "21LBB470",
+    "22CME110",
+    "22EMH496",
+    "25AMG212",
+    "25BMA481",
+    "25BMF357",
+    "25BMH684",
+    "25DMH014",
+    "25DMH503",
+    "25EMD617",
+    "25EMI879"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ61542D"
+   ],
+   "all": false,
+   "ids": [
+    "24FMC929"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ59903B"
+   ],
+   "all": false,
+   "ids": [
+    "23EBQ216",
+    "23HBC089",
+    "23IBE176",
+    "23KBL439",
+    "23LBO494",
+    "24ABL938",
+    "24CBQ708",
+    "24EBB108",
+    "24FBA584",
+    "24FBN897",
+    "24JBC983",
+    "24JBO349",
+    "24KBB061",
+    "24KBT242",
+    "24LBP491",
+    "22EBI499",
+    "22FBF028",
+    "22FBR425",
+    "22IBJ538",
+    "22LBQ311",
+    "23ABN466",
+    "23CBJ596",
+    "23CBP099",
+    "25DBF626"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ84872A"
+   ],
+   "all": false,
+   "ids": [
+    "23LBN462",
+    "24ABC179",
+    "23IBS046"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ44027F"
+   ],
+   "all": false,
+   "ids": [
+    "21FLA184",
+    "21FLA910",
+    "21ILA783",
+    "21JLA542",
+    "21LLA177",
+    "22ALA731",
+    "22BLA802",
+    "22DLA497",
+    "22ELA818",
+    "22FLA432",
+    "22GLB161",
+    "22HLB062",
+    "22JBC795",
+    "22JBM045",
+    "22KBO209",
+    "22KBO210",
+    "23DBR512",
+    "23FBQ563",
+    "23GBK955",
+    "23HBY707",
+    "23JBT738",
+    "23KBF311",
+    "23KBU563",
+    "24ABW467",
+    "24GBK560",
+    "24HBB843",
+    "24IBI798",
+    "24IBR643",
+    "24JBF292",
+    "21BLA158",
+    "21CLA034",
+    "21DLA700",
+    "25EBE984",
+    "25EBU842"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "DYNJ62176"
+   ],
+   "all": false,
+   "ids": [
+    "23ELA677",
+    "23GLA263",
+    "23KLB156",
+    "21ALA437",
+    "21BLA178",
+    "21BLA238",
+    "21BLA352",
+    "21CLA516",
+    "21GLB100",
+    "22ALA163",
+    "22BLB207",
+    "22ELB041",
+    "22KLA092",
+    "22LLA728",
+    "23ALA743",
+    "23BLA184",
+    "23KLB124",
+    "24BLA180",
+    "24ELA039",
+    "24JLA075"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

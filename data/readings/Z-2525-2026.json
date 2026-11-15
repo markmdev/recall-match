@@ -1,0 +1,31 @@
+{
+ "products": [
+  {
+   "models": [
+    "PRT-00853-000"
+   ],
+   "all": false,
+   "ids": [
+    "155391P",
+    "807138"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PRT-00490-001"
+   ],
+   "all": false,
+   "ids": [
+    "155391",
+    "804613"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

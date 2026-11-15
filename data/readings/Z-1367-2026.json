@@ -1,0 +1,343 @@
+{
+ "products": [
+  {
+   "models": [
+    "600060"
+   ],
+   "all": false,
+   "ids": [
+    "HUKV0547"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "600100",
+    "0600100CE"
+   ],
+   "all": false,
+   "ids": [
+    "HUKU0307",
+    "HUKW1312"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "600120"
+   ],
+   "all": false,
+   "ids": [
+    "HUKU0274"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "600310",
+    "0600310CE"
+   ],
+   "all": false,
+   "ids": [
+    "HUKS0783",
+    "HUKU0250",
+    "HUKU0310"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "600350"
+   ],
+   "all": false,
+   "ids": [
+    "HUKR1359",
+    "HUKS0811",
+    "HUKU0316"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "600520"
+   ],
+   "all": false,
+   "ids": [
+    "HUKS1468",
+    "HUKU0246",
+    "HUKU0278",
+    "HUKU0289",
+    "HUKU0305",
+    "HUKU0327",
+    "HUKU0338",
+    "HUKU0353",
+    "HUKW0164",
+    "HUKW1278",
+    "HUKW1285"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0600520CE"
+   ],
+   "all": false,
+   "ids": [
+    "HUKS1468",
+    "HUKU0246",
+    "HUKU0278",
+    "HUKU0289",
+    "HUKU0305",
+    "HUKU0338",
+    "HUKU0353",
+    "HUKW0164",
+    "HUKW1278",
+    "HUKW1285"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "600540"
+   ],
+   "all": false,
+   "ids": [
+    "HUKR0064",
+    "HUKR0065",
+    "HUKR0067",
+    "HUKU0252",
+    "HUKU0270",
+    "HUKU0279",
+    "HUKU0308",
+    "HUKU0334",
+    "HUKV0359",
+    "HUKV0550",
+    "HUKV0560",
+    "HUKW0156",
+    "HUKW0159"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0600540CE"
+   ],
+   "all": false,
+   "ids": [
+    "HUKR0064",
+    "HUKR0065",
+    "HUKR0067",
+    "HUKU0252",
+    "HUKU0270",
+    "HUKU0279",
+    "HUKU0308",
+    "HUKU0334",
+    "HUKV0359",
+    "HUKV0550",
+    "HUKW0156",
+    "HUKW0159"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "600560"
+   ],
+   "all": false,
+   "ids": [
+    "HUKS0776",
+    "HUKS0816",
+    "HUKS1220",
+    "HUKU0302",
+    "HUKU0311",
+    "HUKU0345",
+    "HUKU0350",
+    "HUKV0376",
+    "HUKV0555"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0600560CE"
+   ],
+   "all": false,
+   "ids": [
+    "HUKS0776",
+    "HUKS0816",
+    "HUKS1220",
+    "HUKU0302",
+    "HUKU0311",
+    "HUKU0345",
+    "HUKU0350",
+    "HUKV0555"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "600570"
+   ],
+   "all": false,
+   "ids": [
+    "HUKR1342",
+    "HUKR1344",
+    "HUKR1346",
+    "HUKR1347",
+    "HUKR1348",
+    "HUKR1356",
+    "HUKR1363",
+    "HUKR1367",
+    "HUKR1368",
+    "HUKS0774",
+    "HUKU0238",
+    "HUKU0242",
+    "HUKU0247",
+    "HUKU0253",
+    "HUKU0254",
+    "HUKU0266",
+    "HUKU0280",
+    "HUKU0283",
+    "HUKU0284",
+    "HUKU0290",
+    "HUKU0293",
+    "HUKU0294",
+    "HUKU0298",
+    "HUKU0312",
+    "HUKU0339",
+    "HUKU0340",
+    "HUKU0344",
+    "HUKU0354",
+    "HUKV0549",
+    "HUKV0569",
+    "HUKV0576",
+    "HUKV0581",
+    "HUKW0148"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "0600570CE"
+   ],
+   "all": false,
+   "ids": [
+    "HUKR1342",
+    "HUKR1344",
+    "HUKR1346",
+    "HUKR1347",
+    "HUKR1348",
+    "HUKR1356",
+    "HUKR1363",
+    "HUKR1367",
+    "HUKR1368",
+    "HUKS0774",
+    "HUKU0238",
+    "HUKU0242",
+    "HUKU0247",
+    "HUKU0253",
+    "HUKU0254",
+    "HUKU0266",
+    "HUKU0280",
+    "HUKU0283",
+    "HUKU0284",
+    "HUKU0290",
+    "HUKU0293",
+    "HUKU0294",
+    "HUKU0298",
+    "HUKU0312",
+    "HUKU0339",
+    "HUKU0340",
+    "HUKU0344",
+    "HUKU0354",
+    "HUKV0549",
+    "HUKV0576",
+    "HUKW0148"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "600620",
+    "0600620CE"
+   ],
+   "all": false,
+   "ids": [
+    "HUJY0302",
+    "HUJY1095",
+    "HUJZ1332",
+    "HUJZ1336",
+    "HUJZ1339",
+    "HUJZ1340",
+    "HUKR1349",
+    "HUKR1364",
+    "HUKS0784",
+    "HUKS0806",
+    "HUKS1217",
+    "HUKS1218",
+    "HUKU0259",
+    "HUKU0351",
+    "HUKV0349",
+    "HUKV0567",
+    "HUKW0534"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "600650",
+    "0600650CE"
+   ],
+   "all": false,
+   "ids": [
+    "HUKQ0535",
+    "HUKS1474",
+    "HUKS1483",
+    "HUKU0313",
+    "HUKU0317",
+    "HUKU0328",
+    "HUKV0354",
+    "HUKV0371",
+    "HUKW0171",
+    "HUKW1283"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "606560",
+    "0606560CE"
+   ],
+   "all": false,
+   "ids": [
+    "HUKR1370",
+    "HUKS1219",
+    "HUKU0255",
+    "HUKU0324",
+    "HUKV0578",
+    "HUKW0172",
+    "HUKW1315"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

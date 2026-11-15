@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1760",
+    "MMT-1761",
+    "MMT-1762",
+    "MMT-1780",
+    "MMT-1781",
+    "MMT-1782"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "MiniMed 670G Insulin Pump: UDI-DI(GTIN) list only; no lot or serial numbers stated, user guides M979513A011 1, M042888C002 1, M988666A021 1, etc."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

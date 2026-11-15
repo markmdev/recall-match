@@ -1,0 +1,24 @@
+{
+ "products": [
+  {
+   "models": [
+    "06 0187"
+   ],
+   "all": false,
+   "ids": [
+    "23I4063",
+    "24A4108",
+    "24B4197",
+    "24D4023",
+    "24E4137",
+    "24E4278",
+    "24L4004"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

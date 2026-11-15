@@ -1,0 +1,58 @@
+{
+ "products": [
+  {
+   "models": [
+    "781356"
+   ],
+   "all": false,
+   "ids": [
+    "47206",
+    "47038",
+    "47068",
+    "47260",
+    "47294",
+    "47029",
+    "47189"
+   ],
+   "ranges": [],
+   "condition": "MR systems with SW version R11.1 and R12.1"
+  },
+  {
+   "models": [
+    "782109"
+   ],
+   "all": false,
+   "ids": [
+    "47849",
+    "47634",
+    "47534",
+    "47726",
+    "47760",
+    "47706",
+    "47789",
+    "47642",
+    "47681",
+    "47761",
+    "47771",
+    "47767",
+    "47862"
+   ],
+   "ranges": [],
+   "condition": "MR systems with SW version R11.1 and R12.1"
+  },
+  {
+   "models": [
+    "782138"
+   ],
+   "all": false,
+   "ids": [
+    "49057"
+   ],
+   "ranges": [],
+   "condition": "MR systems with SW version R11.1 and R12.1"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

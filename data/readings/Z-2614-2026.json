@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "302995",
+    "B9604"
+   ],
+   "all": false,
+   "ids": [
+    "8298877"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

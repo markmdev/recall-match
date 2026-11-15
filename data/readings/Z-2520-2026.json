@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "106128"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "See Attachment E for serial numbers distributed."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,30 @@
+{
+ "products": [
+  {
+   "models": [
+    "00000015279"
+   ],
+   "all": false,
+   "ids": [
+    "26012062",
+    "26012065",
+    "26012069",
+    "26012070"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "00024015859"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Bar Code Reader (BCR) Wand that received a configuration update on or after 8 April 2026."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

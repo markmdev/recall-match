@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "KD-411Q-0730",
+    "5858230",
+    "N6221731",
+    "N6221740"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Lots with a valid expiration date"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,23 @@
+{
+ "products": [
+  {
+   "models": [
+    "5430-30151",
+    "5430-30152",
+    "5430-30154"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [
+    {
+     "from": "940548",
+     "to": "941398"
+    }
+   ],
+   "condition": "Devices shipped from April 2019 through February 2024, that have NOT already replaced the original arm with the redesigned arm."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

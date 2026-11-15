@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "Diowave 250W"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All software versions prior to, but not including V1.81"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

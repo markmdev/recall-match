@@ -1,0 +1,30 @@
+{
+ "products": [
+  {
+   "models": [
+    "782148"
+   ],
+   "all": false,
+   "ids": [
+    "70769",
+    "70983"
+   ],
+   "ranges": [],
+   "condition": "MR systems with SW version R11.1 and R12.1"
+  },
+  {
+   "models": [
+    "782116"
+   ],
+   "all": false,
+   "ids": [
+    "84741"
+   ],
+   "ranges": [],
+   "condition": "MR systems with SW version R11.1 and R12.1"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

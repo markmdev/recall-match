@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "OSR6196",
+    "OSR6296"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

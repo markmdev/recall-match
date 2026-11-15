@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "Q6 Edge 3 Stretto"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Lot Code: Q6 Edge 3 Stretto 0060650920018*9 K143383 D246699 41875 ITI; Software Version: 2.0.11, new version: 2.0.13"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

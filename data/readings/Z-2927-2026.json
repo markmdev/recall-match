@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "R30166901"
+   ],
+   "all": false,
+   "ids": [
+    "6214791",
+    "6175327",
+    "6148809",
+    "6002010"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

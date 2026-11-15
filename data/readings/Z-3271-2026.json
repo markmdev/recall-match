@@ -1,0 +1,31 @@
+{
+ "products": [
+  {
+   "models": [
+    "FHC-A102/5001",
+    "5001",
+    "FHC-A102/92210",
+    "92210",
+    "FHC-A202/23900531",
+    "23900531",
+    "FHC-A202/23900530",
+    "23900530",
+    "FHC-A202/5002",
+    "5002",
+    "FHC-A202/92215",
+    "92215",
+    "FHC-A202/B-1077-23",
+    "B-1077-23",
+    "FHC-A202/MPH22025HCG",
+    "MPH22025HCG"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots within the expiration date."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

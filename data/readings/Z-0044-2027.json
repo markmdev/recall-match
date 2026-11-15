@@ -1,0 +1,31 @@
+{
+ "products": [
+  {
+   "models": [
+    "ASP-564011"
+   ],
+   "all": false,
+   "ids": [
+    "P1015STY",
+    "P1215STY",
+    "O0815STY",
+    "O1020STY",
+    "N0330STY",
+    "N0530STY",
+    "M0430STY",
+    "M0730STY",
+    "M1015STY",
+    "M1101STY",
+    "M1115STY",
+    "L0228STY",
+    "L0310STY",
+    "L0325STY"
+   ],
+   "ranges": [],
+   "condition": "All Lots produced from 01SEP2016 to 01MAR2023"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

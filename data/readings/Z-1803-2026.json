@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "B3-4630M4705"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots manufactured since 05AUG2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

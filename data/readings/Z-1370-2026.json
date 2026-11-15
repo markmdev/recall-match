@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "7303"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Lot No. 25XXX"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "B96692",
+    "B96693",
+    "B12183",
+    "N3151400"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Products containing affected software/SQL; no specific lots or serials listed"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

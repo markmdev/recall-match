@@ -1,0 +1,24 @@
+{
+ "products": [
+  {
+   "models": [
+    "VARV042-03"
+   ],
+   "all": false,
+   "ids": [
+    "1668365",
+    "1668366",
+    "1688166",
+    "1692637",
+    "1696930",
+    "AB5002",
+    "AB4003"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

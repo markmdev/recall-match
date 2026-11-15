@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "BB1001"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "ILet Ace Pumps containing software version BOM000036 Rev C (version 1.4.2) or older."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

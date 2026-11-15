@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "HX-400U-30"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Lots which have not expired"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

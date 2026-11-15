@@ -1,0 +1,24 @@
+{
+ "products": [
+  {
+   "models": [
+    "260127",
+    "260128",
+    "260167",
+    "260168"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [
+    {
+     "from": "200379",
+     "to": "205050"
+    }
+   ],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

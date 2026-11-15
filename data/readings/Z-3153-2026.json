@@ -1,0 +1,23 @@
+{
+ "products": [
+  {
+   "models": [
+    "PM415"
+   ],
+   "all": false,
+   "ids": [
+    "1652485",
+    "1656642",
+    "1667835",
+    "1676219",
+    "1682251",
+    "1691940"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

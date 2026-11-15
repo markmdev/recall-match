@@ -1,0 +1,128 @@
+{
+ "products": [
+  {
+   "models": [
+    "Z300"
+   ],
+   "all": false,
+   "ids": [
+    "RAT218789",
+    "RAT116906",
+    "RAT200337",
+    "RAT208010",
+    "RAT208987",
+    "RAT210426",
+    "RAT211344",
+    "RAT211837",
+    "RAT211998",
+    "RAT212001",
+    "RAT212066",
+    "RAT212450",
+    "RAT213190",
+    "RAT213227",
+    "RAT214334",
+    "RAT217987",
+    "RAT218213",
+    "RAT218552",
+    "RAT218570",
+    "RAT218612",
+    "RAT219142",
+    "RAT220066",
+    "RAT222210",
+    "RAT223140",
+    "RAT224902",
+    "RAT206923",
+    "RAT217768",
+    "RAT221724",
+    "RAT213036",
+    "RAT218862",
+    "RAT221044",
+    "RAT216437",
+    "RAT217073",
+    "RAT218555",
+    "RAT218557",
+    "RAT219817",
+    "RAT121348",
+    "RAT216055",
+    "RAT217379",
+    "RAT220648",
+    "RAT124264",
+    "RAT200864"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "Z333"
+   ],
+   "all": false,
+   "ids": [
+    "ART219556",
+    "ART222544",
+    "ART211605",
+    "ART223825",
+    "ART212722",
+    "ART212675"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "Z360"
+   ],
+   "all": false,
+   "ids": [
+    "BAT216618",
+    "BAT204112"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "Z200"
+   ],
+   "all": false,
+   "ids": [
+    "RAS210872",
+    "RAS214903",
+    "RAS217818",
+    "RAS220760",
+    "RAS209166",
+    "RAS218239",
+    "RAS107030",
+    "RAS214470"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "Z100"
+   ],
+   "all": false,
+   "ids": [
+    "RAS217210",
+    "RAS224711",
+    "RAS214364"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ZVFI17FAR-A",
+    "ZCSEAT-A"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "FAR Seat (Demo); Serial Numbers: N/A"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "MSC351450BG4"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots produced between 05/27/2025 and 04/10/2026"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

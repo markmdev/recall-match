@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "ASK-04001-MC3"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated; code information lists only 'ASK-04001-MC3/' with empty UDI-DI and Lot(Batch) fields"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

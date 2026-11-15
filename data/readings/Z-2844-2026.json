@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "R-TRAK"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Lot Code: R-TRAK\t0060650920022*6\tK011993\tD049085\t41875\tITI — no lot or serial list stated; software version 2.0.11 affected (new version 2.0.13)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

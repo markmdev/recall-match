@@ -1,0 +1,31 @@
+{
+ "products": [
+  {
+   "models": [
+    "SAMM064-27"
+   ],
+   "all": false,
+   "ids": [
+    "1657586",
+    "1658104",
+    "1671251"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SAMM064-28"
+   ],
+   "all": false,
+   "ids": [
+    "1698700"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

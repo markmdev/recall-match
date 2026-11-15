@@ -1,0 +1,35 @@
+{
+ "products": [
+  {
+   "models": [
+    "Trinias Opera Smart (C16s, F12s)",
+    "Opera Grand(C12s,C16s, F12s)",
+    "Smart OBL",
+    "MH-500",
+    "MH-60"
+   ],
+   "all": false,
+   "ids": [
+    "M1F0D3BF4001",
+    "M1F0CC4EB001",
+    "M1F0D27EA001",
+    "41F0F43E7001",
+    "M1F0D3BE7001",
+    "M1F0D3BE6001",
+    "41F0F40E5001",
+    "41F0F41E5001",
+    "41F0F43E5001",
+    "M1F0CD7E4001",
+    "41F0F41E1001",
+    "41F0F43DB002",
+    "41F0F43DB001",
+    "M1F0CD7D4001"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "SL-2010M2096A"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots manufactured since 09JUN2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

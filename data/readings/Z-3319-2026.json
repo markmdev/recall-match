@@ -1,0 +1,25 @@
+{
+ "products": [
+  {
+   "models": [
+    "S00065"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Product Number/UDI-DI: S00065/00849436000679, 00849436000709; no lots or serials stated"
+  },
+  {
+   "models": [
+    "P5-UC"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Product Number/UDI-DI: P5-UC/00849436000686; no lots or serials stated"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

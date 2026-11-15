@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "415068"
+   ],
+   "all": false,
+   "ids": [
+    "0061968348",
+    "0061966913"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

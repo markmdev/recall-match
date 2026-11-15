@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-522",
+    "MMT-722"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Pumps identified only by UDI-DI/GTIN list and user guide artwork part numbers (e.g. MP6025250-013DOC, MP6025681-022DOC, MP6025646-021DOC); no lot or serial numbers stated"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

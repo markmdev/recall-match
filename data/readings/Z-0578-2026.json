@@ -1,0 +1,35 @@
+{
+ "products": [
+  {
+   "models": [
+    "TECH-0009 version 6.0"
+   ],
+   "all": false,
+   "ids": [
+    "ORD-XXX6703-01",
+    "ORD-XXXX411-01",
+    "ORD-XXXX128-01",
+    "ORD-XXXX061-01",
+    "ORD-XXXX270-01",
+    "ORD-XXXXX94-01",
+    "ORD-XXXX058-01",
+    "ORD-XXXX099-01",
+    "ORD-XXXX089-01",
+    "ORD-XXXX252-01",
+    "ORD-XXXX640-01",
+    "ORD-XXX5300-01",
+    "ORD-XXXX453-01",
+    "ORD-XXXX101-01",
+    "ORD-XXXX070-01",
+    "ORD-XXXX231-01",
+    "ORD-XXXX496-01",
+    "ORD-XXXX202-01"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

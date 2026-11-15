@@ -1,0 +1,32 @@
+{
+ "products": [
+  {
+   "models": [
+    "ASP-564008"
+   ],
+   "all": false,
+   "ids": [
+    "P1015STY",
+    "P1215STY",
+    "O0815STY",
+    "O1020STY",
+    "N0330STY",
+    "N0530STY",
+    "M0130STY",
+    "M0430STY",
+    "M0730STY",
+    "M1015STY",
+    "M1101STY",
+    "M1115STY",
+    "L0228STY",
+    "L0310STY",
+    "L0325STY"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

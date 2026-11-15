@@ -1,0 +1,32 @@
+{
+ "products": [
+  {
+   "models": [
+    "RE4H01P-40",
+    "RE4H01P-43",
+    "RE4212P-00",
+    "RE4099P-40",
+    "RE4099P-43",
+    "RE4051P-00",
+    "RE4068P-01"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Device serial numbers: Prefix \"TP\" followed by a seven-digit numeric sequence."
+  },
+  {
+   "models": [
+    "RE4TVHP03",
+    "RE4SUNP03"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Rev 56 and prior"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

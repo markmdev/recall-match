@@ -1,0 +1,20 @@
+{
+ "products": [
+  {
+   "models": [
+    "VAPX014-04"
+   ],
+   "all": false,
+   "ids": [
+    "1701106",
+    "1702175",
+    "1702273"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

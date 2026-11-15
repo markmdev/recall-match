@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "HEWROOT0024",
+    "HEWROOT0026",
+    "HEWROOT0028",
+    "HEWROOT0030",
+    "HEWROOT0032",
+    "HEWROOT0034"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All CARDIOROOT Woven products within labeled shelf life"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

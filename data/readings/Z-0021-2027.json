@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "A70107000"
+   ],
+   "all": false,
+   "ids": [
+    "R1101STY"
+   ],
+   "ranges": [],
+   "condition": "All Lots produced from 01SEP2016 to 01MAR2023"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

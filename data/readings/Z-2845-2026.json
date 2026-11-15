@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "Q6 Edge HD"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Version: 2.0.11, new version: 2.0.13"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

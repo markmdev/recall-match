@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "00-1004",
+    "00-1007",
+    "00-1004-R",
+    "00-1007-R",
+    "00-1024-R",
+    "00-1026-R"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Serial Numbers: (list of several thousand individual serial numbers, e.g. 30264, 616174, 616689, 616695, 616701 ... 602039, 602040) - not reproduced here"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

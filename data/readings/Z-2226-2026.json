@@ -1,0 +1,78 @@
+{
+ "products": [
+  {
+   "models": [
+    "33416",
+    "33418",
+    "33420",
+    "33422",
+    "33424"
+   ],
+   "all": false,
+   "ids": [
+    "NGKX0444",
+    "NGKW2813",
+    "NGKQ1015",
+    "NGKW3707",
+    "NGKW2669"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "33614",
+    "33616",
+    "33618",
+    "33620",
+    "33622",
+    "33624"
+   ],
+   "all": false,
+   "ids": [
+    "NGKN4037",
+    "NGKP1420",
+    "NGKQ0040",
+    "NGKQ3901",
+    "NGKS4937",
+    "NGKV3462",
+    "NGKW3897",
+    "NGKQ0042",
+    "NGKQ3946",
+    "NGKR3420",
+    "NGKT3281",
+    "NGKU1015",
+    "NGKV0617",
+    "NGKV2275",
+    "NGKV2309",
+    "NGKW3771",
+    "NGKQ3370",
+    "NGKS3753",
+    "NGKT3258",
+    "NGKT3309",
+    "NGKU4129",
+    "NGKV1446",
+    "NGKV2345",
+    "NGKV3478",
+    "NGKV5029",
+    "NGKS5060",
+    "NGKT3308",
+    "NGKV3689",
+    "NGKQ1016",
+    "NGKS0244",
+    "NGKU0967",
+    "NGKV5075",
+    "NGKX0441",
+    "NGKQ1722",
+    "NGKQ3862",
+    "NGKT3259",
+    "NGKX0456"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

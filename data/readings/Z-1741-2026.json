@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1884",
+    "MMT-1885",
+    "MMT-1886",
+    "MMT-1894",
+    "MMT-1895",
+    "MMT-1896"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Pump: UDI-DI(GTIN): User Guide Name(Part-Version): MiniMed 780G Insulin Pump"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

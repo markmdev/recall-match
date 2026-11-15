@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "KD-V411M-0725",
+    "N1089710",
+    "N5411430"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Lots with a valid expiration date"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

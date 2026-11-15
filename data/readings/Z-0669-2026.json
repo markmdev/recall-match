@@ -1,0 +1,20 @@
+{
+ "products": [
+  {
+   "models": [
+    "490528",
+    "490550",
+    "490605",
+    "490616",
+    "490654"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial numbers listed; coverage stated only by catalog number with expiration date of 'Earliest Exp of Comp or 36mths' (490528, 490605, 490616, 490654) or 'Earliest Exp of Comp or 24mths' (490550)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

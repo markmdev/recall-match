@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-7350"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Versions: 4.4A"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

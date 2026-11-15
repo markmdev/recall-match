@@ -1,0 +1,24 @@
+{
+ "products": [
+  {
+   "models": [
+    "728321",
+    "728323",
+    "728326",
+    "728327",
+    "728324",
+    "728325"
+   ],
+   "all": false,
+   "ids": [
+    "FCO72800815",
+    "FCO72800816"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

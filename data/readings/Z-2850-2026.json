@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "Q6 Edge 4"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Lot Code: Q6 Edge 4 0060650920028*8 K143383 D246699 41875 ITI; no specific lots or serials listed; affected units defined by controller software version 2.0.11 (updated to 2.0.13)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

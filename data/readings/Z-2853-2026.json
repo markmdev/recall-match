@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "Quantum Rival"
+   ],
+   "all": false,
+   "ids": [
+    "0060650920013*4",
+    "K011993",
+    "D049085",
+    "41875"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

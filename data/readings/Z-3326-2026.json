@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "PED2-300-12"
+   ],
+   "all": false,
+   "ids": [
+    "#D112860"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

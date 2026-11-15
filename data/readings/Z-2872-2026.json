@@ -1,0 +1,109 @@
+{
+ "products": [
+  {
+   "models": [
+    "D015151NK"
+   ],
+   "all": false,
+   "ids": [
+    "BSLC9275",
+    "BSLC9563",
+    "BSLC9567",
+    "BSLC10103",
+    "BSLC10516",
+    "BSLC10526",
+    "BSLC10872",
+    "BSLC11216",
+    "BSLC11456"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "D015251NK"
+   ],
+   "all": false,
+   "ids": [
+    "BSLC9467",
+    "BSLC9575",
+    "BSLC10105",
+    "BSLC10522",
+    "BSLC10868",
+    "BSLC11212",
+    "BSLC11454",
+    "BSLC11463",
+    "BSLC11884",
+    "BSLC11890",
+    "BSLC12082",
+    "BSLC12115",
+    "BSLC12123"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "D015351NK"
+   ],
+   "all": false,
+   "ids": [
+    "BSLC11458",
+    "BSLC9277",
+    "BSLC9485",
+    "BSLC9569",
+    "BSLC10099",
+    "BSLC10514",
+    "BSLC10518",
+    "BSLC10524",
+    "BSLC10870",
+    "BSLC10874",
+    "BSLC11218"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "D015451NK"
+   ],
+   "all": false,
+   "ids": [
+    "BSLC9279",
+    "BSLC9565",
+    "BSLC9571",
+    "BSLC10101",
+    "BSLC10456",
+    "BSLC10520",
+    "BSLC10866",
+    "BSLC11214",
+    "BSLC11450",
+    "BSLC11460",
+    "BSLC11873",
+    "BSLC11888",
+    "BSLC12007",
+    "BSLC12105"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "D015551NK"
+   ],
+   "all": false,
+   "ids": [
+    "BSLC9465",
+    "BSLC9573",
+    "BSLC10107",
+    "BSLC10528",
+    "BSLC11452"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

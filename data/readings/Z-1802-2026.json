@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "B3-3632M3705"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots manufactured since 01AUG2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "1023780"
+   ],
+   "all": false,
+   "ids": [
+    "DSS-122",
+    "DSS-125",
+    "DSS-128",
+    "DSS-131",
+    "DSS-134"
+   ],
+   "ranges": [],
+   "condition": "Please see attached spreadsheet listing products that were not incubated per the following requirements"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

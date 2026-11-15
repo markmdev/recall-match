@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "FGS-0635",
+    "FGS-0636"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [
+    {
+     "from": "64553F",
+     "to": "68912F"
+    }
+   ],
+   "condition": "Expiration dates prior to and including October 20, 2027 (lot numbers from 64553F up to and including 68912F)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

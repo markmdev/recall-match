@@ -1,0 +1,39 @@
+{
+ "products": [
+  {
+   "models": [
+    "AMPUL10MLK",
+    "1510-1",
+    "1510-2"
+   ],
+   "all": false,
+   "ids": [
+    "AB3005",
+    "AB3006",
+    "AB3007",
+    "AB3008",
+    "AB3009",
+    "AB3010",
+    "AB4001",
+    "AB4002",
+    "AB4003",
+    "AB4004",
+    "AB4005",
+    "AB4006",
+    "AB5001",
+    "AB5002",
+    "AB5003",
+    "AB5004",
+    "AB5005",
+    "AB5006",
+    "AB5007",
+    "AB5008"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "07 7340"
+   ],
+   "all": false,
+   "ids": [
+    "24B4201",
+    "24K4372"
+   ],
+   "ranges": [],
+   "condition": "All Lots produced from 01AUG2023 to 28FEB2025"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

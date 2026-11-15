@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "323",
+    "324",
+    "352",
+    "1149-00",
+    "1152-00",
+    "1155-00",
+    "1116-00"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Firmware Version: 1.48."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

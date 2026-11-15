@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "RFP-400-G",
+    "RFP-401-G",
+    "RFP-402-G",
+    "RFP-404-G",
+    "RFP-407-G",
+    "RFP-456-G"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots produced from January 13, 2025, through lot 26AG02019 on January 13, 2026"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

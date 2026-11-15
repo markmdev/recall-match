@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "KRIV26-02"
+   ],
+   "all": false,
+   "ids": [
+    "1658438",
+    "1685838",
+    "1699753",
+    "1706455"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

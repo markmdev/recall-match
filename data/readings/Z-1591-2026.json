@@ -1,0 +1,159 @@
+{
+ "products": [
+  {
+   "models": [
+    "0042-0000-CA"
+   ],
+   "all": false,
+   "ids": [
+    "IC2035",
+    "IC9416"
+   ],
+   "ranges": [],
+   "condition": "software version 8.2.2 through 8.5"
+  },
+  {
+   "models": [
+    "0042-0000-EU"
+   ],
+   "all": false,
+   "ids": [
+    "IC1677",
+    "IC3049",
+    "IC3099",
+    "IC3102",
+    "IC4358",
+    "IC4329",
+    "IC5774",
+    "IC5757",
+    "IC6580",
+    "IC6581"
+   ],
+   "ranges": [],
+   "condition": "software version 8.2.2 through 8.5"
+  },
+  {
+   "models": [
+    "0042-0000-UK"
+   ],
+   "all": false,
+   "ids": [
+    "IC2023",
+    "IC1910",
+    "IC2704",
+    "IC3325",
+    "IC3312"
+   ],
+   "ranges": [],
+   "condition": "software version 8.2.2 through 8.5"
+  },
+  {
+   "models": [
+    "0042-0000-US"
+   ],
+   "all": false,
+   "ids": [
+    "IC1140"
+   ],
+   "ranges": [],
+   "condition": "software version 8.2.2 through 8.5"
+  },
+  {
+   "models": [
+    "0042-0010-EU"
+   ],
+   "all": false,
+   "ids": [
+    "IC5403",
+    "IC5404",
+    "IC5635",
+    "IC5636",
+    "IC5666",
+    "IC5667",
+    "IC5801",
+    "IC5904",
+    "IC5918",
+    "IC5921",
+    "IC6421",
+    "IC6422",
+    "IC8683"
+   ],
+   "ranges": [],
+   "condition": "software version 8.2.2 through 8.5"
+  },
+  {
+   "models": [
+    "0042-0010-UK"
+   ],
+   "all": false,
+   "ids": [
+    "IC8101",
+    "IC8102",
+    "IC8103",
+    "IC8104",
+    "IC8544",
+    "IC9446",
+    "IC9449",
+    "IC11440"
+   ],
+   "ranges": [],
+   "condition": "software version 8.2.2 through 8.5"
+  },
+  {
+   "models": [
+    "0042-0040-CA"
+   ],
+   "all": false,
+   "ids": [
+    "IC10306",
+    "IC10312",
+    "IC12604",
+    "IC12891",
+    "IC12895",
+    "IC12892",
+    "IC12605",
+    "IC12894"
+   ],
+   "ranges": [],
+   "condition": "software version 8.2.2 through 8.5"
+  },
+  {
+   "models": [
+    "0042-0040-EU"
+   ],
+   "all": false,
+   "ids": [
+    "IC9014",
+    "IC9022",
+    "IC9429",
+    "IC10408",
+    "IC10425"
+   ],
+   "ranges": [],
+   "condition": "software version 8.2.2 through 8.5"
+  },
+  {
+   "models": [
+    "0042-0040-AU"
+   ],
+   "all": false,
+   "ids": [
+    "IC10163",
+    "IC10387",
+    "IC11546",
+    "IC11566",
+    "IC11490",
+    "IC11544",
+    "IC12008",
+    "IC12054",
+    "IC11472",
+    "IC12151"
+   ],
+   "ranges": [],
+   "condition": "software version 8.2.2 through 8.5"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

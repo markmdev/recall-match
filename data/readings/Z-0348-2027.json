@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "3500-140C3",
+    "3500-140U3",
+    "3500-140C1",
+    "3500-140U1"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

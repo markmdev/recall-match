@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "4-000-0080"
+   ],
+   "all": false,
+   "ids": [
+    "7817519",
+    "7817645",
+    "L1130587",
+    "V2967564"
+   ],
+   "ranges": [],
+   "condition": "IQecg plugin software versions starting with v10 and prior to v10.1.0.18 installed on Midmark Digital ECG"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

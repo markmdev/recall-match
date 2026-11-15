@@ -1,0 +1,21 @@
+{
+ "products": [
+  {
+   "models": [
+    "P7924A13"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [
+    {
+     "from": "A136BP2433",
+     "to": "B052BP6510"
+    }
+   ],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,29 @@
+{
+ "products": [
+  {
+   "models": [
+    "85-4661",
+    "85-4742"
+   ],
+   "all": false,
+   "ids": [
+    "85-4661122024",
+    "85-4742123024"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "McKesson TRUE Metrix PRO Professional Monitoring Blood Glucose System"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

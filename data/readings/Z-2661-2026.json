@@ -1,0 +1,62 @@
+{
+ "products": [
+  {
+   "models": [
+    "5855240"
+   ],
+   "all": false,
+   "ids": [
+    "REKY2412"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "5855300"
+   ],
+   "all": false,
+   "ids": [
+    "REKY1364"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "5865120"
+   ],
+   "all": false,
+   "ids": [
+    "RELN0881"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "5865200"
+   ],
+   "all": false,
+   "ids": [
+    "REKY1381"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "5865240"
+   ],
+   "all": false,
+   "ids": [
+    "REJZ0927"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,26 @@
+{
+ "products": [
+  {
+   "models": [
+    "DYND13508",
+    "DYND13510",
+    "DYND13512",
+    "DYND13514",
+    "DYND13515",
+    "DYND13516",
+    "DYND13518",
+    "DYND13520",
+    "DYND13522",
+    "DYND13614",
+    "DYND13616"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

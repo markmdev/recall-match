@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "Q6 Edge 3"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Lot Code: Q6 Edge 3\t0060650920015*8\tK143383\tD246699\t41875\tITI; software version 2.0.11 (new version 2.0.13)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

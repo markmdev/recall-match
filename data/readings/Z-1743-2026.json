@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-1711",
+    "MMT-1712",
+    "MMT-1751",
+    "MMT-1752"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Code information lists only UDI-DI/GTINs and user guide part numbers (MP6025958-116 1, MP6025958-393 1, M052248C002 1, M052249C002 1) for the MiniMed 640G Insulin Pump; no lot or serial numbers are stated"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

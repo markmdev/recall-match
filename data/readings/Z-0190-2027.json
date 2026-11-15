@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "ABL90 FLEX",
+    "ABL90 FLEX PLUS"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software versions 3.6 and lower."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

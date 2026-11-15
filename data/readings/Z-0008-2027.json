@@ -1,0 +1,36 @@
+{
+ "products": [
+  {
+   "models": [
+    "564006"
+   ],
+   "all": false,
+   "ids": [
+    "S0922STY",
+    "S1101STY",
+    "S1214STY",
+    "R0310STY",
+    "R0601STY",
+    "R0801STY",
+    "R1101STY",
+    "R1201STY",
+    "Q0930STY",
+    "Q1115STY",
+    "P1015STY",
+    "O0120STY",
+    "N0330STY",
+    "N0730STY",
+    "M0130STY",
+    "M0430STY",
+    "M0730STY",
+    "M0930STY",
+    "M1230STY"
+   ],
+   "ranges": [],
+   "condition": "All Lots produced from 01SEP2016 to 01MAR2023"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

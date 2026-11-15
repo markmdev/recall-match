@@ -1,0 +1,25 @@
+{
+ "products": [
+  {
+   "models": [
+    "400020403"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Versions: 1.2.2"
+  },
+  {
+   "models": [
+    "400021003"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software Versions: 1.2.0"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

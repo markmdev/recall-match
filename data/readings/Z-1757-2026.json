@@ -1,0 +1,31 @@
+{
+ "products": [
+  {
+   "models": [
+    "C8EURO",
+    "C8F111",
+    "R8EURO",
+    "R8F111",
+    "R8F112",
+    "R8P600",
+    "R8W113",
+    "R8W114",
+    "S8EURO",
+    "S8F111",
+    "S8F112",
+    "S8W113",
+    "U8EURO",
+    "U8F111",
+    "U8F112",
+    "U8W113"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All serial numbers are affected that were manufactured with Xenolite 800 attenuation material from 01/16/2025 to 01/21/2026."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

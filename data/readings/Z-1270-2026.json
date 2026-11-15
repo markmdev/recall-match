@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "KD-431Q-0720",
+    "5859230",
+    "N6221831",
+    "N6221840"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All Lots with a valid expiration date"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

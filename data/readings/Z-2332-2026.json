@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "1023770",
+    "1023780"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Please see attached spreadsheet listing products that were not incubated per the following requirements: a. Spore strips used in steam sterilizers are incubated for 24 hours; b. Spore strips used in chemiclave sterilizers are incubated for 72 hours; c. Spore strips used in dry heat or ethylene oxide sterilizers are incubated for 7 days"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

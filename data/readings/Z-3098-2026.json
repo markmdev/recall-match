@@ -1,0 +1,636 @@
+{
+ "products": [
+  {
+   "models": [
+    "PCVNCG540"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT3319"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PCVNCG542"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU0951"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PCVNCG55I"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU0977"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVCGBOB10"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVCGBOB11"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVCGBOB12"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVCGBOB17"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVCGOHCOH"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVCGOHCPA"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT3319",
+    "NGKU0951"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVHDCBAGK"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVHDCGVCP"
+   ],
+   "all": false,
+   "ids": [
+    "NGKV2393",
+    "NGKW2687"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVHDCGV40"
+   ],
+   "all": false,
+   "ids": [
+    "NGKV2393"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVHDVAAGH"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVHDVPVCQ"
+   ],
+   "all": false,
+   "ids": [
+    "NGKV2393",
+    "NGKW2687"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVHDVPV43"
+   ],
+   "all": false,
+   "ids": [
+    "NGKW2687"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVOCMGJ36"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVOCOHNHE"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391",
+    "NGKT2455"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVOCOH12O"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVVMCV07E"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2394"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVVMFP22R"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2394"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVVMFP245"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2394"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVVMTH22J"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU0856",
+    "NGKU0957"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVVMTO22R"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2394"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVVMTO241"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2394"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVVMTO242"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2394"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVVXTHLCG"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT1789"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVV2CC10R"
+   ],
+   "all": false,
+   "ids": [
+    "NGKV3390"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVV2CC10S"
+   ],
+   "all": false,
+   "ids": [
+    "NGKV3390",
+    "NGKV2390"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVV2MJ01M"
+   ],
+   "all": false,
+   "ids": [
+    "NGKV3390"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVV207962"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVV207963"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2455"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVV207964"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVV293340"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVV293362"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVV293363"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVX4CAP14"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU1994"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVX4CRPR7"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU1994"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PVX4THEAA"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU4043",
+    "NGKU4716"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV15CGSPF"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU0977",
+    "NGKU0951"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV15CGSPG"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT3319",
+    "NGKU0951"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV15MJSPD"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT3319",
+    "NGKU0977"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV24OHN29"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU0977"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV29OHMME"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT3319",
+    "NGKU0977"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV3LOHSGJ"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU1994"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV33TCMYB"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU4716"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV33TCMY3"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU2887"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV40OHAR47"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV40OHAR48"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391",
+    "NGKT2455"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV40OHAR49"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV40OHJUD"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2455",
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PV60OH15F"
+   ],
+   "all": false,
+   "ids": [
+    "NGKT2391"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SCVCGPAACD"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU0977",
+    "NGKU0951",
+    "NGKT3319"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SCVCGTRACI"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Lot Number: N/A"
+  },
+  {
+   "models": [
+    "SCVCGVCG17"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU0957"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SCVCGVCG18"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU0856"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SCVCGVCS16"
+   ],
+   "all": false,
+   "ids": [
+    "NGKV5078"
+   ],
+   "ranges": [],
+   "condition": "Lot Number: N/A"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

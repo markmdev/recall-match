@@ -1,0 +1,36 @@
+{
+ "products": [
+  {
+   "models": [
+    "MyOSAKS1_Sb",
+    "MyOSAKS1_Sp",
+    "MyOSAKS1_Mb",
+    "MyOSAKS1_Mp",
+    "MyOSAKS1_Lb",
+    "MyOSAKS1_Lc"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial numbers stated; lists only product variants: S1 Large Blue, S1 Large Clear, S1 Medium Blue, S1 Medium Pink, S1 Small Blue, S1 Small Pink"
+  },
+  {
+   "models": [
+    "MyOSAKS2_Sb",
+    "MyOSAKS2_Sc",
+    "MyOSAKS2_Mb",
+    "MyOSAKS2_Mc",
+    "MyOSAKS2_Mp",
+    "MyOSAKS2_Lb",
+    "MyOSAKS2_Lc"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial numbers stated; lists only product variants: Stage 2 Large Blue, Stage 2 Large Clear, Stage 2 Medium Blue, Stage 2 Medium Clear, Stage 2 Medium Pink, Stage 2 Small Blue, Stage 2 Small Clear"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

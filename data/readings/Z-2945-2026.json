@@ -1,0 +1,1926 @@
+{
+ "products": [
+  {
+   "models": [
+    "24-0726A"
+   ],
+   "all": false,
+   "ids": [
+    "4730",
+    "3747"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE13SPAJA"
+   ],
+   "all": false,
+   "ids": [
+    "4366",
+    "2390",
+    "265098"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE13SPAJB"
+   ],
+   "all": false,
+   "ids": [
+    "7390",
+    "7575",
+    "8160",
+    "9243-1",
+    "10339",
+    "11020"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE13SPAJC"
+   ],
+   "all": false,
+   "ids": [
+    "15463-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE29NSFGO"
+   ],
+   "all": false,
+   "ids": [
+    "8808-1",
+    "8808-2",
+    "9243-1",
+    "10339",
+    "8160",
+    "11020",
+    "10586",
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE29NSFGP"
+   ],
+   "all": false,
+   "ids": [
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE33HNCR1"
+   ],
+   "all": false,
+   "ids": [
+    "10339"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE33HNCR2"
+   ],
+   "all": false,
+   "ids": [
+    "10586"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE33HNCR3"
+   ],
+   "all": false,
+   "ids": [
+    "11020"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE33HNCR4"
+   ],
+   "all": false,
+   "ids": [
+    "10586"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE33HNCRA"
+   ],
+   "all": false,
+   "ids": [
+    "3916",
+    "4366",
+    "4730",
+    "4869-3",
+    "4869-2",
+    "4869-1",
+    "7044",
+    "8160",
+    "8808-2",
+    "9243",
+    "10339",
+    "9243-1",
+    "11020",
+    "10586"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE33HNCRB"
+   ],
+   "all": false,
+   "ids": [
+    "10586",
+    "12206",
+    "15463"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE35NSB23"
+   ],
+   "all": false,
+   "ids": [
+    "12641"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE35NSBLG"
+   ],
+   "all": false,
+   "ids": [
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE44EMKW8"
+   ],
+   "all": false,
+   "ids": [
+    "3747"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE44EMKWG"
+   ],
+   "all": false,
+   "ids": [
+    "3024-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE44EMKWH"
+   ],
+   "all": false,
+   "ids": [
+    "4366",
+    "4730",
+    "7748",
+    "7784",
+    "8808",
+    "8160",
+    "9243",
+    "9243-1",
+    "11020",
+    "3916-1",
+    "3916-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE44EMKWI"
+   ],
+   "all": false,
+   "ids": [
+    "9243",
+    "12206",
+    "14039",
+    "12641",
+    "15192",
+    "15463",
+    "15463-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE44EMKWJ"
+   ],
+   "all": false,
+   "ids": [
+    "15463-3"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PE4ANPWMA"
+   ],
+   "all": false,
+   "ids": [
+    "4869",
+    "3916-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PECGMLBOB"
+   ],
+   "all": false,
+   "ids": [
+    "3916-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PECGNAAUJ"
+   ],
+   "all": false,
+   "ids": [
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PECGNSBO1"
+   ],
+   "all": false,
+   "ids": [
+    "3916"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PECGNSBOA"
+   ],
+   "all": false,
+   "ids": [
+    "94970"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CPPC3"
+   ],
+   "all": false,
+   "ids": [
+    "13673"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CPPCA"
+   ],
+   "all": false,
+   "ids": [
+    "11020"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CPPCB"
+   ],
+   "all": false,
+   "ids": [
+    "15192-1",
+    "15463",
+    "15463-4",
+    "15463-6"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG10"
+   ],
+   "all": false,
+   "ids": [
+    "3916-1",
+    "3916-2",
+    "3747"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG11"
+   ],
+   "all": false,
+   "ids": [
+    "4730",
+    "4366"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG12"
+   ],
+   "all": false,
+   "ids": [
+    "4730",
+    "94970"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG13"
+   ],
+   "all": false,
+   "ids": [
+    "3916-3",
+    "4366"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG14"
+   ],
+   "all": false,
+   "ids": [
+    "4869"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG15"
+   ],
+   "all": false,
+   "ids": [
+    "7784-1",
+    "7748"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG16"
+   ],
+   "all": false,
+   "ids": [
+    "9243-2",
+    "9243"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG17"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG18"
+   ],
+   "all": false,
+   "ids": [
+    "14813",
+    "15192"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG19"
+   ],
+   "all": false,
+   "ids": [
+    "15463-4",
+    "15463"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG20"
+   ],
+   "all": false,
+   "ids": [
+    "15463-6",
+    "15463-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG21"
+   ],
+   "all": false,
+   "ids": [
+    "15463-6",
+    "15463-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRG23"
+   ],
+   "all": false,
+   "ids": [
+    "15463-7",
+    "15463-3"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRGH8"
+   ],
+   "all": false,
+   "ids": [
+    "2390"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRGH9"
+   ],
+   "all": false,
+   "ids": [
+    "93845",
+    "3747"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRGHH"
+   ],
+   "all": false,
+   "ids": [
+    "2390",
+    "3024",
+    "3747",
+    "3024-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRGHJ"
+   ],
+   "all": false,
+   "ids": [
+    "7575",
+    "3916-3",
+    "3916-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRGHK"
+   ],
+   "all": false,
+   "ids": [
+    "8160-2",
+    "9243-1",
+    "9243-2",
+    "7390-1",
+    "9243"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRGHL"
+   ],
+   "all": false,
+   "ids": [
+    "11020"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRGHM"
+   ],
+   "all": false,
+   "ids": [
+    "12206",
+    "11020-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRGHO"
+   ],
+   "all": false,
+   "ids": [
+    "13673",
+    "14039",
+    "14813",
+    "15463",
+    "15463-3",
+    "11851",
+    "12206",
+    "15192"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN08CRGHP"
+   ],
+   "all": false,
+   "ids": [
+    "15463-6",
+    "15463-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN11TRCH2"
+   ],
+   "all": false,
+   "ids": [
+    "4730",
+    "4366"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN11TRCH3"
+   ],
+   "all": false,
+   "ids": [
+    "7390",
+    "4366",
+    "4869"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN11TRCH4"
+   ],
+   "all": false,
+   "ids": [
+    "7575",
+    "7390"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN11TRCH5"
+   ],
+   "all": false,
+   "ids": [
+    "11851",
+    "9243-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN11TRCH6"
+   ],
+   "all": false,
+   "ids": [
+    "11020",
+    "10586"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN11TRCH7"
+   ],
+   "all": false,
+   "ids": [
+    "11020",
+    "11020-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN11TRCH8"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN11TRCH9"
+   ],
+   "all": false,
+   "ids": [
+    "14813",
+    "12641"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN11TRCHG"
+   ],
+   "all": false,
+   "ids": [
+    "4730",
+    "93845",
+    "4366"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN11TRCHI"
+   ],
+   "all": false,
+   "ids": [
+    "11020",
+    "15463-7",
+    "15463-3"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN15SSFR9"
+   ],
+   "all": false,
+   "ids": [
+    "11851"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSL10"
+   ],
+   "all": false,
+   "ids": [
+    "15192-1",
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSL11"
+   ],
+   "all": false,
+   "ids": [
+    "14813"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSL12"
+   ],
+   "all": false,
+   "ids": [
+    "15463",
+    "15192"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSL13"
+   ],
+   "all": false,
+   "ids": [
+    "15463",
+    "15192"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSL14"
+   ],
+   "all": false,
+   "ids": [
+    "15463",
+    "15192"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSLH1"
+   ],
+   "all": false,
+   "ids": [
+    "3916-2",
+    "4366-2",
+    "4366"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSLH2"
+   ],
+   "all": false,
+   "ids": [
+    "4730"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSLH3"
+   ],
+   "all": false,
+   "ids": [
+    "9243-1",
+    "8808-3"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSLH4"
+   ],
+   "all": false,
+   "ids": [
+    "9243-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSLH5"
+   ],
+   "all": false,
+   "ids": [
+    "14039",
+    "12641"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSLH6"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSLH7"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "PN1DTSLH8"
+   ],
+   "all": false,
+   "ids": [
+    "14813",
+    "12641"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SCV30VAFHS"
+   ],
+   "all": false,
+   "ids": [
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN11ENCHS"
+   ],
+   "all": false,
+   "ids": [
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN11NSE13"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN21SPPMB"
+   ],
+   "all": false,
+   "ids": [
+    "15463-2",
+    "2390",
+    "3916-1",
+    "1103085",
+    "3916-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23BRDUV"
+   ],
+   "all": false,
+   "ids": [
+    "9243-1",
+    "9243-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23EN110"
+   ],
+   "all": false,
+   "ids": [
+    "8808-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23EN111"
+   ],
+   "all": false,
+   "ids": [
+    "9243-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23EN112"
+   ],
+   "all": false,
+   "ids": [
+    "10586"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23EN113"
+   ],
+   "all": false,
+   "ids": [
+    "11020"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23EN146"
+   ],
+   "all": false,
+   "ids": [
+    "3747"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23EN147"
+   ],
+   "all": false,
+   "ids": [
+    "3916"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23EN148"
+   ],
+   "all": false,
+   "ids": [
+    "4869-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23EN149"
+   ],
+   "all": false,
+   "ids": [
+    "4869-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23EN14T"
+   ],
+   "all": false,
+   "ids": [
+    "3916",
+    "4730",
+    "8160",
+    "9243-1",
+    "11020",
+    "10586",
+    "12206",
+    "15463",
+    "94970"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23ENVDY"
+   ],
+   "all": false,
+   "ids": [
+    "11851",
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23NPCAA"
+   ],
+   "all": false,
+   "ids": [
+    "7748",
+    "9243",
+    "9243-1",
+    "10339"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23NPCAB"
+   ],
+   "all": false,
+   "ids": [
+    "11020",
+    "9243",
+    "12206",
+    "15192",
+    "15463-1",
+    "15463-3"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23NSD10"
+   ],
+   "all": false,
+   "ids": [
+    "11851"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23NSD12"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23NSDU9"
+   ],
+   "all": false,
+   "ids": [
+    "94970"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23NSDUW"
+   ],
+   "all": false,
+   "ids": [
+    "94970",
+    "4366",
+    "4730",
+    "4869",
+    "7390",
+    "94547",
+    "7748",
+    "8160",
+    "9243",
+    "9243-1",
+    "10339",
+    "11020",
+    "10586",
+    "12206",
+    "15192",
+    "14039",
+    "15463",
+    "15463-1",
+    "15463-2",
+    "3916-1",
+    "2390",
+    "3916-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN23SPCAA"
+   ],
+   "all": false,
+   "ids": [
+    "15463-3"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN24ENOXC"
+   ],
+   "all": false,
+   "ids": [
+    "12641"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN26ESCC4"
+   ],
+   "all": false,
+   "ids": [
+    "3747"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN26ESCC5"
+   ],
+   "all": false,
+   "ids": [
+    "4366"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN26ESCC8"
+   ],
+   "all": false,
+   "ids": [
+    "15192"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN26ESCCT"
+   ],
+   "all": false,
+   "ids": [
+    "94970",
+    "6865",
+    "7784",
+    "9243-1",
+    "10339"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN29EPSHC"
+   ],
+   "all": false,
+   "ids": [
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN29SPFSG"
+   ],
+   "all": false,
+   "ids": [
+    "15463",
+    "15463-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30BEMSA"
+   ],
+   "all": false,
+   "ids": [
+    "11020-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30BEUAF"
+   ],
+   "all": false,
+   "ids": [
+    "11851",
+    "12206",
+    "12641"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30BNCLA"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30CRSJA"
+   ],
+   "all": false,
+   "ids": [
+    "3916-2",
+    "9243-2",
+    "11020",
+    "9243-1",
+    "14813",
+    "15192"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30EAOGG"
+   ],
+   "all": false,
+   "ids": [
+    "11851",
+    "9243-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30EAOGH"
+   ],
+   "all": false,
+   "ids": [
+    "15192"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30ENBUC"
+   ],
+   "all": false,
+   "ids": [
+    "15192",
+    "11851"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30ENUAE"
+   ],
+   "all": false,
+   "ids": [
+    "3024-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30FECW2"
+   ],
+   "all": false,
+   "ids": [
+    "94970"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30FECWD"
+   ],
+   "all": false,
+   "ids": [
+    "4366",
+    "4730",
+    "7784",
+    "9243",
+    "11020",
+    "10586",
+    "9243-1",
+    "12206",
+    "12641",
+    "15192",
+    "15463",
+    "15463-2",
+    "3024-2",
+    "3916-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30FEGM7"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30FEMHB"
+   ],
+   "all": false,
+   "ids": [
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30FEOHC"
+   ],
+   "all": false,
+   "ids": [
+    "94970",
+    "4366",
+    "11020",
+    "7784",
+    "9243",
+    "12206",
+    "15192",
+    "15463-2",
+    "3024-2",
+    "3747",
+    "3916-1",
+    "3916-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30FESHB"
+   ],
+   "all": false,
+   "ids": [
+    "12206",
+    "14813"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30HNCH8"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30HNCHL"
+   ],
+   "all": false,
+   "ids": [
+    "10586",
+    "11851"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30HNCHM"
+   ],
+   "all": false,
+   "ids": [
+    "11851"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30HNCMA"
+   ],
+   "all": false,
+   "ids": [
+    "11020"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30NAHRG"
+   ],
+   "all": false,
+   "ids": [
+    "10392"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30NAJG5"
+   ],
+   "all": false,
+   "ids": [
+    "7748-1",
+    "9243-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30NAJGH"
+   ],
+   "all": false,
+   "ids": [
+    "3916-1",
+    "9243",
+    "9243-2",
+    "10392",
+    "94970",
+    "1726",
+    "2390"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30NALH2"
+   ],
+   "all": false,
+   "ids": [
+    "12641"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30NALH3"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30NALHB"
+   ],
+   "all": false,
+   "ids": [
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30NAROH"
+   ],
+   "all": false,
+   "ids": [
+    "10586",
+    "9243"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30NOQG9"
+   ],
+   "all": false,
+   "ids": [
+    "10586"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30NOQGJ"
+   ],
+   "all": false,
+   "ids": [
+    "12641"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30NSBUB"
+   ],
+   "all": false,
+   "ids": [
+    "94970",
+    "3916-1",
+    "4366",
+    "6865",
+    "7784",
+    "8160",
+    "8808",
+    "9243-1",
+    "11020",
+    "15192",
+    "14039",
+    "15463-1",
+    "15463-3"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30SISPC"
+   ],
+   "all": false,
+   "ids": [
+    "10586"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30TRTHA"
+   ],
+   "all": false,
+   "ids": [
+    "10586"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN30TRTHB"
+   ],
+   "all": false,
+   "ids": [
+    "14039",
+    "10586"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN31HDHNE"
+   ],
+   "all": false,
+   "ids": [
+    "12206",
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN31NSDG4"
+   ],
+   "all": false,
+   "ids": [
+    "3024-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN31NSDG5"
+   ],
+   "all": false,
+   "ids": [
+    "3747"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN31NSDGJ"
+   ],
+   "all": false,
+   "ids": [
+    "4366",
+    "4869",
+    "6865",
+    "7575",
+    "7784",
+    "9243-1",
+    "9243",
+    "10339",
+    "11020",
+    "10586",
+    "11020-1",
+    "3747",
+    "3916-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN31NSDGK"
+   ],
+   "all": false,
+   "ids": [
+    "11851",
+    "12206",
+    "15192",
+    "15463-1",
+    "15463-4",
+    "15463-3"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN32EPSPB"
+   ],
+   "all": false,
+   "ids": [
+    "12641"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN32SNME7"
+   ],
+   "all": false,
+   "ids": [
+    "14813"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN33ETAH1"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN33ETAHB"
+   ],
+   "all": false,
+   "ids": [
+    "12206"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN33SIMYA"
+   ],
+   "all": false,
+   "ids": [
+    "4366",
+    "7575"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN33SIMYB"
+   ],
+   "all": false,
+   "ids": [
+    "11851",
+    "15192",
+    "15463-2"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN34ESSK4"
+   ],
+   "all": false,
+   "ids": [
+    "3024-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN34ESSK5"
+   ],
+   "all": false,
+   "ids": [
+    "14039"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN34ESSKB"
+   ],
+   "all": false,
+   "ids": [
+    "4366",
+    "4730",
+    "4869",
+    "7784",
+    "9243",
+    "7748",
+    "11020",
+    "9243-1",
+    "10586",
+    "11020-1",
+    "11851",
+    "12206",
+    "15192",
+    "15463",
+    "15463-1",
+    "15463-2",
+    "2390",
+    "3916-1",
+    "1103085"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN34NSMTO"
+   ],
+   "all": false,
+   "ids": [
+    "10586"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN35ENAAC"
+   ],
+   "all": false,
+   "ids": [
+    "11851"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN35ENMR4"
+   ],
+   "all": false,
+   "ids": [
+    "93845"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN35ENMR5"
+   ],
+   "all": false,
+   "ids": [
+    "3747"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "SEN35ENMRC"
+   ],
+   "all": false,
+   "ids": [
+    "94970",
+    "7784",
+    "3024-1"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": false,
+ "dropped": 0,
+ "model": "sonnet"
+}

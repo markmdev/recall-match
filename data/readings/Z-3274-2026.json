@@ -1,0 +1,69 @@
+{
+ "products": [
+  {
+   "models": [
+    "FHC-102/23900526",
+    "23900526"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots within the expiration date. Parts/UDI-DI/Labeling Versions Through: 23900526/00613647000526/1155811105, 2018-01-15"
+  },
+  {
+   "models": [
+    "FHC-102/9004074",
+    "FHC-102/9004073",
+    "9004074",
+    "9004073"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots within the expiration date. Parts/UDI-DI/Labeling Versions Through: 9004074/10304040024116/1155875704, 2014-06-09; 9004073/10304040024109/1155875704, 2014-06-09"
+  },
+  {
+   "models": [
+    "FHC-102/92217",
+    "92217"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots within the expiration date. Parts/UDI-DI/Labeling Versions Through: 92217/10815845020109/1156015703, 07/16"
+  },
+  {
+   "models": [
+    "FHC-102/B1077-22",
+    "B1077-22"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots within the expiration date. Parts/UDI-DI/Labeling Versions Through: B1077-22/20885380020251/1155904704, 9/2014"
+  },
+  {
+   "models": [
+    "FHC-102/MPH12025HCG",
+    "MPH12025HCG"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots within the expiration date. Parts/UDI-DI/Labeling Versions Through: MPH12025HCG/10888277191877/1156093302, 2015-03-20"
+  },
+  {
+   "models": [
+    "FHC-102/P080063",
+    "P080063"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots within the expiration date. Parts/UDI-DI/Labeling Versions Through: P080063/M220P0800633/40001853, 2023-03-30"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

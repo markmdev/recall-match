@@ -1,0 +1,19 @@
+{
+ "products": [
+  {
+   "models": [
+    "ML020115"
+   ],
+   "all": false,
+   "ids": [
+    "687046",
+    "688017"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

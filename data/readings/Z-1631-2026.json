@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "ES-100V3",
+    "BT2M20S8C"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Lot Code: BIDOP 3 #00894912002043; BT2M20S8C #00894912002326 (only UDI-style numbers given, no lot or serial identifiers stated)"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

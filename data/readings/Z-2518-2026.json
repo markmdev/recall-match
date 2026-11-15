@@ -1,0 +1,16 @@
+{
+ "products": [
+  {
+   "models": [
+    "106524US"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Serial Numbers Distributed in US: See Attachment E for serial numbers distributed."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

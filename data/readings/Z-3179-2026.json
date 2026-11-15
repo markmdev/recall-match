@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "320550",
+    "EWO_02512"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All products labeled \"for Investigational Use Only\""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

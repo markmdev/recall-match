@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "NIHB0018-11"
+   ],
+   "all": false,
+   "ids": [
+    "1667763"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

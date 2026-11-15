@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "10092343001",
+    "09453733001"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Software version Numbers: 2.5.0, 2.5.0.1, 2.5.0.2, and 2.5.1"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

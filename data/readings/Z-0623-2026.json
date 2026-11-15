@@ -1,0 +1,23 @@
+{
+ "products": [
+  {
+   "models": [
+    "354302",
+    "354303",
+    "354304",
+    "354305",
+    "354306",
+    "354307",
+    "354308",
+    "354310"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial numbers stated; code information lists only catalog numbers and UDI-DIs for each product"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

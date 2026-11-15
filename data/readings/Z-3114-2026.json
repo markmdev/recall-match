@@ -1,0 +1,180 @@
+{
+ "products": [
+  {
+   "models": [
+    "899914"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU4611"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "899916"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU2448",
+    "NGKU4610"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "899918"
+   ],
+   "all": false,
+   "ids": [
+    "NGKU3555"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "A119416M"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A119416M"
+  },
+  {
+   "models": [
+    "A800361"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A800361"
+  },
+  {
+   "models": [
+    "A899616"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A899616"
+  },
+  {
+   "models": [
+    "A899914"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A899914"
+  },
+  {
+   "models": [
+    "A899916"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A899916"
+  },
+  {
+   "models": [
+    "A900216"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A900216"
+  },
+  {
+   "models": [
+    "A902914",
+    "A902916",
+    "A902918"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A902914, A902916, A902918"
+  },
+  {
+   "models": [
+    "304916"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF 304916"
+  },
+  {
+   "models": [
+    "902916"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF 902916"
+  },
+  {
+   "models": [
+    "A304914",
+    "A304916",
+    "A304918"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A304914, A304916, A304918"
+  },
+  {
+   "models": [
+    "A800365"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A800365"
+  },
+  {
+   "models": [
+    "A899918"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A899918"
+  },
+  {
+   "models": [
+    "A902618"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A902618"
+  },
+  {
+   "models": [
+    "A902616"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF A902616"
+  },
+  {
+   "models": [
+    "INTL16C"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "No lot or serial stated for REF INTL16C"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

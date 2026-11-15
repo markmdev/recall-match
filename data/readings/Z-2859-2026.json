@@ -1,0 +1,22 @@
+{
+ "products": [
+  {
+   "models": [
+    "LS-749"
+   ],
+   "all": false,
+   "ids": [
+    "002",
+    "003",
+    "007",
+    "012",
+    "014"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

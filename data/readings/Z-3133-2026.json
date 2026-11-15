@@ -1,0 +1,30 @@
+{
+ "products": [
+  {
+   "models": [
+    "BC-100"
+   ],
+   "all": false,
+   "ids": [
+    "N4L022",
+    "N4L037"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "BC+201"
+   ],
+   "all": false,
+   "ids": [
+    "N4L010"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

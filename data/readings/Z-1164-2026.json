@@ -1,0 +1,31 @@
+{
+ "products": [
+  {
+   "models": [
+    "Elekta Synergy",
+    "Elekta Harmony",
+    "Elekta Infinity",
+    "Versa HD",
+    "Harmony Pro",
+    "Elekta Evo"
+   ],
+   "all": false,
+   "ids": [
+    "05060191071550",
+    "05060191071505",
+    "05060191071543",
+    "05060191071512",
+    "05060191071574",
+    "05060191071529",
+    "05060191071581",
+    "05060191071604",
+    "07340201503461"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,26 @@
+{
+ "products": [
+  {
+   "models": [
+    "CI-5501-110",
+    "CI-5501-120",
+    "CI-5501-130",
+    "CI-5501-140",
+    "CI-5501-150",
+    "CI-5501-190",
+    "CI-5501-240",
+    "CI-5501-250",
+    "CI-5501-260",
+    "CI-5501-270",
+    "CI-5501-280"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All lots manufactured up to February 3, 2026. Refer to Exhibit_0006"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

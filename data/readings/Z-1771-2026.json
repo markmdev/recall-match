@@ -1,0 +1,20 @@
+{
+ "products": [
+  {
+   "models": [
+    "U125",
+    "U128",
+    "U225",
+    "U226",
+    "U228"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "All serialized DR-EL pacemakers and CRT-Ps from the ACCOLADE family are included in the advisory population. ACCOLADE DR-SL and SR-SLs with a use-by-date (UBD) on or before 30 June 2025 are included in the advisory population. Model number alone will not precisely identify individual DR-SL or SR-SL devices in the advisory population. To determine if a device is affected, enter a model/serial into the device lookup tool at www.BostonScientific.com/lookup."
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

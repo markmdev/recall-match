@@ -1,0 +1,30 @@
+{
+ "products": [
+  {
+   "models": [
+    "CB0033TL"
+   ],
+   "all": false,
+   "ids": [
+    "11650820",
+    "11652276"
+   ],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "CB0355TLA"
+   ],
+   "all": false,
+   "ids": [
+    "11651977"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

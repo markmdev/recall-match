@@ -1,0 +1,25 @@
+{
+ "products": [
+  {
+   "models": [
+    "DYKM2720"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  },
+  {
+   "models": [
+    "ENFITDISCKIT"
+   ],
+   "all": true,
+   "ids": [],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

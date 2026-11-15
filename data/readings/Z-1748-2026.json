@@ -1,0 +1,17 @@
+{
+ "products": [
+  {
+   "models": [
+    "MMT-712",
+    "MMT-715"
+   ],
+   "all": false,
+   "ids": [],
+   "ranges": [],
+   "condition": "Code information lists only UDI-DI/GTINs and user guide names (e.g. 6024948-012 3, 6025020-017 1); no lot or serial numbers are stated"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

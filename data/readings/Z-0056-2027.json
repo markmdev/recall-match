@@ -1,0 +1,24 @@
+{
+ "products": [
+  {
+   "models": [
+    "DT-7030-02Q"
+   ],
+   "all": false,
+   "ids": [
+    "S1101STY",
+    "R1201STY",
+    "Q1115STY",
+    "O1020STY",
+    "N0330STY",
+    "N0530STY",
+    "N0730STY"
+   ],
+   "ranges": [],
+   "condition": "All Lots produced from 01SEP2016 to 01MAR2023"
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}

@@ -1,0 +1,18 @@
+{
+ "products": [
+  {
+   "models": [
+    "LH One Step Ovulation Test Device (Urine)"
+   ],
+   "all": false,
+   "ids": [
+    "GT-LH 20251601"
+   ],
+   "ranges": [],
+   "condition": ""
+  }
+ ],
+ "short": true,
+ "dropped": 0,
+ "model": "sonnet"
+}
