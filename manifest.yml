@@ -5,18 +5,73 @@ modules:
       resolver:
         function: resolver
       title: Recall Match
+  consumer:
+    - key: jobs-consumer
+      queue: jobs
+      function: jobs
+  graph:connector:
+    - key: recalls
+      name: Recall Match
+      icons:
+        light: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzBDNjZFNCIvPjxwYXRoIGQ9Ik02IDEyLjVsNCA0IDgtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+
+        dark: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzBDNjZFNCIvPjxwYXRoIGQ9Ik02IDEyLjVsNCA0IDgtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+
+      objectTypes:
+        - atlassian:document
+      capabilities:
+        replicatesPermissions: true
+        syncFidelity: upsert
+        supportsIncrementalSync: true
+      datasource:
+        onConnectionChange:
+          function: connection
+  scheduledTrigger:
+    - key: weekly-check
+      function: weekly
+      interval: week
+  sql:
+    - key: records
+      engine: mysql
   function:
     - key: resolver
       handler: index.handler
+    - key: jobs
+      handler: index.jobs
+      timeoutSeconds: 900
+    - key: weekly
+      handler: index.weekly
+    - key: connection
+      handler: index.connection
 resources:
   - key: main
     path: ui/dist
 permissions:
   scopes:
     - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-configuration
+    - read:servicedesk-request
+    - read:cmdb-schema:jira
+    - read:cmdb-object:jira
+    - read:cmdb-type:jira
+    - read:cmdb-attribute:jira
+    - read:cmdb-icon:jira
+    - write:cmdb-schema:jira
+    - delete:cmdb-schema:jira
+    - write:cmdb-type:jira
+    - write:cmdb-attribute:jira
+    - write:cmdb-object:jira
+    - read:object:jira
+    - write:object:jira
+    - delete:object:jira
   content:
     styles:
       - unsafe-inline
+  external:
+    fetch:
+      backend:
+        - address: api.fda.gov
 app:
   runtime:
     name: nodejs24.x
@@ -26,3 +81,4 @@ app:
   package:
     extraFiles:
       - recalls/*
+      - sample/hospital.json

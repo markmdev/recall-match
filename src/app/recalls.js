@@ -2,11 +2,31 @@
 // the function.
 import { readFileSync } from "node:fs";
 import { openStore } from "../recalls/store.js";
+import { rows } from "./db.js";
 
 let store;
 export function recalls() {
   store ??= openStore((name) => readFileSync(`./recalls/${name}`));
   return store;
+}
+
+/** The same, with what the weekly check added since: newer recalls, and classes the FDA published later. */
+export async function fresh() {
+  const store = recalls();
+  const [added, classes] = await Promise.all([rows("SELECT line FROM added"), rows("SELECT number, class FROM classes")]);
+  for (const row of added) store.add(JSON.parse(row.line));
+  for (const c of classes) if (store.get(c.number)) store.get(c.number).class = c.class;
+  return store;
+}
+
+/** A recall's texts, wherever they are kept. */
+export async function textOf(number) {
+  const store = recalls();
+  if (!store.ready(number)) {
+    const parts = await rows("SELECT body FROM added_text WHERE number = ? ORDER BY part", number);
+    store.add(store.get(number), JSON.parse(parts.map((p) => p.body).join("")));
+  }
+  return store.text(number);
 }
 
 /** A recall's line as a screen needs it: no long texts. */

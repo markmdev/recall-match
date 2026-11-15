@@ -1,0 +1,66 @@
+// The service desk side: the project the tasks live in, the tasks, and closing one with what was done.
+import { each, rest } from "./http.js";
+
+/**
+ * Makes a service project for the tasks. Only a Jira admin can, so `client` is the person who pressed the button.
+ * Jira may take longer to make one than a call may last, and project names are unique, so a project of this name
+ * that is already there is the one an earlier press made. Returns { id, key, name }.
+ */
+export async function makeProject(client, name, leadAccountId) {
+  const found = await rest(client, "GET", `/rest/api/3/project/search?query=${encodeURIComponent(name)}`);
+  const made = found.values?.find((p) => p.name === name) ?? await rest(client, "POST", "/rest/api/3/project", {
+    key: "RM" + Array.from({ length: 3 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join(""), name, leadAccountId, projectTypeKey: "service_desk",
+    projectTemplateKey: "com.atlassian.servicedesk:simplified-it-service-management", assigneeType: "UNASSIGNED",
+    description: "Tasks opened by Recall Match, one for each unit a recall names.",
+  });
+  return { id: String(made.id), key: made.key, name };
+}
+
+/** Deletes the sample's project for good: left in Jira's trash, it would keep its name. */
+export const removeProject = (client, project) => rest(client, "DELETE", `/rest/api/3/project/${project.key}?enableUndo=false`);
+
+/**
+ * Opens tasks. tasks: [{ summary, description (ADF), due, labels }]. Returns [{ id, key } or null], in their order.
+ * Jira makes the tasks of one call one after another, so they go 10 to a call, 4 calls at a time.
+ */
+export async function openTasks(client, project, tasks) {
+  const parts = Array.from({ length: Math.ceil(tasks.length / 10) }, (_, n) => tasks.slice(n * 10, n * 10 + 10));
+  const made = await each(parts, 4, async (part) => {
+    const answer = await rest(client, "POST", "/rest/api/3/issue/bulk", {
+      issueUpdates: part.map((t) => ({ fields: { project: { id: project.id }, issuetype: { name: "Task" }, summary: t.summary.slice(0, 250), description: t.description, duedate: t.due, labels: t.labels } })),
+    });
+    const failed = new Set((answer.errors ?? []).map((e) => e.failedElementNumber));
+    if (answer.errors?.length) console.error("tasks not opened", JSON.stringify(answer.errors).slice(0, 600));
+    let k = 0;
+    return part.map((_, i) => (failed.has(i) ? null : { id: String(answer.issues[k].id), key: answer.issues[k++].key }));
+  });
+  return made.flat();
+}
+
+/**
+ * Closes a task as the person who did the work: an internal comment with what was done, then the move to a done
+ * status, with Jira's resolution where the move asks for one. Returns false when the task's workflow has no such move.
+ */
+export async function closeTask(client, issueKey, comment) {
+  await rest(client, "POST", `/rest/api/3/issue/${issueKey}/comment`, {
+    body: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text: comment }] }] },
+    properties: [{ key: "sd.public.comment", value: { internal: true } }],
+  });
+  const { transitions } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}/transitions?expand=transitions.fields`);
+  const done = transitions.find((t) => t.to?.statusCategory?.key === "done");
+  if (!done) return false;
+  const resolutions = done.fields?.resolution?.allowedValues ?? [];
+  const resolution = resolutions.find((r) => r.name === "Done") ?? resolutions[0];
+  await rest(client, "POST", `/rest/api/3/issue/${issueKey}/transitions`, { transition: { id: done.id }, ...(resolution ? { fields: { resolution: { id: resolution.id } } } : {}) });
+  return true;
+}
+
+/** Which of these tasks are done in Jira, for tasks closed there and not in the app: { key: { done, status } }. */
+export async function states(client, keys) {
+  const out = {};
+  await each(Array.from({ length: Math.ceil(keys.length / 100) }, (_, n) => keys.slice(n * 100, n * 100 + 100)), 2, async (part) => {
+    const found = await rest(client, "POST", "/rest/api/3/search/jql", { jql: `key in (${part.join(",")})`, fields: ["status"], maxResults: 100 });
+    for (const issue of found.issues ?? []) out[issue.key] = { done: issue.fields.status.statusCategory.key === "done", status: issue.fields.status.name };
+  });
+  return out;
+}

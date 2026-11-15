@@ -1,0 +1,79 @@
+# Recall Match
+
+Every week the FDA posts about 19 medical device recalls, about 60 product lines in all. Recall Match holds each one against a hospital's equipment list in Jira Service Management's Assets, down to the serial number, and opens a service desk task for every unit a recall names, with the recall's own line quoted.
+
+It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it is installed on.
+
+## What it does
+
+- **Three answers for each unit**: Affected (the recall's list names it), Look at this unit (the recall names the model, but its list can't decide the unit), Not affected. Each comes with the recall's own line and the unit's serial marked in it.
+- **Try to catch it out**: any recall of the last 12 months, a model and serials of your own, and the answer for each.
+- **Load a sample hospital**: 411 units with real model names go into Assets as a list of their own, and their tasks into a service project of their own. Some serials were placed on real recalls' lists, some just off them, and the result page shows what the check made of each group, with the ones it got differently.
+- **Model names**: where the hospital's list writes a model differently from the FDA, a person says once whether it is the same model.
+- **One page for each recall**: its units, each task closed with what was done, and when every unit has an answer, the recall's record: each unit, what was done, by whom and when, with the recall's line.
+- **The weekly check**: the recalls the FDA posted since, the classes it gave since, the list read again from Assets, and a task for each new unit a recall names.
+- **Teamwork Graph**: each recall that names a model the hospital owns goes in as a document tied to its tasks, so Atlassian's search and Rovo find it.
+
+## How it is laid out
+
+| Folder | What is in it |
+|---|---|
+| `src/matcher/` | Reads a recall's lot and serial text and answers for one unit. No Forge in it. |
+| `src/check/` | Links a list's models to recalls and asks the matcher about every unit. |
+| `src/recalls/` | The copy of the last 12 months of recalls that ships with the app, and how it is read. |
+| `src/app/` | The Forge side: Assets, Jira, Forge SQL, the weekly check, the Teamwork Graph, and what each screen reads. |
+| `src/index.js` | What the page may ask for, the queue's consumer and the weekly trigger. |
+| `ui/` | The page: React with Atlassian's components, built by Vite into `ui/dist`. |
+| `recalls/` | 3,111 recall lines the FDA posted from 15 November 2025 to 15 November 2026, packed. |
+| `sample/` | The sample hospital and the script that makes it. |
+| `data/` | How `recalls/` was made from the FDA's public data (openFDA). |
+| `measure/` | Hand-labelled devices on real recalls, and the script that counts what the matcher gets right. |
+| `walk/` | A script that walks the whole path on a real site. |
+
+Where code can't read a recall's text (about 1 in 4 of the lines), a language model read it ahead of time and code checked every serial it returned against the text. Those readings ship in `recalls/`. A recall that arrives later with such a text sends its model's units to a person.
+
+## The numbers
+
+```
+npm run measure
+```
+
+runs the matcher on three hand-labelled sets of devices placed on real 2025 recalls and prints, for each set, how many named units it found, sent to a person or missed, and how many unnamed units it left alone, sent to a person or flagged wrongly.
+
+```
+npm test
+```
+
+## Working on it
+
+Node 22 or newer.
+
+```
+npm install
+cd ui && npm install
+node dev/server.mjs &     # the app's own code, with Jira, Assets and Forge's storage stood in for
+npm run dev               # the page, on http://127.0.0.1:5199
+```
+
+The stand-ins are in `ui/dev/forge/`. The weekly check there asks the FDA's real server.
+
+## On a site
+
+```
+cd ui && npx vite build && cd ..
+forge deploy -e production
+forge install --site <your site>.atlassian.net --product jira -e production
+```
+
+The person who presses "Load a sample hospital" must be a Jira admin: the app makes the Assets list and the service project as that person.
+
+For the Teamwork Graph, an organisation admin adds the connector once: Atlassian Administration, Connectors, Add connector, Recall Match, Connect. The documents are the FDA's public records and nothing else.
+
+`walk/walk.mjs` walks the path on a real site, in a browser tab signed in as a Jira admin: it removes a loaded sample, tries a recall, loads the sample, confirms the model names, closes one recall with its record and runs the weekly check, and it stops at the first step that doesn't show what it should.
+
+## What it does not do
+
+- It reads the FDA's recalls, so it is for hospitals in the United States.
+- It answers for equipment with a serial or lot number on the list. Supplies tracked only by lot on a shelf are not in an equipment list.
+- A rule such as "serial numbers below 22241440282" goes to a person. Serials are not always in order, so the app does not decide it.
+- The due dates on tasks are the app's own (7 days for a Class I recall, 30 for the others). The FDA sets none.

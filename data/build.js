@@ -11,10 +11,11 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { parse } from "../src/matcher/parse.js";
+import { classOf, line } from "../src/recalls/line.js";
 
 const here = (path) => new URL(path, import.meta.url).pathname;
 const raw = JSON.parse(readFileSync(here("raw/openfda.json"), "utf8"));
-const classes = Object.fromEntries(raw.enforcement.map((e) => [e.recall_number, e.classification?.replace("Class ", "") ?? null]));
+const classes = Object.fromEntries(raw.enforcement.map((e) => [e.recall_number, classOf(e)]));
 const reading = (number) => {
   const path = here(`readings/${number}.json`);
   if (!existsSync(path)) return null;
@@ -27,7 +28,6 @@ mkdirSync(out, { recursive: true });
 for (const file of readdirSync(out)) rmSync(`${out}/${file}`);
 
 const SHARD = 4_000_000;      // characters of text in a shard, before it is packed
-const HEAD = 1000;            // the start of each text is kept in the index: a model is often named only there
 const index = [], shards = [];
 let shard = {}, size = 0, unread = 0;
 const close = () => {
@@ -41,11 +41,7 @@ for (const r of [...raw.recall].sort((a, b) => (a.product_res_number < b.product
   if (size && size + code.length > SHARD) close();
   shard[number] = { code, action: r.action ?? "", ...(read ? { reading: read } : {}) };
   size += code.length + 1;
-  index.push({
-    number, event: r.res_event_number, class: classes[number] ?? null, posted: r.event_date_posted, started: r.event_date_initiated, firm: r.recalling_firm ?? "",
-    product: desc, reason: r.reason_for_recall ?? "", quantity: r.product_quantity ?? "", where: r.distribution_pattern ?? "",
-    id: r.cfres_id, head: code.slice(0, HEAD), shard: shards.length, chars: code.length, hard, read: Boolean(read),
-  });
+  index.push(line(r, classes[number], { shard: shards.length, hard, read: Boolean(read) }));
 }
 close();
 let packed = 0;

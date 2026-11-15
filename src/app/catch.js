@@ -1,7 +1,7 @@
 // "Try to catch it out": any recall, a device of the judge's own, and the matcher's answer with the recall's line.
 import { ask } from "../check/check.js";
 import { has } from "../matcher/parse.js";
-import { brief, recalls } from "./recalls.js";
+import { brief, recalls, textOf } from "./recalls.js";
 
 // Three texts of different kinds from the shipped recalls, each with a serial the recall names and one it doesn't.
 export const EXAMPLES = [
@@ -20,18 +20,18 @@ export function modelsNamed(product) {
   return [...found].slice(0, 8);
 }
 
-export function recallForForm(number) {
+export async function recallForForm(number) {
   const r = recalls().get(number);
   if (!r) return null;
-  const text = recalls().text(number);
+  const text = await textOf(number);
   return { ...brief(r), product: r.product, reason: r.reason, models: modelsNamed(r.product), text: text.code.slice(0, 1500), chars: text.code.length, lines: text.code.split("\n").length };
 }
 
 /** number: a recall. model: as the recall writes it. serials: the judge's own. */
-export function catchOut({ number, model, serials }) {
+export async function catchOut({ number, model, serials }) {
   const r = recalls().get(number);
   if (!r) return { error: "No recall with that number in the last 12 months." };
-  const text = recalls().text(number);
+  const text = await textOf(number);
   model = String(model ?? "").trim();
   const ids = [...new Set((serials ?? []).map((s) => String(s).trim()).filter(Boolean))].slice(0, 20);
   if (!model || !ids.length) return { error: "Give a model and at least one serial or lot number." };

@@ -14,10 +14,18 @@ export function openStore(read) {
     }
     return shards.get(n);
   };
+  const later = new Map();
   return {
     from, to, recalls,
     get: (number) => byNumber.get(number),
     /** { code, action, reading? }: the recall's lot and serial text, what it asks for, and a model's reading of a hard text. */
-    text: (number) => shard(byNumber.get(number).shard)[number],
+    text: (number) => later.get(number) ?? shard(byNumber.get(number).shard)[number],
+    /** A recall posted after this copy was made: its line, and its texts once they are at hand. */
+    add(line, text) {
+      if (!byNumber.has(line.number)) { recalls.push(line); byNumber.set(line.number, line); }
+      if (text) later.set(line.number, text);
+    },
+    /** Whether a recall's texts are at hand: always for the copy's own, and for a later one once add() got them. */
+    ready: (number) => byNumber.get(number).shard !== undefined || later.has(number),
   };
 }

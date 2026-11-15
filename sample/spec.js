@@ -6,7 +6,7 @@
 // in it, picked without running the matcher), and `off` units get serials that are nowhere in it. `expect` is what a
 // person reading the recall would say of each unit; the app's answers are compared with it on the first screen.
 //
-// `others` are the rest of the list. Any of them a recall happens to name is left as it is found.
+// `others` are the rest of the list: models that none of the shipped recalls names, which sample/make.js checks.
 
 export const recalled = [
   {
@@ -42,12 +42,12 @@ export const recalled = [
 
 // type, maker, model, owner, how many, the shape of a serial ({6d} six digits, {2L} two letters), and where they are
 export const others = [
-  ["Infusion pump module", "BD", "8100", "Nursing", 46, "{8d}", "beds"],
+  ["Infusion pump", "ICU Medical", "Plum 360", "Nursing", 46, "{8d}", "beds"],
   ["Syringe pump module", "BD", "8110", "Nursing", 10, "{8d}", "beds"],
   ["Syringe pump", "Smiths Medical", "Medfusion 4000", "NICU", 8, "M{6d}", "nicu"],
   ["Enteral feeding pump", "Cardinal Health", "Kangaroo ePump", "Nursing", 12, "D{8d}", "beds"],
   ["Patient monitor", "Spacelabs", "91393", "Nursing", 22, "1393-{6d}", "beds"],
-  ["Patient monitor", "Philips", "IntelliVue MX450", "Nursing", 14, "DE{8d}", "beds"],
+  ["Patient monitor", "GE Healthcare", "CARESCAPE B450", "Nursing", 14, "SK{L}{8d}HA", "beds"],
   ["Telemetry transmitter", "Philips", "IntelliVue MX40", "Cardiology", 16, "US{8d}", "cardiology"],
   ["Vital signs monitor", "Welch Allyn", "Connex 6700", "Nursing", 24, "1000{8d}", "beds"],
   ["Pulse oximeter", "Masimo", "Rad-97", "Respiratory Therapy", 8, "{10d}", "beds"],

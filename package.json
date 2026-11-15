@@ -16,6 +16,7 @@
     "@forge/events": "^3.0.10",
     "@forge/kvs": "^2.1.2",
     "@forge/resolver": "^2.0.2",
-    "@forge/sql": "^4.0.10"
+    "@forge/sql": "^4.0.10",
+    "@forge/teamwork-graph": "^5.4.0"
   }
 }

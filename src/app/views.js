@@ -1,0 +1,119 @@
+// What each screen shows, read from what the last check kept.
+import { kvs } from "@forge/kvs";
+import { readFileSync } from "node:fs";
+import { rows } from "./db.js";
+import { asApp } from "./http.js";
+import { states } from "./jira.js";
+import { brief, recalls, textOf } from "./recalls.js";
+import { ORDER, unitOf } from "./run.js";
+import { fdaPage } from "./tasks.js";
+
+const parsed = (a) => ({ ...a, quote: a.quote ? JSON.parse(a.quote) : null });
+
+/** Each unit's strongest answer for each recall the FDA posted: Map of "unit event" to its answer row. */
+function strongest(answers) {
+  const out = new Map();
+  for (const a of answers) {
+    const key = a.unit_id + " " + a.event, had = out.get(key);
+    if (!had || ORDER[a.answer] > ORDER[had.answer] || (a.answer === had.answer && !had.quote && a.quote)) out.set(key, a);
+  }
+  return out;
+}
+
+/** The sample hospital's units that were placed against recalls, held against what the check said of them. */
+function sampleResult(units, answers, links) {
+  const hospital = JSON.parse(readFileSync("./sample/hospital.json", "utf8"));
+  const byTag = new Map(units.map((u) => [u.tag, u]));
+  const answer = new Map(answers.map((a) => [a.unit_id + " " + a.recall, a]));
+  const link = new Map(links.map((l) => [[l.maker, l.model, l.recall].join("\u0001"), l]));
+  const tally = { yes: { yes: 0, check: 0, no: 0, waiting: 0 }, check: { yes: 0, check: 0, no: 0, waiting: 0 }, no: { yes: 0, check: 0, no: 0, waiting: 0 } };
+  const differ = [];
+  for (const p of hospital.units) {
+    if (!p.placed) continue;
+    const unit = byTag.get(p.tag);
+    if (!unit) continue;
+    const a = answer.get(unit.id + " " + p.placed.recall);
+    const state = link.get([p.maker, p.model, p.placed.recall].join("\u0001"))?.state;
+    const got = a ? a.answer : state === "asked" ? "waiting" : "no";
+    tally[p.placed.expect][got]++;
+    if (got !== p.placed.expect && got !== "waiting") differ.push({ unit: unitOf(unit), expect: p.placed.expect, how: p.placed.how, got, recall: p.placed.recall, event: p.placed.event, quote: a?.quote ? JSON.parse(a.quote) : null });
+  }
+  return { tally, differ };
+}
+
+export async function results() {
+  const setup = await kvs.get("setup");
+  if (!setup?.list) return { setup: null };
+  const [units, answers, links, tasks] = await Promise.all([
+    rows("SELECT * FROM units"), rows("SELECT unit_id, recall, event, answer, quote FROM answers"), rows("SELECT maker, model, recall, kind, state FROM links"), rows("SELECT outcome FROM tasks"),
+  ]);
+  const best = new Map();
+  for (const a of answers) if (!best.has(a.unit_id) || ORDER[a.answer] > ORDER[best.get(a.unit_id)]) best.set(a.unit_id, a.answer);
+  const count = (answer) => [...best.values()].filter((v) => v === answer).length;
+  const store = recalls();
+  return {
+    setup: { sample: Boolean(setup.sample), project: setup.project, list: { schemaId: setup.list.schemaId, typeId: setup.list.typeId } },
+    week: (await kvs.get("week")) ?? null,
+    graph: { connected: Boolean(await kvs.get("connection")), recalls: Object.keys((await kvs.get("graph"))?.sent ?? {}).length },
+    units: units.length, models: new Set(units.map((u) => u.maker + "\u0001" + u.model)).size,
+    events: new Set(store.recalls.map((r) => r.event)).size, lines: store.recalls.length, from: store.from, to: store.to,
+    found: count("yes"), look: count("check"), clear: count("no"),
+    recalls: new Set(answers.map((a) => a.event)).size,
+    asked: links.filter((l) => l.state === "asked").length,
+    tasks: { open: tasks.filter((t) => !t.outcome).length, closed: tasks.filter((t) => t.outcome).length },
+    sample: setup.sample ? sampleResult(units, answers, links) : null,
+  };
+}
+
+/** The names the hospital's list writes differently from the FDA: every loose link, with what was said of it. */
+export async function looseLinks() {
+  const [links, units] = await Promise.all([rows("SELECT * FROM links WHERE kind = 'loose' ORDER BY maker, model, recall"), rows("SELECT maker, model FROM units")]);
+  const owned = new Map();
+  for (const u of units) owned.set(u.maker + "\u0001" + u.model, (owned.get(u.maker + "\u0001" + u.model) ?? 0) + 1);
+  return links.map((l) => ({ maker: l.maker, model: l.model, units: owned.get(l.maker + "\u0001" + l.model) ?? 0, spelled: l.spelled, state: l.state, by: l.decided_by, at: l.decided_at, recall: { ...brief(recalls().get(l.recall)), product: recalls().get(l.recall).product } }));
+}
+
+/** The recalls that name a model on the hospital's list, with how their units stand. */
+export async function myRecalls() {
+  const [answers, tasks, closed] = await Promise.all([rows("SELECT unit_id, recall, event, answer, quote FROM answers"), rows("SELECT event, outcome FROM tasks"), rows("SELECT * FROM closed")]);
+  const store = recalls(), events = new Map();
+  for (const a of strongest(answers).values()) {
+    const e = events.get(a.event) ?? { event: a.event, yes: 0, check: 0, no: 0, open: 0, done: 0, numbers: new Set() };
+    e[a.answer]++;
+    events.set(a.event, e);
+  }
+  for (const a of answers) events.get(a.event).numbers.add(a.recall);
+  for (const t of tasks) { const e = events.get(t.event); if (e) e[t.outcome ? "done" : "open"]++; }
+  const shut = new Map(closed.map((c) => [c.event, c]));
+  const rank = { I: 0, II: 1, III: 2 };
+  return [...events.values()].map((e) => {
+    const first = store.get([...e.numbers].sort()[0]);
+    return { ...e, numbers: [...e.numbers].sort(), ...brief(first), closed: shut.get(e.event) ?? null };
+  }).sort((a, b) => (rank[a.class] ?? 3) - (rank[b.class] ?? 3) || (a.posted < b.posted ? 1 : -1));
+}
+
+/**
+ * One recall the FDA posted: its product lines, and each of the hospital's units of its models with its answer and
+ * task. live: also ask Jira which open tasks were closed there.
+ */
+export async function recallPage(event, { live = true } = {}) {
+  const [answers, tasks, units, closed] = await Promise.all([
+    rows("SELECT * FROM answers WHERE event = ?", event), rows("SELECT * FROM tasks WHERE event = ?", event), rows("SELECT * FROM units"), rows("SELECT * FROM closed WHERE event = ?", event),
+  ]);
+  if (!answers.length) return null;
+  const store = recalls(), unit = new Map(units.map((u) => [u.id, unitOf(u)])), task = new Map(tasks.map((t) => [t.unit_id, t]));
+  const open = tasks.filter((t) => !t.outcome && t.issue_key).map((t) => t.issue_key);
+  const inJira = live && open.length ? await states(asApp(), open).catch(() => ({})) : {};
+  const numbers = [...new Set(answers.map((a) => a.recall))].sort(), first = store.get(numbers[0]);
+  const rank = { yes: 0, check: 1, no: 2 };
+  return {
+    event, ...brief(first), reason: first.reason, action: (await textOf(first.number)).action ?? "", fda: fdaPage(first),
+    lines: numbers.map((n) => ({ ...brief(store.get(n)), fda: fdaPage(store.get(n)) })),
+    closed: closed[0] ?? null,
+    units: [...strongest(answers).values()].map(parsed).map((a) => {
+      const t = task.get(a.unit_id);
+      return { unit: unit.get(a.unit_id) ?? { id: a.unit_id }, answer: a.answer, recall: a.recall, quote: a.quote,
+        task: t ? { key: t.issue_key, due: t.due, opened: t.opened_at, outcome: t.outcome, note: t.note, by: t.closed_by, at: t.closed_at, doneInJira: Boolean(inJira[t.issue_key]?.done) } : null };
+    }).sort((a, b) => rank[a.answer] - rank[b.answer] || (a.unit.where < b.unit.where ? -1 : 1)),
+  };
+}

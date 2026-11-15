@@ -1,0 +1,30 @@
+// What a task says: one for each unit of each recall, readable on its own in the service desk's queue.
+import { where, why } from "../check/words.js";
+
+const text = (value, ...marks) => ({ type: "text", text: value, ...(marks.length ? { marks: marks.map((type) => ({ type })) } : {}) });
+const paragraph = (...content) => ({ type: "paragraph", content: content.filter(Boolean) });
+const CLASS = { I: "Class I", II: "Class II", III: "Class III" };
+
+export const fdaPage = (recall) => `https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=${recall.id}`;
+
+/** Days a task is given: 7 for a Class I recall, 30 for any other. The dates are the app's, not the FDA's. */
+export const daysFor = (recallClass) => (recallClass === "I" ? 7 : 30);
+export const dueOn = (recallClass, from = new Date()) => new Date(from.getTime() + daysFor(recallClass) * 86400000).toISOString().slice(0, 10);
+
+export const summary = (unit, answer) => `${answer === "yes" ? "Recalled" : "Look at this unit"}: ${unit.type || unit.model}, ${unit.where || "place not on the list"}, SN ${unit.serial || "not on the list"}`;
+
+/** unit: from the equipment list. recall: its index line. action: what the recall asks for. Returns Jira's document format. */
+export function description(unit, recall, answer, quote, action) {
+  const content = [paragraph(text(why(answer, quote, unit.serial)))];
+  if (quote) {
+    content.push({ type: "blockquote", content: [paragraph(text(quote.text.slice(0, quote.from)), text(quote.text.slice(quote.from, quote.to), "strong", "underline"), text(quote.text.slice(quote.to)))] });
+    content.push(paragraph(text(`The FDA's recall ${recall.number}, ${where(quote)}.`, "em")));
+  }
+  if (answer === "check") content.push(paragraph(text("Look at the unit itself for what the recall names (its software version, its manufacturing date or its label), then close this task with what you found.")));
+  content.push(paragraph(text("The unit: ", "strong"), text([unit.tag, [unit.maker, unit.model].filter(Boolean).join(" "), unit.serial && `serial ${unit.serial}`, unit.where, unit.owner && `owner ${unit.owner}`].filter(Boolean).join(" · "))));
+  content.push(paragraph(text("The recall: ", "strong"), text(`${recall.number}, ${CLASS[recall.class] ?? "not classed yet"}, ${recall.firm.replace(/\.$/, "")}. `), { type: "text", text: "The FDA's page", marks: [{ type: "link", attrs: { href: fdaPage(recall) } }] }));
+  content.push(paragraph(text("Why it was recalled: ", "strong"), text(recall.reason.replace(/\s+/g, " ").slice(0, 600))));
+  if (action) content.push(paragraph(text("What the maker asks for: ", "strong"), text(action.replace(/\s+/g, " ").slice(0, 900) + (action.length > 900 ? " …" : ""))));
+  content.push(paragraph(text(`The due date is Recall Match's own: ${daysFor(recall.class)} days from the day the task opened (7 for a Class I recall, 30 for the others). The FDA sets none.`, "em")));
+  return { type: "doc", version: 1, content };
+}

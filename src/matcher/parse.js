@@ -233,21 +233,41 @@ const VERSIONED = /(?:software|firmware)\s+versions?\s*:?\s*(?:v\.?\s*)?\d[\w.\-
 export const versionWords = (desc) => VERSIONED.exec(desc);
 
 /** yes: the recall names this unit. check: it names the model, but not by lot or serial. no: neither. */
-export function match(parsed, model, ident) {
+const kept = new WeakMap();
+/**
+ * A value worked out once for a recall's text, however many units are asked about it: a text can be millions of
+ * characters, and a hospital can own dozens of units of its model. `about` is the object every unit's question
+ * shares: the recall's { code, desc }, a parse of it, or one of its blocks.
+ */
+export function once(about, key, make) {
+  let mine = kept.get(about);
+  if (!mine) kept.set(about, mine = new Map());
+  if (!mine.has(key)) mine.set(key, make());
+  return mine.get(key);
+}
+
+/** The blocks of a parsed text that are about this model, or the answer when there are none to ask. */
+function blocksOf(parsed, model) {
   const { blocks } = parsed;
   let mine = blocks.filter((x) => has(x.text, model));
   if (!mine.length) {
-    if (!has(parsed.desc, model)) return "no";
+    if (!has(parsed.desc, model)) return { answer: "no" };
     const named = blocks.filter((x) => x.codes && tokens(x.text).some((t) => /\d/u.test(t) && t.length > 3 && !digits(t) && has(parsed.desc, t)));
     mine = blocks.filter((x) => !named.includes(x));
     if (!mine.length) mine = blocks;
-    if (!mine.length) return "check";
+    if (!mine.length) return { answer: "check" };
   }
+  return { mine };
+}
+
+export function match(parsed, model, ident) {
+  const { blocks } = parsed, { mine, answer } = once(parsed, "blocks of " + model, () => blocksOf(parsed, model));
+  if (answer) return answer;
   const i = norm(ident);
   let out = "no";
   for (const x of mine) {
     if (x.ids.has(i) || x.ranges.some(([a, z]) => inRange(i, a, z))) return "yes";
-    if (bare(i).length >= 5 && [...x.ids].some((k) => bare(k) === bare(i))) return "yes";
+    if (bare(i).length >= 5 && once(x, "bare ids", () => new Set([...x.ids].map(bare))).has(bare(i))) return "yes";
     if (x.ranges.some(([a, z]) => !computable(a, z))) out = "check";      // a range whose ends can't be compared by code
     if (x.all) {
       if (!x.cond.length && !versioned(parsed.desc)) return "yes";
