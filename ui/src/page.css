@@ -65,6 +65,7 @@ code { font-family: var(--ds-font-family-code, ui-monospace, monospace); }
 .steps li.now { color: var(--ds-text, #172b4d); font-weight: 600; }
 
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; align-items: start; }
+.pair.alone { grid-template-columns: minmax(0, 640px); }
 .column { display: grid; gap: 16px; }
 .pair > .sample-box, .column > div { padding: 20px; border: 1px solid var(--ds-border, #dcdfe4); border-radius: 8px; }
 .big { font-size: 18px; line-height: 1.4; }
@@ -107,3 +108,8 @@ td { padding: 10px; border-bottom: 1px solid var(--ds-border, #dcdfe4); vertical
 .record td.line { font: 12px/1.5 var(--ds-font-family-code, ui-monospace, monospace); max-width: 38ch; word-break: break-word; }
 .record mark { background: var(--ds-background-warning-bold, #e2b203); font-weight: 700; }
 @media print { .noprint, .app header { display: none !important; } .app { padding: 0; max-width: none; } }
+
+.own-way { margin-top: 16px; color: var(--ds-text-subtle, #44546f); }
+.own { margin-top: 24px; padding: 20px; border: 1px solid var(--ds-border, #dcdfe4); border-radius: 8px; max-width: 720px; }
+.own select { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ds-border-input, #8590a2); border-radius: 4px; background: var(--ds-background-input, #fff); color: inherit; }
+.own .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }

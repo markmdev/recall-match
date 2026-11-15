@@ -3,12 +3,12 @@ import { Queue } from "@forge/events";
 import { kvs } from "@forge/kvs";
 import Resolver from "@forge/resolver";
 import { readFileSync } from "node:fs";
-import { addUnits, makeList, removeList } from "./app/assets.js";
+import { addUnits, fieldsOf, lists, makeList, removeList, typesOf, workspace } from "./app/assets.js";
 import { EXAMPLES, catchOut, recallForForm } from "./app/catch.js";
 import { empty, ready, rows, run } from "./app/db.js";
 import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
 import { asApp, asUser, rest } from "./app/http.js";
-import { closeTask, makeProject, removeProject } from "./app/jira.js";
+import { closeTask, hasTask, makeProject, removeProject, serviceProjects } from "./app/jira.js";
 import { fresh, recalls, search } from "./app/recalls.js";
 import { decide, runCheck, runWeek } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
@@ -45,7 +45,7 @@ resolver.define("home", async () => {
   const setup = await kvs.get("setup"), store = setup?.ready ? await fresh() : recalls();
   return {
     from: store.from, to: store.to, lines: store.recalls.length, events: new Set(store.recalls.map((r) => r.event)).size,
-    setup: setup ? { sample: Boolean(setup.sample), project: setup.project ?? null, units: setup.loaded ?? 0, ready: Boolean(setup.ready) } : null,
+    setup: setup ? { sample: Boolean(setup.sample), name: setup.name ?? null, project: setup.project ?? null, units: setup.units ?? 0, ready: Boolean(setup.ready) } : null,
     run: (await kvs.get("run")) ?? null,
   };
 });
@@ -66,12 +66,37 @@ resolver.define("sample.step", guarded(async ({ payload, context }) => {
   return { done: true };
 }));
 
-resolver.define("sample.remove", guarded(async () => {
+// A hospital's own list: which list in Assets, which of its fields hold the serial, the model and the maker, and
+// the service project its tasks go to. Nothing is made, and nothing of the hospital's is ever deleted.
+resolver.define("own.lists", () => lists(asApp()));
+resolver.define("own.types", ({ payload }) => typesOf(asApp(), String(payload.schemaId)));
+resolver.define("own.fields", ({ payload }) => fieldsOf(asApp(), String(payload.typeId)));
+resolver.define("own.projects", guarded(() => serviceProjects(asUser())));
+resolver.define("own.use", guarded(async ({ payload }) => {
+  const { schema, type, fields, project } = payload;
+  const mine = await rest(asUser(), "GET", "/rest/api/3/mypermissions?permissions=ADMINISTER");
+  if (!mine.permissions.ADMINISTER.havePermission) return { problem: "Only a Jira admin can say which list the app checks." };
+  if (await kvs.get("setup")) return { problem: "A list is being checked already. Remove it first." };
+  if (!fields?.serial || !fields.model || !fields.maker) return { problem: "Say which fields hold the serial number, the model and the maker." };
+  if (!(await hasTask(asUser(), project))) return { problem: `${project.name} has no work type called "Task", which the app opens. Pick another project, or add that type to it.` };
+  await kvs.set("setup", {
+    sample: false, name: schema.name, project: { id: String(project.id), key: project.key, name: project.name },
+    list: { workspaceId: await workspace(asApp()), schemaId: String(schema.id), typeId: String(type.id), typeName: type.key, attributes: fields },
+  });
+  await start("check");
+  return { done: true };
+}));
+
+// Removing the sample deletes what the app made for it. Removing a hospital's own list only forgets it: its list
+// in Assets and its tasks in Jira are the hospital's.
+resolver.define("setup.remove", guarded(async () => {
   const setup = await kvs.get("setup");
-  if (setup?.project) await removeProject(asUser(), setup.project).catch((error) => { if (error.status !== 404) throw error; });
-  if (setup?.list) await removeList(asUser(), setup.list).catch((error) => { if (error.status !== 404) throw error; });
+  if (setup?.sample) {
+    if (setup.project) await removeProject(asUser(), setup.project).catch((error) => { if (error.status !== 404) throw error; });
+    if (setup.list) await removeList(asUser(), setup.list).catch((error) => { if (error.status !== 404) throw error; });
+  }
   if (setup?.ready) await removeRecalls();
-  if (setup?.loaded) await empty();
+  if (await kvs.get("schema")) await empty();
   for (const key of ["setup", "run", "week"]) await kvs.delete(key);
   return { done: true };
 }));
@@ -124,7 +149,7 @@ export async function jobs(event) {
     }
     const result = kind === "week" ? await runWeek(report) : await runCheck(report);
     if (kind === "week") await kvs.set("week", { at: now(), ...result.week, opened: result.opened });
-    await kvs.set("setup", { ...setup, ready: true });
+    await kvs.set("setup", { ...setup, units: result.units, ready: true });
     await report("Putting the recalls into the Teamwork Graph");
     await sendRecalls();
     await kvs.set("run", { kind, started, done: now(), result });
