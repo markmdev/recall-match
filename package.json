@@ -9,5 +9,14 @@
     "test": "node --test",
     "measure": "node measure/run.js"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.0",
+    "@forge/events": "^3.0.10",
+    "@forge/kvs": "^2.1.2",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.10"
+  }
 }
