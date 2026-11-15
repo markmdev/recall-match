@@ -19,6 +19,22 @@ export async function makeProject(client, name, leadAccountId) {
 /** Deletes the sample's project for good: left in Jira's trash, it would keep its name. */
 export const removeProject = (client, project) => rest(client, "DELETE", `/rest/api/3/project/${project.key}?enableUndo=false`);
 
+/** The site's service projects, for a hospital that picks its own: [{ id, key, name }]. */
+export async function serviceProjects(client) {
+  const out = [];
+  for (let start = 0; ; start += 50) {
+    const page = await rest(client, "GET", `/rest/api/3/project/search?typeKey=service_desk&orderBy=name&startAt=${start}&maxResults=50`);
+    out.push(...page.values.map((p) => ({ id: String(p.id), key: p.key, name: p.name })));
+    if (page.isLast !== false) return out;
+  }
+}
+
+/** Whether tasks can be opened in a project: it has the work type "Task". */
+export async function hasTask(client, project) {
+  const types = await rest(client, "GET", `/rest/api/3/issue/createmeta/${project.key}/issuetypes`);
+  return (types.issueTypes ?? types.values ?? []).some((t) => t.name === "Task");
+}
+
 /**
  * Opens tasks. tasks: [{ summary, description (ADF), due, labels }]. Returns [{ id, key } or null], in their order.
  * Jira makes the tasks of one call one after another, so they go 10 to a call, 4 calls at a time.

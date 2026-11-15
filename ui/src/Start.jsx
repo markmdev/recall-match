@@ -2,6 +2,7 @@ import Button from "@atlaskit/button/new";
 import Spinner from "@atlaskit/spinner";
 import React, { useEffect, useState } from "react";
 import { call } from "./api.js";
+import { Own } from "./Own.jsx";
 import { count, date } from "./parts.jsx";
 
 const STEPS = [["list", "Making an equipment list in Assets"], ["project", "Making a service project for the tasks"], ["start", "Starting the check"]];
@@ -12,7 +13,8 @@ export function Start({ home, reload, go }) {
   const [problem, setProblem] = useState(null);
   const [removing, setRemoving] = useState(false);
   const [sure, setSure] = useState(false);
-  const run = home.run, ready = home.setup?.ready, loading = run?.kind === "load" && !run.done && !run.failed, working = step !== null || loading;
+  const [own, setOwn] = useState(false);
+  const run = home.run, ready = home.setup?.ready, sample = home.setup?.sample, loading = Boolean(run) && !ready && !run.done && !run.failed, working = step !== null || loading;
 
   useEffect(() => {
     if (!loading) return;
@@ -35,7 +37,7 @@ export function Start({ home, reload, go }) {
   };
   const remove = async () => {
     setRemoving(true);
-    const answer = await call("sample.remove").catch((error) => ({ problem: String(error?.message ?? error) }));
+    const answer = await call("setup.remove").catch((error) => ({ problem: String(error?.message ?? error) }));
     setProblem(answer.problem ?? null);
     await reload();
     setRemoving(false);
@@ -49,20 +51,25 @@ export function Start({ home, reload, go }) {
 
       {ready ? (
         <div className="loaded">
-          <p><b>The sample hospital is loaded.</b> {count(home.setup.units, "unit")} are in Assets, and the tasks are in the service project {home.setup.project.name} ({home.setup.project.key}).</p>
+          {sample
+            ? <p><b>The sample hospital is loaded.</b> {count(home.setup.units, "unit")} are in Assets, and the tasks are in the service project {home.setup.project.name} ({home.setup.project.key}).</p>
+            : <p><b>Your list "{home.setup.name}" is checked.</b> It has {count(home.setup.units, "unit")}, and the tasks go to the service project {home.setup.project.name} ({home.setup.project.key}).</p>}
           <p className="row"><Button appearance="primary" onClick={() => go("results")}>See the result</Button> {sure
-            ? <><span className="small">This deletes the sample's list in Assets and its service project, with every task in it.</span> <Button appearance="danger" onClick={remove} isLoading={removing}>Delete both</Button> <Button onClick={() => setSure(false)}>Keep them</Button></>
-            : <Button onClick={() => setSure(true)}>Remove the sample hospital</Button>}</p>
+            ? <><span className="small">{sample ? "This deletes the sample's list in Assets and its service project, with every task in it." : "The app forgets this list and its answers. Your list in Assets and the tasks in Jira stay as they are."}</span> <Button appearance={sample ? "danger" : "primary"} onClick={remove} isLoading={removing}>{sample ? "Delete both" : "Stop checking it"}</Button> <Button onClick={() => setSure(false)}>{sample ? "Keep them" : "Go on checking it"}</Button></>
+            : <Button onClick={() => setSure(true)}>{sample ? "Remove the sample hospital" : "Stop checking this list"}</Button>}</p>
         </div>
       ) : working ? (
         <ol className="steps">
-          {STEPS.map(([name, title], n) => {
+          {(step || run?.kind === "load") && STEPS.map(([name, title], n) => {
             const at = step ? STEPS.findIndex(([s]) => s === step) : STEPS.length;
             return <li key={name} className={n < at ? "done" : n === at ? "now" : ""}>{n === at && <Spinner size="small" />} {title}</li>;
           })}
           {!step && <li className="now"><Spinner size="small" /> {run.step}</li>}
         </ol>
+      ) : own ? (
+        <Own onDone={async () => { await reload(); setOwn(false); }} onCancel={() => setOwn(false)} />
       ) : (
+        <>
         <div className="ways">
           <div>
             <h3>Load a sample hospital</h3>
@@ -75,6 +82,8 @@ export function Start({ home, reload, go }) {
             <Button onClick={() => go("catch")}>Try to catch it out</Button>
           </div>
         </div>
+        <p className="own-way">Your equipment list is in Assets already? <Button appearance="subtle" onClick={() => setOwn(true)}>Check your own list</Button></p>
+        </>
       )}
       {!ready && run?.failed && <p className="problem">The check stopped: {run.failed} <Button onClick={remove} isLoading={removing}>Remove what was made and start again</Button></p>}
       {problem && <p className="problem">{problem}</p>}

@@ -42,7 +42,9 @@ function Graph({ graph }) {
   return (
     <div className="graph">
       <h3>Teamwork Graph</h3>
-      {graph.connected ? (
+      {graph.connected && graph.recalls === 0 ? (
+        <p>Connected. No recall names a model you own, so nothing is in it yet.</p>
+      ) : graph.connected ? (
         <p>{count(graph.recalls, "recall")} that name{graph.recalls === 1 ? "s" : ""} a model you own {graph.recalls === 1 ? "is" : "are"} in the Teamwork Graph as {graph.recalls === 1 ? "a document" : "documents"}, each tied to its tasks. Atlassian's search and Rovo find them a few minutes after a check. A document holds the FDA's public record only: your units stay in Assets and your tasks in Jira.</p>
       ) : (
         <>
@@ -64,10 +66,14 @@ export function Results({ go }) {
   return (
     <section className="results">
       <h2>{count(r.events, "recall")} ({count(r.lines, "product line")}) checked against {count(r.units, "unit")}</h2>
-      <div className="pair">
+      <div className={s ? "pair" : "pair alone"}>
         <div className="column">
         <div className="found-box">
           <h3>What the check found</h3>
+          {r.recalls === 0 ? (
+            <p className="big">None of the {count(r.events, "recall")} names a model on your list{r.asked > 0 ? " as you write it" : ""}. The weekly check asks again as the FDA posts new ones.</p>
+          ) : (
+            <>
           <p className="big"><b>{r.found}</b> of your units {r.found === 1 ? "is" : "are"} on a recall's list.</p>
           <p className="big"><b>{r.look}</b> need{r.look === 1 ? "s" : ""} a look: the recall names the model, but its list can't decide the unit.</p>
           <p>{count(r.clear, "unit")} of a recalled model {r.clear === 1 ? "is" : "are"} clear: not on the recall's list.</p>
@@ -76,6 +82,8 @@ export function Results({ go }) {
             <Button appearance="primary" onClick={() => router.open(`/jira/servicedesk/projects/${r.setup.project.key}/queues`)}>Open the tasks in {r.setup.project.key}</Button>
             <Button onClick={() => go("recalls")}>The recalls</Button>
           </p>
+            </>
+          )}
           {r.asked > 0 && <p className="note">{count(r.asked, "model name")} on your list {r.asked === 1 ? "is" : "are"} written differently from the FDA's. Their units wait for your answer. <Button appearance="subtle" onClick={() => go("names")}>Confirm the names</Button></p>}
         </div>
         <Week week={r.week} onDone={reload} />
