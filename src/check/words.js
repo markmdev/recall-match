@@ -1,0 +1,25 @@
+// The words an answer is given in, on the page and on a task alike.
+
+export const ANSWER = { yes: "Affected", check: "Look at this unit", no: "Not affected" };
+
+/** One sentence that leads into the recall's quoted line. id: the unit's serial or lot as its owner writes it. */
+export function why(answer, quote, id) {
+  const kind = quote?.kind;
+  if (answer === "yes") {
+    if (kind === "range") return `Serial ${id} is inside a range on the recall's list:`;
+    if (kind === "all") return "The recall covers every unit of this model:";
+    return `Serial ${id} is on the recall's list:`;
+  }
+  if (answer === "check") {
+    if (!id) return "The equipment list has no serial for this unit, and the recall names its model.";
+    if (kind === "elsewhere") return `Serial ${id} is in the recall's text, under another product:`;
+    if (kind === "model") return "The recall names this model and gives no list for it:";
+    if (kind) return "The recall names this model, but its list can't decide the unit:";
+    return "The recall names this model, but its text can't decide the unit.";
+  }
+  if (kind === "outside") return `Serial ${id} is outside the recall's list:`;
+  return `The recall's list doesn't name serial ${id}.`;
+}
+
+/** Where the quoted line is in the recall's text. */
+export const where = (quote) => (quote.in === "product" ? "from the recall's product description" : quote.lines > 1 ? `line ${quote.line.toLocaleString("en-US")} of ${quote.lines.toLocaleString("en-US")}` : "the recall's list");

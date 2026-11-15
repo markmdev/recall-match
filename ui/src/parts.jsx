@@ -1,0 +1,35 @@
+import Lozenge from "@atlaskit/lozenge";
+import React from "react";
+import { ANSWER, where, why } from "../../src/check/words.js";
+
+const LOOK = { yes: "removed", check: "moved", no: "success" };
+
+export const Answer = ({ answer }) => <Lozenge appearance={LOOK[answer]} isBold={answer === "yes"}>{ANSWER[answer]}</Lozenge>;
+
+export const CLASS_WORDS = { I: "Class I", II: "Class II", III: "Class III" };
+export const RecallClass = ({ value }) => <Lozenge appearance={value === "I" ? "removed" : "default"}>{CLASS_WORDS[value] ?? "Not classed yet"}</Lozenge>;
+
+/** The recall's own line, with the unit marked in it. */
+export function Quote({ quote }) {
+  if (!quote) return null;
+  const { text, from, to } = quote;
+  return (
+    <figure className="quote">
+      <blockquote>{text.slice(0, from)}<mark>{text.slice(from, to)}</mark>{text.slice(to)}</blockquote>
+      <figcaption>{where(quote)}</figcaption>
+    </figure>
+  );
+}
+
+/** An answer with its reason and the recall's line. */
+export function Verdict({ answer, quote, id }) {
+  return (
+    <div className="verdict">
+      <p><Answer answer={answer} /> <span>{why(answer, quote, id)}</span></p>
+      <Quote quote={quote} />
+    </div>
+  );
+}
+
+export const date = (iso) => (iso ? new Date(iso.length === 10 ? iso + "T12:00:00Z" : iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "");
+export const count = (n, one, many = one + "s") => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;

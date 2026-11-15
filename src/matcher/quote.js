@@ -130,7 +130,14 @@ export function quote(recall, model, ident, answer, reading = null) {
     return named ? span("model", named.index, named.index + named[0].length) : null;
   }
   const near = firstFrom(ranges(code).filter((m) => computable(m[1], m[3])), from);
-  return near ? rangeSpan("outside", code, near) : null;
+  if (near) return rangeSpan("outside", code, near);
+  // a range written another way ("A305BP8842 - A305BP8847"), which the model's reading gave
+  for (const p of mine(reading, model).concat(reading?.products ?? [])) for (const r of p.ranges ?? []) {
+    if (!r || typeof r !== "object" || !computable(String(r.from ?? ""), String(r.to ?? ""))) continue;
+    const at = readingRange(code, r);
+    if (at) return span("outside", ...at);
+  }
+  return null;
 }
 
 /** The line a span is on, and the words around it when the line is long: { line, lines, text, from, to }. */

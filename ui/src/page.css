@@ -1,0 +1,48 @@
+/* A stand-in look from Atlassian's own tokens. The Designer's look replaces it. */
+body { background: var(--ds-surface, #fff); color: var(--ds-text, #172b4d); }
+.app { max-width: 1040px; margin: 0 auto; padding: 24px 32px 64px; }
+.app header { display: flex; align-items: baseline; gap: 32px; border-bottom: 2px solid var(--ds-border, #dcdfe4); margin-bottom: 24px; }
+.app header h1 { font-size: 22px; margin: 0 0 12px; }
+.app nav { display: flex; gap: 4px; }
+.app nav button { border: 0; background: none; padding: 8px 12px 12px; font: inherit; font-weight: 500; color: var(--ds-text-subtle, #44546f); border-bottom: 2px solid transparent; margin-bottom: -2px; cursor: pointer; }
+.app nav button.on { color: var(--ds-text-selected, #0c66e4); border-bottom-color: var(--ds-border-selected, #0c66e4); }
+h2 { font-size: 24px; margin: 0 0 8px; }
+h3 { font-size: 16px; margin: 0 0 4px; }
+h4 { font-size: 14px; margin: 0 0 6px; font-family: var(--ds-font-family-code, ui-monospace, monospace); }
+p { margin: 0 0 12px; }
+.lead { max-width: 70ch; color: var(--ds-text-subtle, #44546f); }
+.problem { color: var(--ds-text-danger, #ae2e24); }
+button.way { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 6px; border: 1px solid var(--ds-border, #dcdfe4); background: var(--ds-background-neutral, #f1f2f4); cursor: pointer; }
+
+.field { display: block; margin: 0 0 16px; }
+.field > span:first-child { display: block; font-size: 12px; font-weight: 600; color: var(--ds-text-subtle, #44546f); margin-bottom: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chips button { font: 12px var(--ds-font-family-code, ui-monospace, monospace); padding: 2px 8px; border-radius: 3px; border: 1px solid var(--ds-border, #dcdfe4); background: none; cursor: pointer; }
+
+.examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 28px; }
+.examples button { text-align: left; font: inherit; padding: 14px 16px; border-radius: 6px; border: 1px solid var(--ds-border, #dcdfe4); background: var(--ds-surface-raised, #fff); cursor: pointer; display: grid; gap: 6px; align-content: start; }
+.examples button:hover { background: var(--ds-surface-hovered, #f7f8f9); }
+.examples span { font-size: 13px; color: var(--ds-text-subtle, #44546f); }
+.examples small { font: 12px var(--ds-font-family-code, ui-monospace, monospace); color: var(--ds-text-subtlest, #626f86); }
+
+.found { list-style: none; margin: -8px 0 20px; padding: 0; border: 1px solid var(--ds-border, #dcdfe4); border-radius: 6px; max-height: 340px; overflow: auto; }
+.found li + li { border-top: 1px solid var(--ds-border, #dcdfe4); }
+.found button { display: block; width: 100%; text-align: left; font: inherit; padding: 8px 12px; border: 0; background: none; cursor: pointer; }
+.found button:hover { background: var(--ds-surface-hovered, #f7f8f9); }
+.found small { display: block; color: var(--ds-text-subtle, #44546f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.found .more { padding: 8px 12px; font-size: 12px; color: var(--ds-text-subtlest, #626f86); }
+.found .more:empty { display: none; }
+
+.asked { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; margin: 8px 0 24px; padding: 20px; border: 1px solid var(--ds-border, #dcdfe4); border-radius: 8px; }
+.recall .firm { font-size: 13px; color: var(--ds-text-subtle, #44546f); }
+.recall .product { white-space: pre-wrap; font-size: 13px; max-height: 9em; overflow: auto; }
+.recall pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; max-height: 16em; overflow: auto; background: var(--ds-background-neutral, #f1f2f4); padding: 10px; border-radius: 4px; }
+.recall summary { cursor: pointer; font-size: 13px; color: var(--ds-link, #0c66e4); }
+
+.answers article { padding: 16px 0; border-top: 1px solid var(--ds-border, #dcdfe4); }
+.verdict p { margin: 0 0 8px; }
+.verdict p > span:last-child { margin-left: 6px; }
+.quote { margin: 0; }
+.quote blockquote { margin: 0; padding: 10px 14px; border-left: 3px solid var(--ds-border-bold, #758195); background: var(--ds-background-neutral, #f1f2f4); font: 13px/1.5 var(--ds-font-family-code, ui-monospace, monospace); white-space: pre-wrap; word-break: break-word; }
+.quote mark { background: var(--ds-background-warning-bold, #e2b203); color: var(--ds-text-warning-inverse, #172b4d); padding: 1px 2px; border-radius: 2px; font-weight: 700; }
+.quote figcaption { font-size: 12px; color: var(--ds-text-subtlest, #626f86); margin-top: 4px; }
