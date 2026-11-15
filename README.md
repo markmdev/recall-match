@@ -31,7 +31,7 @@ It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it i
 | `measure/` | Hand-labelled devices on real recalls, and the script that counts what the matcher gets right. |
 | `walk/` | A script that walks the whole path on a real site. |
 
-Where code can't read a recall's text (about 1 in 4 of the lines), a language model read it ahead of time and code checked every serial it returned against the text. Those readings ship in `recalls/`. A recall that arrives later with such a text sends its model's units to a person.
+Where code can't read a recall's text (about 1 in 4 of the lines), a language model read it ahead of time and code checked every serial it returned against the text. Those readings ship in `recalls/`. A recall that arrives later with such a text is read by the model Atlassian hosts for Forge apps (Forge LLMs), and code checks its serials the same way. The app's maker pays for those readings, so the app counts what it has used on a site and stops at $2: from then on such a recall sends its model's units to a person, as does any the model could not read.
 
 ## The numbers
 

@@ -24,6 +24,10 @@ modules:
       datasource:
         onConnectionChange:
           function: connection
+  llm:
+    - key: reader
+      model:
+        - claude
   scheduledTrigger:
     - key: weekly-check
       function: weekly

@@ -3,7 +3,7 @@
 import { registerHooks } from "node:module";
 
 const standIn = (name) => new URL(`./forge/${name}.js`, import.meta.url).href;
-const PACKAGES = { "@forge/api": "api", "@forge/kvs": "kvs", "@forge/sql": "sql", "@forge/events": "events", "@forge/resolver": "resolver", "@forge/teamwork-graph": "graph" };
+const PACKAGES = { "@forge/api": "api", "@forge/kvs": "kvs", "@forge/llm": "llm", "@forge/sql": "sql", "@forge/events": "events", "@forge/resolver": "resolver", "@forge/teamwork-graph": "graph" };
 registerHooks({
   resolve(specifier, context, next) {
     if (PACKAGES[specifier]) return { url: standIn(PACKAGES[specifier]), shortCircuit: true };
