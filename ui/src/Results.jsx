@@ -9,7 +9,7 @@ import { Unit, Verdict, count, date } from "./parts.jsx";
 const sum = (row) => row.yes + row.check + row.no + row.waiting;
 
 /** The weekly check: what the last one brought, and a way to run it now. */
-function Week({ week, onDone }) {
+function Week({ week, ai, onDone }) {
   const [run, setRun] = useState(null);
   const busy = run && !run.done && !run.failed;
   useEffect(() => {
@@ -32,6 +32,14 @@ function Week({ week, onDone }) {
           {week.classed > 0 && ` The FDA classed ${count(week.classed, "recall line")} since${week.moved ? `, and ${count(week.moved, "open task")} got the shorter Class I date` : ""}.`}
         </p>
       ) : <p>Once a week the app asks the FDA for the recalls it posted since, reads your list in Assets again, and opens a task for each unit a recall names. It hasn't run yet on this site.</p>}
+      {week?.hard > 0 && (
+        <p>
+          {week.earlier ? count(week.hard, "product line the weekly checks brought", "product lines the weekly checks brought") : `${week.hard} of these product lines`} {week.hard === 1 ? "gives its" : "give their"} lots and serials in text the app's rules can't read.
+          {week.read > 0 && ` Atlassian's AI read ${week.read === week.hard ? (week.hard === 1 ? "it" : "them all") : week.read}, and the app checked each serial it gave against the recall's text.`}
+          {week.read < week.hard && ` ${week.read === 0 ? (week.hard === 1 ? "Its units" : "Their units") : `The units of the other ${week.hard - week.read === 1 ? "one" : week.hard - week.read}`} go to a person${ai.stopped ? `: the app has reached its limit of $${ai.limit} of AI for this site` : ""}.`}
+        </p>
+      )}
+      {ai.asked > 0 && <p className="small">AI used on this site so far: ${ai.usd.toFixed(2)} of the ${ai.limit} the app allows itself. The app's maker pays for it, not your site.</p>}
       <p className="row"><Button onClick={start} isLoading={Boolean(busy)}>Run this week's check now</Button>{busy && <span className="small">{run.step}</span>}{run?.failed && <span className="problem">{run.failed}</span>}</p>
     </div>
   );
@@ -86,7 +94,7 @@ export function Results({ go }) {
           )}
           {r.asked > 0 && <p className="note">{count(r.asked, "model name")} on your list {r.asked === 1 ? "is" : "are"} written differently from the FDA's. Their units wait for your answer. <Button appearance="subtle" onClick={() => go("names")}>Confirm the names</Button></p>}
         </div>
-        <Week week={r.week} onDone={reload} />
+        <Week week={r.week} ai={r.ai} onDone={reload} />
         <Graph graph={r.graph} />
         </div>
         {s && (

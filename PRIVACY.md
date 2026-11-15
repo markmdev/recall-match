@@ -18,6 +18,10 @@ Nothing of yours.
 
 Once a week, and when you press "Run this week's check now", the app asks the FDA's public server (api.fda.gov) for the device recalls posted in a range of dates. The request carries those dates and nothing else: no unit, no serial, no name, no site.
 
+## Atlassian's AI
+
+Some recalls list their lots and serials in a way code can't read. When the weekly check brings one, the app gives that recall's text, as the FDA published it, to the language model Atlassian hosts for Forge apps. The request carries the FDA's public text and nothing else: no unit, no serial of yours, no name, no site.
+
 ## The Teamwork Graph
 
 If an organisation admin connects it, the app puts each recall that names a model you own into Atlassian's Teamwork Graph as a document. A document holds the FDA's public record of the recall and the keys of its tasks. Your units stay in Assets and your tasks in Jira, under their own permissions.

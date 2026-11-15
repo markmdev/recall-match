@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { rows } from "./db.js";
 import { asApp } from "./http.js";
 import { states } from "./jira.js";
+import { LIMIT_USD, used } from "./reader.js";
 import { brief, recalls, textOf } from "./recalls.js";
 import { ORDER, unitOf } from "./run.js";
 import { fdaPage } from "./tasks.js";
@@ -53,7 +54,7 @@ export async function results() {
   const store = recalls();
   return {
     setup: { sample: Boolean(setup.sample), project: setup.project, list: { schemaId: setup.list.schemaId, typeId: setup.list.typeId } },
-    week: (await kvs.get("week")) ?? null,
+    week: (await kvs.get("week")) ?? null, ai: { ...(await used()), limit: LIMIT_USD },
     graph: { connected: Boolean(await kvs.get("connection")), recalls: Object.keys((await kvs.get("graph"))?.sent ?? {}).length },
     units: units.length, models: new Set(units.map((u) => u.maker + "\u0001" + u.model)).size,
     events: new Set(store.recalls.map((r) => r.event)).size, lines: store.recalls.length, from: store.from, to: store.to,
