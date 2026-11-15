@@ -1,0 +1,95 @@
+// The check: read the hospital's units from Assets, ask the recalls about them, keep the answers, open the tasks.
+import { kvs } from "@forge/kvs";
+import { check, linkKey } from "../check/check.js";
+import { readUnits } from "./assets.js";
+import { put, rows, run } from "./db.js";
+import { asApp } from "./http.js";
+import { openTasks } from "./jira.js";
+import { fresh, recalls, textOf } from "./recalls.js";
+import { description, dueOn, summary } from "./tasks.js";
+import { bringNew } from "./week.js";
+
+export const ORDER = { no: 0, check: 1, yes: 2 };
+const UNIT = ["id", "object_key", "tag", "kind", "maker", "model", "serial", "place", "owner"];
+export const unitOf = (row) => ({ id: row.id, key: row.object_key, tag: row.tag, type: row.kind, maker: row.maker, model: row.model, serial: row.serial, where: row.place, owner: row.owner });
+
+/** Reads the equipment list from Assets again and keeps it. Returns its units. */
+export async function readList(setup) {
+  const units = await readUnits(asApp(), setup.list);
+  await run("DELETE FROM units");
+  await put("units", UNIT, units.map((u) => [u.id, u.key, u.tag, u.type, u.maker, u.model, u.serial, u.where, u.owner]));
+  return units;
+}
+
+/**
+ * Asks these recall lines about these units, keeps the links and answers, and opens a task for each unit of each
+ * recall the FDA posted (an event, which may have several product lines) that has none yet: the strongest answer
+ * among its lines, with that line quoted. Returns { links, answers, opened }.
+ */
+export async function ask(setup, units, lines) {
+  const store = recalls();
+  const decided = await rows("SELECT maker, model, recall, state, decided_by, decided_at FROM links WHERE state IN ('confirmed', 'rejected')");
+  const said = new Map(decided.map((d) => [linkKey(d.maker, d.model, d.recall), d]));
+  const { links, answers } = await check(units, lines, textOf, new Map([...said].map(([key, d]) => [key, d.state])));
+  await put("links", ["maker", "model", "recall", "event", "kind", "spelled", "state", "decided_by", "decided_at"], links.map((l) => {
+    const d = said.get(linkKey(l.maker, l.model, l.recall));
+    return [l.maker, l.model, l.recall, store.get(l.recall).event, l.kind, l.as, l.state, d?.decided_by ?? null, d?.decided_at ?? null];
+  }));
+  await put("answers", ["unit_id", "recall", "event", "answer", "read_by", "quote"], answers.map((a) => [a.unit.id, a.recall, store.get(a.recall).event, a.answer, a.by, a.quote ? JSON.stringify(a.quote) : null]));
+
+  const strongest = new Map();
+  for (const a of answers) {
+    const event = store.get(a.recall).event, key = a.unit.id + " " + event, had = strongest.get(key);
+    if (!had || ORDER[a.answer] > ORDER[had.answer] || (a.answer === had.answer && !had.quote && a.quote)) strongest.set(key, { ...a, event });
+  }
+  const have = new Set((await rows("SELECT unit_id, event FROM tasks")).map((t) => t.unit_id + " " + t.event));
+  const fresh = [...strongest.values()].filter((a) => a.answer !== "no" && !have.has(a.unit.id + " " + a.event));
+  let opened = [];
+  if (fresh.length) {
+    const now = new Date();
+    const made = await openTasks(asApp(), setup.project, fresh.map((a) => {
+      const recall = store.get(a.recall);       // its texts are at hand: the check has just read them
+      return { summary: summary(a.unit, a.answer), description: description(a.unit, recall, a.answer, a.quote, store.text(a.recall).action), due: dueOn(recall.class, now), labels: ["recall-match", `recall-${a.recall}`] };
+    }));
+    opened = fresh.map((a, n) => made[n] && { unit: a.unit, event: a.event, recall: a.recall, answer: a.answer, key: made[n].key, id: made[n].id }).filter(Boolean);
+    await put("tasks", ["unit_id", "event", "recall", "answer", "issue_key", "issue_id", "opened_at", "due"],
+      opened.map((t) => [t.unit.id, t.event, t.recall, t.answer, t.key, t.id, now.toISOString(), dueOn(store.get(t.recall).class, now)]));
+  }
+  return { links, answers, opened };
+}
+
+/** The whole check, as after a new list: every shipped recall line asked about every unit. report(step) tells the page. */
+export async function runCheck(report) {
+  const setup = await kvs.get("setup");
+  if (!setup?.list) throw new Error("There is no equipment list to check yet.");
+  await report("Reading the equipment list from Assets");
+  const units = await readList(setup);
+  const store = await fresh();
+  await report(`Asking ${store.recalls.length.toLocaleString("en-US")} recall lines about ${units.length.toLocaleString("en-US")} units`);
+  await run("DELETE FROM links WHERE state IN ('exact', 'asked')");
+  await run("DELETE FROM answers");
+  const { links, answers, opened } = await ask(setup, units, store.recalls);
+  return { units: units.length, links: links.length, answers: answers.length, opened: opened.length };
+}
+
+/**
+ * The weekly check: what the FDA posted since comes in first, then the whole check, so a unit added to the list
+ * since is asked about every recall too. Returns the check's result with `week`: what came in and what it named.
+ */
+export async function runWeek(report) {
+  await report("Asking the FDA for the recalls it posted since the last check");
+  const { summary, lines } = await bringNew();
+  const result = await runCheck(report);
+  const named = lines.length ? await rows(`SELECT DISTINCT event FROM links WHERE recall IN (${lines.map(() => "?").join(", ")})`, ...lines.map((l) => l.number)) : [];
+  return { ...result, week: { ...summary, named: named.length } };
+}
+
+/** A person's answer on a model's name: kept, and when it is yes, that model's units are asked about that recall now. */
+export async function decide({ maker, model, recall }, yes, by) {
+  const setup = await kvs.get("setup");
+  await run("UPDATE links SET state = ?, decided_by = ?, decided_at = ? WHERE maker = ? AND model = ? AND recall = ?", yes ? "confirmed" : "rejected", by, new Date().toISOString(), maker, model, recall);
+  if (!yes) return { answers: [], opened: [] };
+  const units = (await rows("SELECT * FROM units WHERE maker = ? AND model = ?", maker, model)).map(unitOf);
+  const { answers, opened } = await ask(setup, units, [recalls().get(recall)]);
+  return { answers: answers.map((a) => ({ unit: a.unit, answer: a.answer })), opened: opened.map((t) => ({ unit: t.unit, key: t.key, answer: t.answer })) };
+}

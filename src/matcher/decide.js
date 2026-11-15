@@ -4,7 +4,7 @@
 //   "no"     the recall doesn't name it
 // Code reads the recall's text where it can. Where it says it can't (parse's flags), a model's reading of the text
 // is used, and code has already checked that every id in that reading is written in the text.
-import { bare, computable, gtinOk, has, inRange, isDate, match, norm, parse, versioned } from "./parse.js";
+import { bare, computable, gtinOk, has, inRange, isDate, match, norm, once, parse, versioned } from "./parse.js";
 
 /** The same question asked of a model's reading: { products: [{ models, all, ids, ranges, condition }], short }. */
 function matchReading(reading, recall, model, ident) {
@@ -35,8 +35,14 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
 /** The id is in the recall's own text, and the recall names the model: never answer "no" to that. */
 function written(recall, model, ident) {
-  if (gtinOk(ident) || isDate(ident) || !has(recall.code + " " + recall.desc, model)) return false;
-  return new RegExp(`(?<![A-Za-z0-9])0*${escape(ident.replace(/^0+/, "") || ident)}(?![A-Za-z0-9])`, "iu").test(recall.code);
+  if (gtinOk(ident) || isDate(ident) || !once(recall, "names " + model, () => has(recall.code + " " + recall.desc, model))) return false;
+  const core = ident.replace(/^0+/, "") || ident;
+  // A plain search first: it is many times faster than the pattern on a long text. It can only be trusted to say
+  // "not there" when no letter of the text matches an ASCII letter by case alone without being one (ſ and the
+  // Kelvin sign do).
+  const upper = once(recall, "upper", () => (/[\u017f\u212a]/u.test(recall.code) ? null : recall.code.toUpperCase()));
+  if (upper !== null && /^[\x20-\x7e]+$/.test(core) && !upper.includes(core.toUpperCase())) return false;
+  return new RegExp(`(?<![A-Za-z0-9])0*${escape(core)}(?![A-Za-z0-9])`, "iu").test(recall.code);
 }
 
 const ORDER = { no: 0, check: 1, yes: 2 };

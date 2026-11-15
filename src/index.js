@@ -1,0 +1,142 @@
+// Recall Match on Forge: what the page asks for (the resolver) and the long work (the queue's consumer).
+import { Queue } from "@forge/events";
+import { kvs } from "@forge/kvs";
+import Resolver from "@forge/resolver";
+import { readFileSync } from "node:fs";
+import { addUnits, makeList, removeList } from "./app/assets.js";
+import { EXAMPLES, catchOut, recallForForm } from "./app/catch.js";
+import { empty, ready, rows, run } from "./app/db.js";
+import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
+import { asApp, asUser, rest } from "./app/http.js";
+import { closeTask, makeProject, removeProject } from "./app/jira.js";
+import { fresh, recalls, search } from "./app/recalls.js";
+import { decide, runCheck, runWeek } from "./app/run.js";
+import { OUTCOMES } from "./app/outcomes.js";
+import { looseLinks, myRecalls, recallPage, results } from "./app/views.js";
+
+const resolver = new Resolver();
+const queue = new Queue({ key: "jobs" });
+const now = () => new Date().toISOString();
+const me = async () => (await rest(asUser(), "GET", "/rest/api/3/myself")).displayName;
+
+/** What a person can't do says so in words, not as a failed call. */
+const guarded = (make) => async (request) => {
+  try {
+    return await make(request);
+  } catch (error) {
+    console.error(error);
+    if (error.status === 401 || error.status === 403) return { problem: "Only a Jira admin can do this: it makes an Assets list and a service project. Ask your site's admin to press it." };
+    return { problem: String(error.message ?? error) };
+  }
+};
+
+/** For what reads the recalls once a hospital is loaded: the weekly check's additions come first. */
+const withRecalls = (make) => async (request) => { await fresh(); return make(request); };
+
+/** Starts long work in the queue, unless some is running. */
+async function start(kind) {
+  const run = await kvs.get("run");
+  if (run && !run.done && !run.failed && Date.now() - new Date(run.started).getTime() < 900000) return;
+  await kvs.set("run", { kind, step: "Waiting to start", started: now() });
+  await queue.push({ body: { kind } });
+}
+
+resolver.define("home", async () => {
+  const setup = await kvs.get("setup"), store = setup?.ready ? await fresh() : recalls();
+  return {
+    from: store.from, to: store.to, lines: store.recalls.length, events: new Set(store.recalls.map((r) => r.event)).size,
+    setup: setup ? { sample: Boolean(setup.sample), project: setup.project ?? null, units: setup.loaded ?? 0, ready: Boolean(setup.ready) } : null,
+    run: (await kvs.get("run")) ?? null,
+  };
+});
+
+resolver.define("recalls.search", ({ payload }) => search(String(payload?.words ?? "")));
+resolver.define("recalls.form", ({ payload }) => recallForForm(String(payload?.number ?? "")));
+resolver.define("catch.examples", () => Promise.all(EXAMPLES.map(async (e) => ({ ...e, recall: await recallForForm(e.recall) }))));
+resolver.define("catch.ask", ({ payload }) => catchOut(payload ?? {}));
+
+// "Load a sample hospital", a step to a call: the list and the project are made as the admin who pressed the
+// button, and the rest is the app's own work, done in the queue.
+resolver.define("sample.step", guarded(async ({ payload, context }) => {
+  const setup = (await kvs.get("setup")) ?? { sample: true };
+  if (payload.step === "list" && !setup.list) setup.list = await makeList(asUser(), "Sample hospital: clinical equipment");
+  if (payload.step === "project" && !setup.project) setup.project = await makeProject(asUser(), "Device recalls (sample hospital)", context.accountId);
+  await kvs.set("setup", setup);
+  if (payload.step === "start" && !setup.ready) await start("load");
+  return { done: true };
+}));
+
+resolver.define("sample.remove", guarded(async () => {
+  const setup = await kvs.get("setup");
+  if (setup?.project) await removeProject(asUser(), setup.project).catch((error) => { if (error.status !== 404) throw error; });
+  if (setup?.list) await removeList(asUser(), setup.list).catch((error) => { if (error.status !== 404) throw error; });
+  if (setup?.ready) await removeRecalls();
+  if (setup?.loaded) await empty();
+  for (const key of ["setup", "run", "week"]) await kvs.delete(key);
+  return { done: true };
+}));
+
+resolver.define("run.status", async () => (await kvs.get("run")) ?? null);
+resolver.define("week.run", async () => { await start("week"); return { done: true }; });
+resolver.define("results", withRecalls(() => results()));
+resolver.define("links", withRecalls(() => looseLinks()));
+resolver.define("links.decide", withRecalls(guarded(async ({ payload }) => {
+  const said = await decide(payload.link, Boolean(payload.yes), await me());
+  if (said.opened.length) await sendRecalls();
+  return said;
+})));
+resolver.define("recalls.mine", withRecalls(() => myRecalls()));
+resolver.define("recall.page", withRecalls(({ payload }) => recallPage(String(payload.event))));
+
+resolver.define("task.close", withRecalls(guarded(async ({ payload }) => {
+  const { unit, event, outcome } = payload, note = String(payload.note ?? "").trim();
+  if (!OUTCOMES[outcome]) return { problem: "Say what was done with the unit." };
+  const [task] = await rows("SELECT issue_key, outcome FROM tasks WHERE unit_id = ? AND event = ?", String(unit), String(event));
+  if (!task) return { problem: "This unit has no task for this recall." };
+  await closeTask(asUser(), task.issue_key, OUTCOMES[outcome] + "." + (note ? " " + note : ""));
+  await run("UPDATE tasks SET outcome = ?, note = ?, closed_by = ?, closed_at = ? WHERE unit_id = ? AND event = ?", outcome, note, await me(), now(), String(unit), String(event));
+  return recallPage(String(event));
+})));
+
+resolver.define("recall.close", withRecalls(guarded(async ({ payload }) => {
+  const event = String(payload.event);
+  const [open] = await rows("SELECT COUNT(*) AS n FROM tasks WHERE event = ? AND outcome IS NULL", event);
+  if (Number(open.n)) return { problem: "Some of this recall's units have no answer yet." };
+  await run("REPLACE INTO closed (event, closed_at, closed_by) VALUES (?, ?, ?)", event, now(), await me());
+  return recallPage(event);
+})));
+
+export const handler = resolver.getDefinitions();
+
+/** The queue's consumer: the sample's units into Assets, the check, and the weekly check. */
+export async function jobs(event) {
+  const { kind } = event.body, started = now();
+  const report = (step) => kvs.set("run", { kind, step, started });
+  try {
+    await report("Getting the app's own records ready");
+    await ready();
+    const setup = await kvs.get("setup");
+    if (kind === "load" && !setup.loaded) {
+      const { units } = JSON.parse(readFileSync("./sample/hospital.json", "utf8"));
+      await report(`Putting ${units.length} units into Assets`);
+      setup.loaded = await addUnits(asApp(), setup.list, units);
+      await kvs.set("setup", setup);
+    }
+    const result = kind === "week" ? await runWeek(report) : await runCheck(report);
+    if (kind === "week") await kvs.set("week", { at: now(), ...result.week, opened: result.opened });
+    await kvs.set("setup", { ...setup, ready: true });
+    await report("Putting the recalls into the Teamwork Graph");
+    await sendRecalls();
+    await kvs.set("run", { kind, started, done: now(), result });
+  } catch (error) {
+    console.error(error);
+    await kvs.set("run", { kind, started, failed: String(error.message ?? error) });
+  }
+}
+
+export const connection = connectionChanged;
+
+/** Once a week, with nobody signed in. */
+export async function weekly() {
+  if ((await kvs.get("setup"))?.ready) await start("week");
+}

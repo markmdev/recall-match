@@ -40,18 +40,19 @@ export function ask(recall, text, as, units, parsed = parse(text.code, recall.pr
 }
 
 /**
- * units: [{ id, maker, model, serial, ... }]. recalls: index lines. text(number): a recall's { code, reading? }.
+ * units: [{ id, maker, model, serial, ... }]. recalls: index lines. text(number): a recall's { code, reading? }, or a
+ * promise of it.
  * verdicts: Map of linkKey to "confirmed" or "rejected", a person's answers on loose links.
  * Returns { links, answers }: every link with its state ("exact", "confirmed", "rejected" or "asked"), and for each
  * link that stands, each unit's answer.
  */
-export function check(units, recalls, text, verdicts = new Map()) {
+export async function check(units, recalls, text, verdicts = new Map()) {
   const byNumber = new Map(recalls.map((r) => [r.number, r]));
   const links = link(units, recalls).map((l) => ({ ...l, state: l.kind === "exact" ? "exact" : verdicts.get(linkKey(l.maker, l.model, l.recall)) ?? "asked" }));
   const answers = [], parsedBy = new Map();
   for (const l of links) {
     if (l.state !== "exact" && l.state !== "confirmed") continue;
-    const recall = byNumber.get(l.recall), t = text(l.recall);
+    const recall = byNumber.get(l.recall), t = await text(l.recall);
     if (!parsedBy.has(l.recall)) parsedBy.set(l.recall, parse(t.code, recall.product));
     const mine = units.filter((u) => u.maker === l.maker && u.model === l.model);
     for (const a of ask(recall, t, l.as, mine, parsedBy.get(l.recall))) answers.push({ recall: l.recall, ...a });

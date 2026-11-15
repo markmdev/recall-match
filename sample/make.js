@@ -57,7 +57,11 @@ for (const g of recalled) {
     add(g, where, serial, { ...about, expect: "no", how: "not on the list" });
   });
 }
-for (const [type, maker, model, owner, count, shape, where] of others) for (let n = 0; n < count; n++) add({ type, maker, model, owner }, place(where), shaped(shape));
+for (const [type, maker, model, owner, count, shape, where] of others) {
+  const find = linker(maker, model), named = find && store.recalls.find((r) => find(r));
+  if (named) throw new Error(`${maker} ${model} is named by ${named.number}: the rest of the list has to be models no recall names`);
+  for (let n = 0; n < count; n++) add({ type, maker, model, owner }, place(where), shaped(shape));
+}
 
 units.sort((a, b) => (a.type + a.where < b.type + b.where ? -1 : 1));
 units.forEach((u, n) => { u.tag = "BME-" + (20001 + n); });

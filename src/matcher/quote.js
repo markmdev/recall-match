@@ -1,7 +1,7 @@
 // The recall's own words for an answer: where in its lot and serial text the unit is named, or the words that
 // leave it undecided, or the list it falls outside. A span of the text, so the screen can show the line and
 // highlight the unit in it.
-import { ALL, CONDITION, LABEL, NOTE, QUALIFIER, RANGE, bare, computable, has, inRange, norm, versionWords } from "./parse.js";
+import { ALL, CONDITION, LABEL, NOTE, QUALIFIER, RANGE, bare, computable, has, inRange, norm, once, versionWords } from "./parse.js";
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 const span = (kind, start, end) => ({ kind, start, end });
@@ -83,11 +83,12 @@ function toSentenceEnd(code, start, least) {
  *   model      the model's name, where the text gives no list for it
  */
 export function quote(recall, model, ident, answer, reading = null) {
-  const { code } = recall, from = modelStart(code, model), i = norm(ident);
+  const { code } = recall, from = once(recall, "start of " + model, () => modelStart(code, model)), i = norm(ident);
+  const written = () => once(recall, "ranges", () => ranges(code));
   if (answer === "yes") {
     const hit = listed(code, ident, from);
     if (hit) return hit;
-    const all = ranges(code).filter((m) => inRange(i, m[1], m[3]));
+    const all = written().filter((m) => inRange(i, m[1], m[3]));
     const range = firstFrom(all, from);
     if (range) return rangeSpan("range", code, range);
     for (const p of mine(reading, model).concat(reading?.products ?? [])) for (const r of p.ranges ?? []) {
@@ -112,7 +113,7 @@ export function quote(recall, model, ident, answer, reading = null) {
     for (const m of code.matchAll(ALL)) if (m.index >= from && QUALIFIER.test(m[1] ?? "")) return span("condition", m.index, m.index + m[0].length);
     const version = versionWords(recall.desc);
     if (version) return { ...span("condition", version.index, version.index + version[0].length), in: "product" };
-    const odd = firstFrom(ranges(code).filter((m) => !computable(m[1], m[3])), from);
+    const odd = firstFrom(written().filter((m) => !computable(m[1], m[3])), from);
     if (odd) return rangeSpan("condition", code, odd);
     const elsewhere = listed(code, ident, 0);
     if (elsewhere) return span("elsewhere", elsewhere.start, elsewhere.end);
@@ -129,8 +130,15 @@ export function quote(recall, model, ident, answer, reading = null) {
     const named = new RegExp(`(?<![A-Za-z0-9])${escape(model)}(?![A-Za-z0-9])`, "iu").exec(code);
     return named ? span("model", named.index, named.index + named[0].length) : null;
   }
-  const near = firstFrom(ranges(code).filter((m) => computable(m[1], m[3])), from);
-  return near ? rangeSpan("outside", code, near) : null;
+  const near = firstFrom(written().filter((m) => computable(m[1], m[3])), from);
+  if (near) return rangeSpan("outside", code, near);
+  // a range written another way ("A305BP8842 - A305BP8847"), which the model's reading gave
+  for (const p of mine(reading, model).concat(reading?.products ?? [])) for (const r of p.ranges ?? []) {
+    if (!r || typeof r !== "object" || !computable(String(r.from ?? ""), String(r.to ?? ""))) continue;
+    const at = readingRange(code, r);
+    if (at) return span("outside", ...at);
+  }
+  return null;
 }
 
 /** The line a span is on, and the words around it when the line is long: { line, lines, text, from, to }. */
