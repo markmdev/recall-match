@@ -42,7 +42,9 @@ function Graph({ graph }) {
   return (
     <div className="graph">
       <h3>Teamwork Graph</h3>
-      {graph.connected ? (
+      {graph.connected && graph.recalls === 0 ? (
+        <p>Connected. No recall names a model you own, so nothing is in it yet.</p>
+      ) : graph.connected ? (
         <p>{count(graph.recalls, "recall")} that name{graph.recalls === 1 ? "s" : ""} a model you own {graph.recalls === 1 ? "is" : "are"} in the Teamwork Graph as {graph.recalls === 1 ? "a document" : "documents"}, each tied to its tasks. Atlassian's search and Rovo find them a few minutes after a check. A document holds the FDA's public record only: your units stay in Assets and your tasks in Jira.</p>
       ) : (
         <>
