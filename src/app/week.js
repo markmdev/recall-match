@@ -54,9 +54,10 @@ async function keep(made, text) {
 /**
  * Atlassian's model reads the later recalls whose text code can't and that it hasn't answered about yet, newest
  * first, until the time is up or the app has reached its limit. A recall it answered about without a reading isn't
- * asked again: the same text would cost the same again. Returns how many there were and how many it read.
+ * asked again: the same text would cost the same again. Returns how many there were, how many of them an earlier
+ * check brought, and how many it read.
  */
-async function readUnread(store, until) {
+async function readUnread(store, until, justCame) {
   const unread = store.recalls.filter((r) => r.shard === undefined && r.hard && !r.read && !r.asked).sort((a, b) => (a.posted < b.posted ? 1 : -1));
   let read = 0;
   for (const made of unread) {
@@ -68,12 +69,12 @@ async function readUnread(store, until) {
     await keep(made, kept);
     store.add(made, kept);
   }
-  return { hard: unread.length, read };
+  return { hard: unread.length, earlier: unread.filter((r) => !justCame.has(r.number)).length, read };
 }
 
 /**
  * Brings in what the FDA published since. until: when the reading has to stop, so the rest of the check has time.
- * Returns { summary: { from, to, lines, events, classed, moved, hard, read }, lines }.
+ * Returns { summary: { from, to, lines, events, classed, moved, hard, earlier, read }, lines }.
  */
 export async function bringNew(until, today = new Date()) {
   const store = await fresh();
@@ -94,5 +95,5 @@ export async function bringNew(until, today = new Date()) {
   const classed = store.recalls.filter((r) => !r.class && classes.get(r.number)).map((r) => { r.class = classes.get(r.number); return r; });
   await put("classes", ["number", "class"], classed.map((r) => [r.number, r.class]));
   const moved = await tighten(classed.filter((r) => r.class === "I").map((r) => r.number));
-  return { summary: { from, to, lines: lines.length, events: new Set(lines.map((l) => l.event)).size, classed: classed.length, moved, ...(await readUnread(store, until)) }, lines };
+  return { summary: { from, to, lines: lines.length, events: new Set(lines.map((l) => l.event)).size, classed: classed.length, moved, ...(await readUnread(store, until, new Set(lines.map((l) => l.number)))) }, lines };
 }

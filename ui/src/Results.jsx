@@ -34,12 +34,12 @@ function Week({ week, ai, onDone }) {
       ) : <p>Once a week the app asks the FDA for the recalls it posted since, reads your list in Assets again, and opens a task for each unit a recall names. It hasn't run yet on this site.</p>}
       {week?.hard > 0 && (
         <p>
-          {count(week.hard, "of the later recalls has", "of the later recalls have")} a lot and serial text that code can't read.
-          {week.read > 0 && ` Atlassian's AI read ${week.read === week.hard ? (week.hard === 1 ? "it" : "them all") : week.read}, and code checked each serial it gave against the text.`}
-          {week.read < week.hard && ` ${week.read === 0 ? (week.hard === 1 ? "Its units" : "Their units") : `The units of the other ${week.hard - week.read}`} go to a person${ai.stopped ? `: the app has reached its limit of $${ai.limit} of AI for this site` : ""}.`}
+          {week.earlier ? count(week.hard, "product line the weekly checks brought", "product lines the weekly checks brought") : `${week.hard} of these product lines`} {week.hard === 1 ? "gives its" : "give their"} lots and serials in text the app's rules can't read.
+          {week.read > 0 && ` Atlassian's AI read ${week.read === week.hard ? (week.hard === 1 ? "it" : "them all") : week.read}, and the app checked each serial it gave against the recall's text.`}
+          {week.read < week.hard && ` ${week.read === 0 ? (week.hard === 1 ? "Its units" : "Their units") : `The units of the other ${week.hard - week.read === 1 ? "one" : week.hard - week.read}`} go to a person${ai.stopped ? `: the app has reached its limit of $${ai.limit} of AI for this site` : ""}.`}
         </p>
       )}
-      {ai.asked > 0 && <p className="small">AI used on this site so far: ${ai.usd.toFixed(2)} of the ${ai.limit} the app allows itself.</p>}
+      {ai.asked > 0 && <p className="small">AI used on this site so far: ${ai.usd.toFixed(2)} of the ${ai.limit} the app allows itself. The app's maker pays for it, not your site.</p>}
       <p className="row"><Button onClick={start} isLoading={Boolean(busy)}>Run this week's check now</Button>{busy && <span className="small">{run.step}</span>}{run?.failed && <span className="problem">{run.failed}</span>}</p>
     </div>
   );
