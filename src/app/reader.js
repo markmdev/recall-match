@@ -9,7 +9,9 @@ import { reading, request } from "../matcher/reading.js";
 // that changes nothing else reaches every site without its admin.
 const ON = true;
 const MODEL = "claude-sonnet-5";
-const USD_PER_TOKEN_IN = 3 / 1e6, USD_PER_TOKEN_OUT = 15 / 1e6;       // Atlassian's price for the Sonnet tier
+// Atlassian's price list doesn't name this model. Its usage page charged the first calls (15 Nov 2026) at 20
+// credits for a million tokens: $2 for a million tokens in, $10 for a million out.
+const USD_PER_TOKEN_IN = 2 / 1e6, USD_PER_TOKEN_OUT = 10 / 1e6;
 const MOST_OUT = 12000;                                                // tokens an answer may take
 // A text longer than this has its long lists shortened, so the answer fits: a list of serials comes back about
 // as long as it went in, at up to a token for every two characters.
