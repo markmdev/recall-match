@@ -13,6 +13,13 @@ export async function makeProject(client, name, leadAccountId) {
     projectTemplateKey: "com.atlassian.servicedesk:simplified-it-service-management", assigneeType: "UNASSIGNED",
     description: "Tasks opened by Recall Match, one for each unit a recall names.",
   });
+  // The person is the project's agent too, as in a project made by hand: Jira's own rules take anyone else who
+  // comments or closes for a customer.
+  const team = (await rest(client, "GET", `/rest/api/3/project/${made.key}/role`))["Service Desk Team"];
+  if (team) {
+    const role = team.slice(team.indexOf("/rest/")), { actors } = await rest(client, "GET", role);
+    if (!actors.some((a) => a.actorUser?.accountId === leadAccountId)) await rest(client, "POST", role, { user: [leadAccountId] });
+  }
   return { id: String(made.id), key: made.key, name };
 }
 
@@ -54,7 +61,7 @@ export async function openTasks(client, project, tasks) {
 }
 
 /**
- * Closes a task as the person who did the work: what was done goes at the foot of its description, then the move
+ * Closes a task as the person who did the work: what was done goes at the head of its description, then the move
  * to a done status, with Jira's resolution where the move asks for one. It is not a comment, because a service
  * project's own rules act on comments: one that Jira makes with the project reopens a closed request when someone
  * who is not one of its agents comments, and it reopened tasks this app had just closed.
@@ -66,7 +73,7 @@ export async function closeTask(client, issueKey, done) {
   if (!move) return false;
   const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=description`);
   const description = fields.description ?? { type: "doc", version: 1, content: [] };
-  await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: { description: { ...description, content: [...description.content, done] } } });
+  await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: { description: { ...description, content: [done, ...description.content] } } });
   const resolutions = move.fields?.resolution?.allowedValues ?? [];
   const resolution = resolutions.find((r) => r.name === "Done") ?? resolutions[0];
   await rest(client, "POST", `/rest/api/3/issue/${issueKey}/transitions`, { transition: { id: move.id }, ...(resolution ? { fields: { resolution: { id: resolution.id } } } : {}) });

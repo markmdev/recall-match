@@ -29,5 +29,5 @@ export function description(unit, recall, answer, quote, action) {
   return { type: "doc", version: 1, content };
 }
 
-/** What was done with a unit, as the paragraph a closed task's description ends with. */
-export const done = (what, by, at) => paragraph(text("What was done: ", "strong"), text(`${what} (${by}, ${at.slice(0, 10)})`));
+/** What was done with a unit, as the paragraph a closed task's description opens with. zone: the person's time zone in Jira. */
+export const done = (what, by, at, zone) => paragraph(text("What was done: ", "strong"), text(`${what} (${by}, ${new Date(at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: zone })})`));
