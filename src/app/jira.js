@@ -13,6 +13,13 @@ export async function makeProject(client, name, leadAccountId) {
     projectTemplateKey: "com.atlassian.servicedesk:simplified-it-service-management", assigneeType: "UNASSIGNED",
     description: "Tasks opened by Recall Match, one for each unit a recall names.",
   });
+  // The person is the project's agent too, as in a project made by hand: Jira's own rules take anyone else who
+  // comments or closes for a customer.
+  const team = (await rest(client, "GET", `/rest/api/3/project/${made.key}/role`))["Service Desk Team"];
+  if (team) {
+    const role = team.slice(team.indexOf("/rest/")), { actors } = await rest(client, "GET", role);
+    if (!actors.some((a) => a.actorUser?.accountId === leadAccountId)) await rest(client, "POST", role, { user: [leadAccountId] });
+  }
   return { id: String(made.id), key: made.key, name };
 }
 
@@ -54,20 +61,22 @@ export async function openTasks(client, project, tasks) {
 }
 
 /**
- * Closes a task as the person who did the work: an internal comment with what was done, then the move to a done
- * status, with Jira's resolution where the move asks for one. Returns false when the task's workflow has no such move.
+ * Closes a task as the person who did the work: what was done goes at the head of its description, then the move
+ * to a done status, with Jira's resolution where the move asks for one. It is not a comment, because a service
+ * project's own rules act on comments: one that Jira makes with the project reopens a closed request when someone
+ * who is not one of its agents comments, and it reopened tasks this app had just closed.
+ * done: the paragraph to add, in Jira's document format. Returns false when the task's workflow has no such move.
  */
-export async function closeTask(client, issueKey, comment) {
-  await rest(client, "POST", `/rest/api/3/issue/${issueKey}/comment`, {
-    body: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text: comment }] }] },
-    properties: [{ key: "sd.public.comment", value: { internal: true } }],
-  });
+export async function closeTask(client, issueKey, done) {
   const { transitions } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}/transitions?expand=transitions.fields`);
-  const done = transitions.find((t) => t.to?.statusCategory?.key === "done");
-  if (!done) return false;
-  const resolutions = done.fields?.resolution?.allowedValues ?? [];
+  const move = transitions.find((t) => t.to?.statusCategory?.key === "done");
+  if (!move) return false;
+  const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=description`);
+  const description = fields.description ?? { type: "doc", version: 1, content: [] };
+  await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: { description: { ...description, content: [done, ...description.content] } } });
+  const resolutions = move.fields?.resolution?.allowedValues ?? [];
   const resolution = resolutions.find((r) => r.name === "Done") ?? resolutions[0];
-  await rest(client, "POST", `/rest/api/3/issue/${issueKey}/transitions`, { transition: { id: done.id }, ...(resolution ? { fields: { resolution: { id: resolution.id } } } : {}) });
+  await rest(client, "POST", `/rest/api/3/issue/${issueKey}/transitions`, { transition: { id: move.id }, ...(resolution ? { fields: { resolution: { id: resolution.id } } } : {}) });
   return true;
 }
 

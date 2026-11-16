@@ -28,3 +28,6 @@ export function description(unit, recall, answer, quote, action) {
   content.push(paragraph(text(`The due date is Recall Match's own: ${daysFor(recall.class)} days from the day the task opened (7 for a Class I recall, 30 for the others). The FDA sets none.`, "em")));
   return { type: "doc", version: 1, content };
 }
+
+/** What was done with a unit, as the paragraph a closed task's description opens with. zone: the person's time zone in Jira. */
+export const done = (what, by, at, zone) => paragraph(text("What was done: ", "strong"), text(`${what} (${by}, ${new Date(at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: zone })})`));

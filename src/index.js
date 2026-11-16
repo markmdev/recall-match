@@ -12,6 +12,7 @@ import { closeTask, hasTask, makeProject, removeProject, serviceProjects } from 
 import { fresh, recalls, search } from "./app/recalls.js";
 import { decide, runCheck, runWeek } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
+import { done } from "./app/tasks.js";
 import { looseLinks, myRecalls, recallPage, results } from "./app/views.js";
 
 const resolver = new Resolver();
@@ -118,8 +119,9 @@ resolver.define("task.close", withRecalls(guarded(async ({ payload }) => {
   if (!OUTCOMES[outcome]) return { problem: "Say what was done with the unit." };
   const [task] = await rows("SELECT issue_key, outcome FROM tasks WHERE unit_id = ? AND event = ?", String(unit), String(event));
   if (!task) return { problem: "This unit has no task for this recall." };
-  await closeTask(asUser(), task.issue_key, OUTCOMES[outcome] + "." + (note ? " " + note : ""));
-  await run("UPDATE tasks SET outcome = ?, note = ?, closed_by = ?, closed_at = ? WHERE unit_id = ? AND event = ?", outcome, note, await me(), now(), String(unit), String(event));
+  const person = await rest(asUser(), "GET", "/rest/api/3/myself"), by = person.displayName, at = now();
+  await closeTask(asUser(), task.issue_key, done(OUTCOMES[outcome] + "." + (note ? " " + note : ""), by, at, person.timeZone));
+  await run("UPDATE tasks SET outcome = ?, note = ?, closed_by = ?, closed_at = ? WHERE unit_id = ? AND event = ?", outcome, note, by, at, String(unit), String(event));
   return recallPage(String(event));
 })));
 
