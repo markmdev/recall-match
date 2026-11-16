@@ -54,20 +54,22 @@ export async function openTasks(client, project, tasks) {
 }
 
 /**
- * Closes a task as the person who did the work: an internal comment with what was done, then the move to a done
- * status, with Jira's resolution where the move asks for one. Returns false when the task's workflow has no such move.
+ * Closes a task as the person who did the work: what was done goes at the foot of its description, then the move
+ * to a done status, with Jira's resolution where the move asks for one. It is not a comment, because a service
+ * project's own rules act on comments: one that Jira makes with the project reopens a closed request when someone
+ * who is not one of its agents comments, and it reopened tasks this app had just closed.
+ * done: the paragraph to add, in Jira's document format. Returns false when the task's workflow has no such move.
  */
-export async function closeTask(client, issueKey, comment) {
-  await rest(client, "POST", `/rest/api/3/issue/${issueKey}/comment`, {
-    body: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text: comment }] }] },
-    properties: [{ key: "sd.public.comment", value: { internal: true } }],
-  });
+export async function closeTask(client, issueKey, done) {
   const { transitions } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}/transitions?expand=transitions.fields`);
-  const done = transitions.find((t) => t.to?.statusCategory?.key === "done");
-  if (!done) return false;
-  const resolutions = done.fields?.resolution?.allowedValues ?? [];
+  const move = transitions.find((t) => t.to?.statusCategory?.key === "done");
+  if (!move) return false;
+  const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=description`);
+  const description = fields.description ?? { type: "doc", version: 1, content: [] };
+  await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: { description: { ...description, content: [...description.content, done] } } });
+  const resolutions = move.fields?.resolution?.allowedValues ?? [];
   const resolution = resolutions.find((r) => r.name === "Done") ?? resolutions[0];
-  await rest(client, "POST", `/rest/api/3/issue/${issueKey}/transitions`, { transition: { id: done.id }, ...(resolution ? { fields: { resolution: { id: resolution.id } } } : {}) });
+  await rest(client, "POST", `/rest/api/3/issue/${issueKey}/transitions`, { transition: { id: move.id }, ...(resolution ? { fields: { resolution: { id: resolution.id } } } : {}) });
   return true;
 }
 
