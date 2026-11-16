@@ -84,7 +84,7 @@ export async function walk(page, address, say, goto) {
   for (let left = await app.locator(".close select").count(); left > 0; left = await app.locator(".close select").count()) {
     const row = app.locator(".close").first();
     await row.locator("select").selectOption(left % 2 ? "removed" : "corrected", {});
-    await row.locator("input").fill("Walked by the judge's-path script.", {});
+    await row.locator("input").fill(left % 2 ? "Tagged out of service, waiting for the maker's fix." : "The maker's service engineer replaced the ventilator motor.", {});
     await row.getByRole("button", { name: "Close the task" }).click({});
     for (let waited = 0; waited < 60 && (await app.locator(".close select").count()) === left; waited += 2) await pause(page, 2000);
     if ((await app.locator(".close select").count()) === left) throw new Error("A task did not close: " + (await text(".problem").catch(() => "no reason shown")));
