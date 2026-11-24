@@ -52,28 +52,31 @@ export async function walk(page, address, say, goto) {
   say(`    it took ${Math.round((Date.now() - started) / 1000)} s`);
 
   await button("See the result").click({});
-  seen = await until("the result", (t) => /checked against/.test(t), 40);
-  expect("the result's headline", seen, /[\d,]+ recalls \([\d,]+ product lines\) checked against \d+ units/);
-  expect("what the check found", seen, /\d+ of your units (is|are) on a recall's list\.\s+\d+ needs? a look/);
-  expect("the sample beside it", seen, /We placed \d+ units on recalls' lists\. The check found \d+[^\n]*/);
+  seen = await until("the result", (t) => /on a recall's list/.test(t), 40);
+  expect("what the check found", seen, /\d+ of your units (is|are) on a recall's list\.\s+\d+ more needs? a look\./);
+  expect("the result's reach", seen, /[\d,]+ recalls the FDA posted from [^\n]+ held against the regulator's own lines\./);
+  expect("what to do first", seen, /Do these first\s+Class I\s+Z-\d{4}-\d{4}[^\n]*due [^\n]*/i);
+  expect("the sample's test beside it", seen, /We placed \d+ of the sample's units on recalls' lists\. The check found \d+[^\n]*/);
   expect("names waiting", seen, /\d+ model names? on your list (is|are) written differently/);
 
   await button("Model names", true).click({});
   await until("the model names", (t) => /Your list writes these names differently/.test(t) && /A350XL/.test(t), 40);
-  const name = (spelled) => app.locator(`article.name[data-spelled="${spelled}"]`);
-  await name("A350XL").getByRole("button", { name: "Confirm: the same model" }).click({});
+  const name = (spelled) => app.locator(`.candidate[data-spelled="${spelled}"]`);
+  await name("A350XL").getByRole("button", { name: "Same model" }).click({});
   seen = await until("the confirmed name's units", (t) => /checked against Z-2208-2026/.test(t), 60);
   expect("confirm a model name", seen, /\d+ units checked against Z-2208-2026:[^\n]*/);
   await name("A350").getByRole("button", { name: "Not this one" }).click({});
-  await until("the refused name", (t) => /Not this one, /.test(t), 40);
+  await until("the refused name", (t) => /Not this one: /.test(t), 40);
   say("ok  refused the name that is another model");
-  await name("FM20").getByRole("button", { name: "Confirm: the same model" }).click({});
+  await name("FM20").getByRole("button", { name: "Same model" }).click({});
   seen = await until("the second confirmed name", (t) => /checked against Z-2522-2026/.test(t), 60);
   expect("confirm the second name", seen, /\d+ units checked against Z-2522-2026:[^\n]*/);
 
   await button("Result", true).click({});
-  seen = await until("the result again", (t) => /We placed \d+ units/.test(t), 40);
-  expect("the sample, names confirmed", seen, /We placed \d+ units on recalls' lists\. The check found \d+[^\n]*/);
+  await until("the result again", (t) => /We placed \d+ of the sample's units/.test(t), 40);
+  await app.locator(".tested summary").click({});
+  seen = await until("the differences opened", (t) => /We placed it as "/.test(t), 20);
+  expect("the sample, names confirmed", seen, /We placed \d+ of the sample's units on recalls' lists\. The check found \d+[^\n]*/);
   expect("the explained difference", seen, /Where the check and the sample differ[\s\S]{0,400}?We placed it as "[^"]+"[^\n]*/);
 
   await button("Recalls", true).click({});

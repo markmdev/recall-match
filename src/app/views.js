@@ -42,11 +42,45 @@ function sampleResult(units, answers, links) {
   return { tally, differ };
 }
 
+const CLASS_RANK = { I: 0, II: 1, III: 2 };
+
+/**
+ * The recalls with a unit to act on, in the order to act: Class I first, then the nearest due date. Each with its
+ * affected and to-look-at units, and the recall's lines around the first one's.
+ */
+async function firstThings(units, answers, tasks) {
+  const store = recalls(), unit = new Map(units.map((u) => [u.id, unitOf(u)]));
+  const task = new Map(tasks.map((t) => [t.unit_id + " " + t.event, t]));
+  const events = new Map();
+  for (const a of [...strongest(answers).values()].map(parsed)) {
+    const e = events.get(a.event) ?? { event: a.event, numbers: new Set(), yes: 0, check: 0, no: 0, units: [] };
+    e[a.answer]++;
+    e.numbers.add(a.recall);
+    const t = task.get(a.unit_id + " " + a.event);
+    if (a.answer !== "no" && !t?.outcome) e.units.push({ unit: unit.get(a.unit_id) ?? { id: a.unit_id }, answer: a.answer, recall: a.recall, quote: a.quote, task: t ? { key: t.issue_key, due: t.due } : null });
+    events.set(a.event, e);
+  }
+  const rank = { yes: 0, check: 1 };
+  const list = [...events.values()].filter((e) => e.units.length).map((e) => {
+    e.units.sort((a, b) => rank[a.answer] - rank[b.answer] || (a.unit.where < b.unit.where ? -1 : 1));
+    const due = e.units.map((u) => u.task?.due).filter(Boolean).sort()[0] ?? null;
+    return { ...brief(store.get([...e.numbers].sort()[0])), event: e.event, yes: e.yes, check: e.check, no: e.no, due, units: e.units };
+  }).sort((a, b) => (CLASS_RANK[a.class] ?? 3) - (CLASS_RANK[b.class] ?? 3) || String(a.due ?? "9").localeCompare(String(b.due ?? "9")));
+  const top = list.flatMap((e) => e.units).find((u) => u.answer === "yes" && u.quote?.in !== "product" && u.quote?.lines > 1);
+  let around = null;
+  if (top) {
+    const code = (await textOf(top.recall)).code.split("\n");
+    const from = Math.max(1, Math.min(top.quote.line - 3, code.length - 6));
+    around = { unit: top.unit, recall: top.recall, line: top.quote.line, lines: top.quote.lines, from, text: code.slice(from - 1, from + 6).map((t) => t.replace(/\r/g, "")) };
+  }
+  return { list, around };
+}
+
 export async function results() {
   const setup = await kvs.get("setup");
   if (!setup?.list) return { setup: null };
   const [units, answers, links, tasks] = await Promise.all([
-    rows("SELECT * FROM units"), rows("SELECT unit_id, recall, event, answer, quote FROM answers"), rows("SELECT maker, model, recall, kind, state FROM links"), rows("SELECT outcome FROM tasks"),
+    rows("SELECT * FROM units"), rows("SELECT unit_id, recall, event, answer, quote FROM answers"), rows("SELECT maker, model, recall, kind, state FROM links"), rows("SELECT unit_id, event, issue_key, due, outcome FROM tasks"),
   ]);
   const best = new Map();
   for (const a of answers) if (!best.has(a.unit_id) || ORDER[a.answer] > ORDER[best.get(a.unit_id)]) best.set(a.unit_id, a.answer);
@@ -63,6 +97,7 @@ export async function results() {
     asked: links.filter((l) => l.state === "asked").length,
     tasks: { open: tasks.filter((t) => !t.outcome).length, closed: tasks.filter((t) => t.outcome).length },
     sample: setup.sample ? sampleResult(units, answers, links) : null,
+    first: await firstThings(units, answers, tasks),
   };
 }
 
