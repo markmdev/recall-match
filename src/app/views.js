@@ -61,7 +61,9 @@ async function firstThings(units, answers, tasks) {
     events.set(a.event, e);
   }
   const rank = { yes: 0, check: 1 };
-  const list = [...events.values()].filter((e) => e.units.length).map((e) => {
+  const all = [...events.values()];
+  const done = all.filter((e) => !e.units.length && e.yes + e.check > 0).length, clear = all.filter((e) => e.yes + e.check === 0).length;
+  const list = all.filter((e) => e.units.length).map((e) => {
     e.units.sort((a, b) => rank[a.answer] - rank[b.answer] || (a.unit.where < b.unit.where ? -1 : 1));
     const due = e.units.map((u) => u.task?.due).filter(Boolean).sort()[0] ?? null;
     return { ...brief(store.get([...e.numbers].sort()[0])), event: e.event, yes: e.yes, check: e.check, no: e.no, due, units: e.units };
@@ -73,7 +75,7 @@ async function firstThings(units, answers, tasks) {
     const from = Math.max(1, Math.min(top.quote.line - 3, code.length - 6));
     around = { unit: top.unit, recall: top.recall, line: top.quote.line, lines: top.quote.lines, from, text: code.slice(from - 1, from + 6).map((t) => t.replace(/\r/g, "")) };
   }
-  return { list, around };
+  return { list, around, done, clear };
 }
 
 export async function results() {

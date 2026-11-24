@@ -150,7 +150,7 @@ export function Results({ go }) {
   if (error) return <p className="problem">{error}</p>;
   if (!r) return <Spinner />;
   if (!r.setup) return <p>No equipment list is loaded yet.</p>;
-  const rest = r.recalls - r.first.list.length;
+  const { done, clear } = r.first;
   return (
     <section className="results">
       {r.recalls === 0 ? (
@@ -168,7 +168,8 @@ export function Results({ go }) {
         <div className="column">
           {r.first.list.length > 0 && <h3>Do these first</h3>}
           {r.first.list.map((recall) => <Work key={recall.event} recall={recall} go={go} />)}
-          {rest > 0 && <p className="small">{count(rest, "more recall names", "more recalls name")} a model you own, and none of your units is on {rest === 1 ? "its list" : "their lists"}. <Button appearance="subtle" spacing="compact" onClick={() => go("recalls")}>See {rest === 1 ? "it" : "them"}</Button></p>}
+          {done > 0 && <p className="small">{count(done, "more recall is", "more recalls are")} done: every task on {done === 1 ? "it" : "them"} is closed.</p>}
+          {clear > 0 && <p className="small">{count(clear, "more recall names", "more recalls name")} a model you own, and none of your units is on {clear === 1 ? "its list" : "their lists"}. <Button appearance="subtle" spacing="compact" onClick={() => go("recalls")}>See {clear === 1 ? "it" : "them"}</Button></p>}
         </div>
         <div className="column side">
           {r.first.around && <TheLine around={r.first.around} />}
