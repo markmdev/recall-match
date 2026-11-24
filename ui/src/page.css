@@ -111,7 +111,16 @@ code { font-family: var(--ds-font-family-code, ui-monospace, monospace); }
 .candidate.is-confirmed { border-color: var(--ds-border-success, #22a06b); background: var(--ds-background-success, #dcfff1); }
 .candidate.is-rejected { opacity: 0.7; }
 .candidate .product { margin: 6px 0 10px; }
-.candidate .said { margin: 0; font-size: 13px; font-weight: 600; }
+.candidate .said { display: grid; gap: 4px; justify-items: start; margin: 0; font-size: 13px; }
+.candidate .said > p { margin: 0; font-weight: 600; }
+.candidate .said > button { margin-inline-start: -12px; }
+.candidate .sure { display: grid; gap: 8px; margin-top: 4px; padding: 10px 12px; border-radius: 6px; background: var(--ds-background-neutral, #f1f2f4); }
+.candidate .sure p { margin: 0; }
+.unplaced { margin-top: 28px; }
+.unplaced ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 20px; }
+.unplaced li { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--ds-border, #dcdfe4); }
+.unplaced li span { font-family: var(--ds-font-family-code, ui-monospace, monospace); }
+.unplaced li small { margin-left: auto; color: var(--ds-text-subtle, #44546f); white-space: nowrap; }
 .name .product, .recall-page .product { font-size: 13px; color: var(--ds-text-subtle, #44546f); max-height: 4.5em; overflow: auto; }
 
 table { border-collapse: collapse; width: 100%; }

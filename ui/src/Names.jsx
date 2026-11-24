@@ -8,7 +8,9 @@ import { RecallClass, count, date } from "./parts.jsx";
 const key = (l) => [l.maker, l.model, l.recall.number].join("|");
 
 /** One FDA recall that may name the list's model: its own spelling, and what the person said of it. */
-function Candidate({ l, busy, decide, result, go }) {
+function Candidate({ l, busy, decide, undo, result, go }) {
+  const [sure, setSure] = useState(false);
+  const change = () => (l.state === "confirmed" ? setSure(true) : undo(l));
   return (
     <div className={"candidate is-" + l.state} data-spelled={l.spelled}>
       <small>The FDA's recall {l.recall.number} <RecallClass value={l.recall.class} /></small>
@@ -21,7 +23,19 @@ function Candidate({ l, busy, decide, result, go }) {
           <Button isLoading={busy === key(l) + false} onClick={() => decide(l, false)}>Not this one</Button>
         </p>
       ) : (
-        <p className="said">{l.state === "confirmed" ? "Same model" : "Not this one"}: {l.by}, {date(l.at)}</p>
+        <div className="said">
+          <p>{l.state === "confirmed" ? "Same model" : "Not this one"}: {l.by}, {date(l.at)}</p>
+          {!sure && <Button appearance="subtle" spacing="compact" isLoading={busy === key(l) + "undo"} onClick={change}>Change my answer</Button>}
+          {sure && (
+            <div className="sure">
+              <p>Any tasks this answer opened are closed, and these units wait for your answer again.</p>
+              <p className="row">
+                <Button appearance="primary" isLoading={busy === key(l) + "undo"} onClick={async () => { await undo(l); setSure(false); }}>Change it</Button>
+                <Button onClick={() => setSure(false)}>Keep it</Button>
+              </p>
+            </div>
+          )}
+        </div>
       )}
       {result?.problem && <p className="problem">{result.problem}</p>}
       {result?.answers?.length > 0 && (
@@ -37,15 +51,23 @@ function Candidate({ l, busy, decide, result, go }) {
 
 /** The names the hospital's list writes differently from the FDA: one card per name, its candidates side by side. */
 export function Names({ go }) {
-  const [links, error, reload] = useCall("links");
+  const [data, error, reload] = useCall("links");
   const [busy, setBusy] = useState(null);
   const [said, setSaid] = useState({});
   if (error) return <p className="problem">{error}</p>;
-  if (!links) return <Spinner />;
+  if (!data) return <Spinner />;
+  const { links, unplaced } = data;
   const decide = async (l, yes) => {
     setBusy(key(l) + yes);
     const answer = await call("links.decide", { link: { maker: l.maker, model: l.model, recall: l.recall.number }, yes });
     setSaid({ ...said, [key(l)]: answer });
+    await reload();
+    setBusy(null);
+  };
+  const undo = async (l) => {
+    setBusy(key(l) + "undo");
+    await call("links.undo", { maker: l.maker, model: l.model, recall: l.recall.number });
+    setSaid({ ...said, [key(l)]: undefined });
     await reload();
     setBusy(null);
   };
@@ -71,10 +93,19 @@ export function Names({ go }) {
             {group.length > 1 && <p className="small">{group.length} recalls may name it. Answer each: a model can be in more than one.</p>}
           </div>
           <div className="candidates">
-            {group.map((l) => <Candidate key={key(l)} l={l} busy={busy} decide={decide} result={said[key(l)]} go={go} />)}
+            {group.map((l) => <Candidate key={key(l)} l={l} busy={busy} decide={decide} undo={undo} result={said[key(l)]} go={go} />)}
           </div>
         </article>
       ))}
+      {unplaced.length > 0 && (
+        <div className="unplaced">
+          <h3>Names the app couldn't place</h3>
+          <p className="small">No recall the FDA posted names these the way your list writes them, so their {count(unplaced.reduce((n, u) => n + u.units, 0), "unit")} weren't checked against any. A recall can still name one if the FDA writes the maker another way, such as Draeger for Dräger.</p>
+          <ul>
+            {unplaced.map((u) => <li key={u.maker + "\u0001" + u.model}><b>{u.maker}</b> <span>{u.model}</span> <small>{count(u.units, "unit")}</small></li>)}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
