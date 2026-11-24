@@ -99,8 +99,8 @@ export function Names({ go }) {
       ))}
       {unplaced.length > 0 && (
         <div className="unplaced">
-          <h3>Names the app couldn't place</h3>
-          <p className="small">No recall the FDA posted names these the way your list writes them, so their {count(unplaced.reduce((n, u) => n + u.units, 0), "unit")} weren't checked against any. A recall can still name one if the FDA writes the maker another way, such as Draeger for Dräger.</p>
+          <h3>Makers the app couldn't place</h3>
+          <p className="small">The app found no maker the FDA names in its recalls for these, so their {count(unplaced.reduce((n, u) => n + u.units, 0), "unit")} weren't checked against any recall. If the FDA knows a maker by a name the app doesn't, a recall could still name its units.</p>
           <ul>
             {unplaced.map((u) => <li key={u.maker + "\u0001" + u.model}><b>{u.maker}</b> <span>{u.model}</span> <small>{count(u.units, "unit")}</small></li>)}
           </ul>
