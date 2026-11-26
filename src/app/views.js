@@ -1,6 +1,7 @@
 // What each screen shows, read from what the last check kept.
 import { kvs } from "@forge/kvs";
 import { readFileSync } from "node:fs";
+import { unplaced } from "../check/check.js";
 import { rows } from "./db.js";
 import { asApp } from "./http.js";
 import { states } from "./jira.js";
@@ -71,7 +72,10 @@ export async function looseLinks() {
   const [links, units] = await Promise.all([rows("SELECT * FROM links WHERE kind = 'loose' ORDER BY maker, model, recall"), rows("SELECT maker, model FROM units")]);
   const owned = new Map();
   for (const u of units) owned.set(u.maker + "\u0001" + u.model, (owned.get(u.maker + "\u0001" + u.model) ?? 0) + 1);
-  return links.map((l) => ({ maker: l.maker, model: l.model, units: owned.get(l.maker + "\u0001" + l.model) ?? 0, spelled: l.spelled, state: l.state, by: l.decided_by, at: l.decided_at, recall: { ...brief(recalls().get(l.recall)), product: recalls().get(l.recall).product } }));
+  return {
+    links: links.map((l) => ({ maker: l.maker, model: l.model, units: owned.get(l.maker + "\u0001" + l.model) ?? 0, spelled: l.spelled, state: l.state, by: l.decided_by, at: l.decided_at, recall: { ...brief(recalls().get(l.recall)), product: recalls().get(l.recall).product } })),
+    unplaced: unplaced(units, recalls().recalls),
+  };
 }
 
 /** The recalls that name a model on the hospital's list, with how their units stand. */

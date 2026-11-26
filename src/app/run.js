@@ -3,10 +3,10 @@ import { kvs } from "@forge/kvs";
 import { check, linkKey } from "../check/check.js";
 import { readUnits } from "./assets.js";
 import { put, rows, run } from "./db.js";
-import { asApp } from "./http.js";
-import { openTasks } from "./jira.js";
+import { asApp, asUser } from "./http.js";
+import { closeTask, openTasks } from "./jira.js";
 import { fresh, recalls, textOf } from "./recalls.js";
-import { description, dueOn, summary } from "./tasks.js";
+import { description, done, dueOn, summary } from "./tasks.js";
 import { bringNew } from "./week.js";
 
 export const ORDER = { no: 0, check: 1, yes: 2 };
@@ -82,6 +82,26 @@ export async function runWeek(report) {
   const result = await runCheck(report);
   const named = lines.length ? await rows(`SELECT DISTINCT event FROM links WHERE recall IN (${lines.map(() => "?").join(", ")})`, ...lines.map((l) => l.number)) : [];
   return { ...result, week: { ...summary, named: named.length } };
+}
+
+/**
+ * A person takes back an answer on a model's name: the name waits for an answer again, that recall's answers for the
+ * model's units go, and each open task no other line of the recall still stands behind is closed, saying why.
+ */
+export async function undo({ maker, model, recall }, by, zone) {
+  await run("UPDATE links SET state = 'asked', decided_by = NULL, decided_at = NULL WHERE maker = ? AND model = ? AND recall = ? AND kind = 'loose'", maker, model, recall);
+  const ids = (await rows("SELECT id FROM units WHERE maker = ? AND model = ?", maker, model)).map((u) => u.id);
+  if (!ids.length) return { closed: [] };
+  const some = ids.map(() => "?").join(", "), event = recalls().get(recall).event;
+  await run(`DELETE FROM answers WHERE recall = ? AND unit_id IN (${some})`, recall, ...ids);
+  const still = new Set((await rows(`SELECT unit_id FROM answers WHERE event = ? AND answer <> 'no' AND unit_id IN (${some})`, event, ...ids)).map((a) => a.unit_id));
+  const open = (await rows(`SELECT unit_id, issue_key FROM tasks WHERE event = ? AND outcome IS NULL AND unit_id IN (${some})`, event, ...ids)).filter((t) => !still.has(t.unit_id));
+  const at = new Date().toISOString(), why = `Opened by mistake: ${recall} doesn't name the model ${model}, as was first answered.`;
+  for (const t of open) {
+    if (t.issue_key) await closeTask(asUser(), t.issue_key, done(why, by, at, zone));
+    await run("DELETE FROM tasks WHERE unit_id = ? AND event = ?", t.unit_id, event);
+  }
+  return { closed: open.map((t) => t.issue_key).filter(Boolean) };
 }
 
 /** A person's answer on a model's name: kept, and when it is yes, that model's units are asked about that recall now. */
