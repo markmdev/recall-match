@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const pause = (ms) => new Promise((done) => setTimeout(done, process.env.NODE_TEST_CONTEXT ? 0 : ms));
 const OWN = { id: "own", name: "Clinical engineering", units: 60 };
 const OWN_FIELDS = [["serial", "Serial No."], ["model", "Model name"], ["maker", "Manufacturer"], ["where", "Ward"], ["owner", "Department"], ["tag", "Asset number"]];
-export const site = { sample: [], issues: new Map(), next: 1, removed: [] };
+export const site = { sample: [], issues: new Map(), next: 1, removed: [], stuck: new Set() };
 const own = () => JSON.parse(readFileSync("./sample/hospital.json", "utf8")).units.slice(0, OWN.units).map((u, n) => ({ ...u, id: "own" + n, key: "CE-" + (n + 1) }));
 
 export const asApp = () => "app", asUser = () => "user";
@@ -27,5 +27,5 @@ export const removeProject = async (client, project) => { site.removed.push("pro
 export const serviceProjects = async () => [{ id: "7", key: "CE", name: "Clinical Engineering desk" }, { id: "8", key: "ITS", name: "IT Support" }];
 export const hasTask = async () => true;
 export const openTasks = async (client, project, tasks) => tasks.map((t) => { const key = project.key + "-" + site.next++; site.issues.set(key, { ...t, done: false }); return { id: key, key }; });
-export const closeTask = async (client, key) => { site.issues.get(key).done = true; return true; };
+export const closeTask = async (client, key) => { if (site.stuck.has(key)) return false; site.issues.get(key).done = true; return true; };
 export const states = async (client, keys) => Object.fromEntries(keys.map((key) => [key, { done: site.issues.get(key)?.done ?? false, status: "" }]));

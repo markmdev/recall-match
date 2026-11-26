@@ -114,7 +114,7 @@ resolver.define("links.decide", withRecalls(guarded(async ({ payload }) => {
 resolver.define("links.undo", withRecalls(guarded(async ({ payload }) => {
   const person = await rest(asUser(), "GET", "/rest/api/3/myself");
   const said = await undo({ maker: String(payload.maker), model: String(payload.model), recall: String(payload.recall) }, person.displayName, person.timeZone);
-  if (said.closed.length) await sendRecalls();
+  await sendRecalls();
   return said;
 })));
 resolver.define("recalls.mine", withRecalls(() => myRecalls()));
