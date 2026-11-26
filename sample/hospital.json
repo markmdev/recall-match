@@ -27,8 +27,8 @@
    "placed": {
     "recall": "Z-2207-2026",
     "event": "98914",
-    "expect": "no",
-    "how": "not on the list"
+    "expect": "check",
+    "how": "not on the list, but on Z-2208-2026, another line of the same notice"
    },
    "tag": "BME-20002"
   },
@@ -57,8 +57,8 @@
    "placed": {
     "recall": "Z-2207-2026",
     "event": "98914",
-    "expect": "no",
-    "how": "not on the list"
+    "expect": "check",
+    "how": "not on the list, but on Z-2208-2026, another line of the same notice"
    },
    "tag": "BME-20004"
   },

@@ -1,7 +1,7 @@
 // The recall's own words for an answer: where in its lot and serial text the unit is named, or the words that
 // leave it undecided, or the list it falls outside. A span of the text, so the screen can show the line and
 // highlight the unit in it.
-import { ALL, CONDITION, LABEL, NOTE, QUALIFIER, RANGE, bare, computable, has, inRange, norm, once, versionWords } from "./parse.js";
+import { ALL, CONDITION, DASH, LABEL, NOTE, PART, QUALIFIER, RANGE, bare, computable, dashRange, has, inRange, norm, once, versionWords } from "./parse.js";
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 const span = (kind, start, end) => ({ kind, start, end });
@@ -29,7 +29,7 @@ function listed(code, ident, from) {
   const i = norm(ident);
   const plain = new RegExp(`(?<![A-Za-z0-9])0*${escape(i)}(?![A-Za-z0-9])`, "giu");
   let m = firstFrom(code.matchAll(plain), from);
-  if (!m && bare(i).length >= 5) {
+  if (!m && bare(i).length >= 4) {
     const loose = new RegExp(`(?<![A-Za-z0-9])0*${[...bare(i)].map(escape).join("[^A-Za-z0-9\\s,;]?")}(?![A-Za-z0-9])`, "giu");
     m = firstFrom(code.matchAll(loose), from);
   }
@@ -43,7 +43,8 @@ function listed(code, ident, from) {
 const worded = (m) => ["to", "through", "thru"].includes(m[2].toLowerCase()) && /\d/u.test(m[1]) && /\d/u.test(m[3]);
 
 function ranges(code) {
-  return [...code.matchAll(RANGE)].filter(worded);
+  const dashed = [...code.matchAll(DASH)].filter((m) => dashRange(m[1], m[3]));
+  return [...code.matchAll(RANGE)].filter(worded).concat(dashed).sort((a, b) => a.index - b.index);
 }
 
 /** A range a model's reading gave, found again in the text. */
@@ -81,6 +82,7 @@ function toSentenceEnd(code, start, least) {
  *   elsewhere  the id, written under another product of the recall
  *   outside    a range of this model that the id is not in
  *   model      the model's name, where the text gives no list for it
+ *   part       the words saying the list holds a part's serials, not the device's
  */
 export function quote(recall, model, ident, answer, reading = null) {
   const { code } = recall, from = once(recall, "start of " + model, () => modelStart(code, model)), i = norm(ident);
@@ -102,6 +104,8 @@ export function quote(recall, model, ident, answer, reading = null) {
     return word ? span("all", word.index, word.index + 3) : null;
   }
   if (answer === "check") {
+    const part = once(recall, "part", () => PART.exec(code.slice(0, 5000)));
+    if (part) return span("part", part.index, toSentenceEnd(code, part.index, part.index + part[0].length));
     for (const p of mine(reading, model)) if (p.condition) {
       const at = find(code, p.condition, from) ?? find(code, p.condition.slice(0, 60), from);
       if (at) return span("condition", ...at);

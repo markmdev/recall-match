@@ -54,7 +54,8 @@ for (const g of recalled) {
       serial = near.slice(0, -digits.length) + String(Number(digits) + step * 7).padStart(digits.length, "0");
       if (!texts.some((t) => t.includes(serial)) && !units.some((u) => u.serial === serial)) break;
     }
-    add(g, where, serial, { ...about, expect: "no", how: "not on the list" });
+    const sibling = store.recalls.find((r) => r.event === recall.event && r.number !== g.recall && store.text(r.number).code.includes(serial));
+    add(g, where, serial, sibling ? { ...about, expect: "check", how: `not on the list, but on ${sibling.number}, another line of the same notice` } : { ...about, expect: "no", how: "not on the list" });
   });
 }
 for (const [type, maker, model, owner, count, shape, where] of others) {
