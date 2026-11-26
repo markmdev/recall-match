@@ -38,6 +38,7 @@ function Candidate({ l, busy, decide, undo, result, go }) {
         </div>
       )}
       {result?.problem && <p className="problem">{result.problem}</p>}
+      {result?.closed && <p className="note">Answer taken back.{result.closed.length > 0 && <> {count(result.closed.length, "task")} closed: {result.closed.join(", ")}.</>}</p>}
       {result?.answers?.length > 0 && (
         <p className="note">
           {count(result.answers.length, "unit")} checked against {l.recall.number}: {["yes", "check", "no"].map((a) => [a, result.answers.filter((x) => x.answer === a).length]).filter(([, n]) => n).map(([a, n]) => `${n} ${ANSWER[a].toLowerCase()}`).join(", ")}.
@@ -45,6 +46,20 @@ function Candidate({ l, busy, decide, undo, result, go }) {
           {" "}<Button appearance="subtle" spacing="compact" onClick={() => go("recall:" + l.recall.event)}>The recall</Button>
         </p>
       )}
+    </div>
+  );
+}
+
+/** Makers and models on the list that no recall can reach, and why. */
+function Unplaced({ rows, title, says }) {
+  if (!rows.length) return null;
+  return (
+    <div className="unplaced">
+      <h3>{title}</h3>
+      <p className="small">{says(count(rows.reduce((n, u) => n + u.units, 0), "unit"))}</p>
+      <ul>
+        {rows.map((u) => <li key={u.maker + "\u0001" + u.model}><b>{u.maker}</b> <span>{u.model}</span> <small>{count(u.units, "unit")}</small></li>)}
+      </ul>
     </div>
   );
 }
@@ -66,8 +81,8 @@ export function Names({ go }) {
   };
   const undo = async (l) => {
     setBusy(key(l) + "undo");
-    await call("links.undo", { maker: l.maker, model: l.model, recall: l.recall.number });
-    setSaid({ ...said, [key(l)]: undefined });
+    const answer = await call("links.undo", { maker: l.maker, model: l.model, recall: l.recall.number });
+    setSaid({ ...said, [key(l)]: answer });
     await reload();
     setBusy(null);
   };
@@ -97,15 +112,16 @@ export function Names({ go }) {
           </div>
         </article>
       ))}
-      {unplaced.length > 0 && (
-        <div className="unplaced">
-          <h3>Makers the app couldn't place</h3>
-          <p className="small">The app found no maker the FDA names in its recalls for these, so their {count(unplaced.reduce((n, u) => n + u.units, 0), "unit")} weren't checked against any recall. If the FDA knows a maker by a name the app doesn't, a recall could still name its units.</p>
-          <ul>
-            {unplaced.map((u) => <li key={u.maker + "\u0001" + u.model}><b>{u.maker}</b> <span>{u.model}</span> <small>{count(u.units, "unit")}</small></li>)}
-          </ul>
-        </div>
-      )}
+      <Unplaced
+        rows={unplaced.filter((u) => u.why !== "short")}
+        title="Makers the app couldn't place"
+        says={(units) => `The app found no maker the FDA names in its recalls for these, so their ${units} weren't checked against any recall. If the FDA knows a maker by a name the app doesn't, a recall could still name its units.`}
+      />
+      <Unplaced
+        rows={unplaced.filter((u) => u.why === "short")}
+        title="Names too short to look for"
+        says={(units) => `A name this short turns up inside too many others, so the app doesn't look for it, and their ${units} weren't checked against any recall. Write the model in full, the way its label does, and the next check looks for it.`}
+      />
     </section>
   );
 }
