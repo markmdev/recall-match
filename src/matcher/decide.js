@@ -6,17 +6,25 @@
 // is used, and code has already checked that every id in that reading is written in the text.
 import { bare, beside, computable, gtinOk, has, inRange, isDate, match, norm, once, parse, tokens, versioned } from "./parse.js";
 
+const names = (p, model) => (p.models ?? []).some((m) => has(String(m), model) || has(model, String(m)));
+
+export function productsFor(reading, recall, model, parsed) {
+  const products = reading.products;
+  const mine = products.filter((p) => names(p, model));
+  if (mine.length) return mine;
+  const codes = once(parsed, "codes beside " + model, () => new Set(parsed.blocks.filter((x) => has(x.text, model)).flatMap((x) => tokens(x.text)).concat(beside(recall.desc, model)).map(norm)));
+  const placed = products.filter((p) => (p.models ?? []).some((m) => codes.has(norm(String(m)))));
+  if (placed.length) return placed;
+  const unnamed = products.filter((p) => !(p.models ?? []).length);
+  return unnamed.length || products.length !== 1 ? unnamed : products;
+}
+
 /** The same question asked of a model's reading: { products: [{ models, all, ids, ranges, condition }], short }. */
 function matchReading(reading, recall, model, ident, parsed) {
   const products = reading.products;
-  let mine = products.filter((p) => (p.models ?? []).some((m) => has(String(m), model) || has(model, String(m))));
-  if (!mine.length) {
-    if (!has(recall.desc, model) && !has(recall.code, model)) return "no";
-    const codes = once(parsed, "codes beside " + model, () => new Set(parsed.blocks.filter((x) => has(x.text, model)).flatMap((x) => tokens(x.text)).concat(beside(recall.desc, model)).map(norm)));
-    mine = products.filter((p) => (p.models ?? []).some((m) => codes.has(norm(String(m)))));
-    if (!mine.length) mine = products.filter((p) => !(p.models ?? []).length);
-    if (!mine.length) return products.length === 1 ? matchReading({ ...reading, products: [{ ...products[0], models: [] }] }, recall, model, ident, parsed) : "check";
-  }
+  if (!products.some((p) => names(p, model)) && !has(recall.desc, model) && !has(recall.code, model)) return "no";
+  const mine = productsFor(reading, recall, model, parsed);
+  if (!mine.length) return "check";
   const i = norm(ident);
   const listed = (p) => (p.ids ?? []).some((x) => norm(x) === i);
   let out = "no";

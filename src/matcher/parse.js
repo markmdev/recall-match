@@ -66,7 +66,7 @@ export function tokens(text) {
 }
 
 export const shape = (t) => t.replace(/\d+/gu, "9").replace(/[A-Za-z]+/g, "A");
-const each = (t) => t.replace(/\d/gu, "9").replace(/[A-Za-z]/g, "A");
+export const each = (t) => t.replace(/\d/gu, "9").replace(/[A-Za-z]/g, "A");
 
 /** "0003-1533" or "CN63220-CN70093": two ids of one shape, the first below the second, with a dash and no spaces between. */
 export function dashRange(a, z) {
@@ -183,6 +183,8 @@ export function parse(code, desc = "") {
           if (knownUdis.has(t) && /(?:udi|gtin|(?<![\p{L}\p{N}_])di|each|case|ean)[^\p{L}\p{N}_]{0,6}$/iu.test(code.slice(Math.max(0, code.indexOf(t) - 30), code.indexOf(t)))) continue;
           const pair = /^([A-Z0-9]+)[-–]([A-Z0-9]+)$/iu.exec(t);
           if (pair && dashRange(pair[1], pair[2])) (PLURAL.test(label.trim()) ? b.ranges : b.maybe).push([pair[1].toUpperCase(), pair[2].toUpperCase()]);
+          const joined = /^([A-Z0-9]{5,})\.([A-Z0-9]{5,})$/iu.exec(t);
+          if (joined && each(joined[1]) === each(joined[2])) { add(joined[1]); add(joined[2]); }
           add(t);
         }
       }
@@ -297,8 +299,10 @@ function blocksOf(parsed, model) {
   return { mine };
 }
 
+export const blocksFor = (parsed, model) => once(parsed, "blocks of " + model, () => blocksOf(parsed, model));
+
 export function match(parsed, model, ident) {
-  const { blocks } = parsed, { mine, answer } = once(parsed, "blocks of " + model, () => blocksOf(parsed, model));
+  const { blocks } = parsed, { mine, answer } = blocksFor(parsed, model);
   if (answer) return answer;
   const i = norm(ident);
   let out = "no";
