@@ -38,9 +38,13 @@ export async function serviceProjects(client) {
 }
 
 /** Whether tasks can be opened in a project: it has the work type "Task". */
-export async function hasTask(client, project) {
-  const types = await rest(client, "GET", `/rest/api/3/issue/createmeta/${project.key}/issuetypes`);
-  return (types.issueTypes ?? types.values ?? []).some((t) => t.name === "Task");
+export async function canOpenTasks(client, project) {
+  const types = await rest(client, "GET", `/rest/api/3/issue/createmeta/${project.key}/issuetypes`).catch((error) => {
+    if (error.status === 404 || error.status === 403) return null;
+    throw error;
+  });
+  if (!types) return "not allowed";
+  return (types.issueTypes ?? types.values ?? []).some((t) => t.name === "Task") ? "yes" : "no task type";
 }
 
 const REQUEST_TYPE = "Device recall";

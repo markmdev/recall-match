@@ -26,7 +26,7 @@ export const fieldsOf = async () => [{ id: "name", name: "Name" }, ...OWN_FIELDS
 export const makeProject = async (client, name) => { await pause(900); return { id: "1", key: "RMD", name }; };
 export const removeProject = async (client, project) => { site.removed.push("project " + project.key); for (const key of [...site.issues.keys()]) if (key.startsWith(project.key + "-")) site.issues.delete(key); };
 export const serviceProjects = async () => [{ id: "7", key: "CE", name: "Clinical Engineering desk" }, { id: "8", key: "ITS", name: "IT Support" }];
-export const hasTask = async () => true;
+export const canOpenTasks = async () => "yes";
 export const addDepartments = async (client, project, names) => { site.departments = names; };
 export const setFields = async () => [];
 export const requestOf = async (client, key) => site.requests.get(key) ?? { words: key, objects: [] };
