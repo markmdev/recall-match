@@ -62,10 +62,11 @@ export async function deskOf(client, project) {
 
 /**
  * Opens a request of type "Device recall" for each task, then gives it its description, due date, labels and
- * priority, which a new request type doesn't take on the way in. tasks: [{ summary, description (ADF), due,
- * labels, recallClass }]. Returns [{ id, key } or null], in their order.
+ * priority, which a new request type doesn't take on the way in, and a link to its unit in Assets. tasks: [{ summary,
+ * description (ADF), due, labels, recallClass, unit: { id, title } }]. Returns [{ id, key } or null], in their order.
  */
 export async function openTasks(client, project, tasks) {
+  const { baseUrl } = await rest(client, "GET", "/rest/api/3/serverInfo");
   return each(tasks, 4, async (t) => {
     let made;
     try {
@@ -76,6 +77,8 @@ export async function openTasks(client, project, tasks) {
     }
     await rest(client, "PUT", `/rest/api/3/issue/${made.issueKey}`, { fields: { description: t.description, duedate: t.due, labels: t.labels, ...priorityOf(project, t.recallClass) } })
       .catch((error) => console.error("request", made.issueKey, "opened without its details", String(error.message ?? error).slice(0, 600)));
+    await rest(client, "POST", `/rest/api/3/issue/${made.issueKey}/remotelink`, { globalId: `recall-match-unit-${t.unit.id}`, object: { url: `${baseUrl}/jira/assets/object/${t.unit.id}`, title: t.unit.title, summary: "The unit in Assets" } })
+      .catch((error) => console.error("request", made.issueKey, "opened without its unit's link", String(error.message ?? error).slice(0, 600)));
     return { id: String(made.issueId), key: made.issueKey };
   });
 }
