@@ -35,7 +35,66 @@ modules:
   sql:
     - key: records
       engine: mysql
+  rovo:agent:
+    - key: recall-match-agent
+      name: Recall Match
+      description: Answers which of your hospital's units FDA device recalls name, with the recall's own line.
+      prompt: |
+        You answer questions about FDA medical device recalls and a hospital's equipment, using Recall Match's actions only.
+        Recall Match holds each recall against the hospital's equipment list in Assets, down to the serial number.
+        Each unit gets one of three answers: Affected (the recall's list names it), Look at this unit (the recall names the model but its list can't decide the unit), Not affected.
+        Always give the unit's ward and serial, its answer, and the recall's own line with where it is in the recall, as the action returns them. Give the task key and its due date when there is one.
+        Never decide an answer yourself, and never call a unit safe or affected beyond what the action says. When an action says something is missing, say so plainly.
+      conversationStarters:
+        - Which of our units are under a Class I recall?
+        - Is serial ASSH-0234 on recall Z-2207-2026? Show me the line.
+      actions:
+        - units-under-recall
+        - serial-on-recall
+  action:
+    - key: units-under-recall
+      name: Units under recall
+      function: rovo-under
+      actionVerb: GET
+      description: Lists the hospital's units that FDA recalls of one class name, with each unit's answer, the recall's line, and its task. Use it for questions like "which of our units are under a Class I recall?".
+      inputs:
+        recallClass:
+          title: Recall class
+          type: string
+          required: false
+          description: The FDA's class, I, II or III, or none for recalls not classed yet. Class I when the question doesn't say.
+    - key: serial-on-recall
+      name: Serial on a recall
+      function: rovo-serial
+      actionVerb: GET
+      description: Says whether one serial number is on one FDA recall, with the recall's own line and the serial marked in it. Use it for questions like "is serial X on recall Z?".
+      inputs:
+        serial:
+          title: Serial number
+          type: string
+          required: true
+          description: The unit's serial or lot number, as it is written on the unit or the equipment list.
+        recall:
+          title: Recall number
+          type: string
+          required: true
+          description: The FDA's recall number for the product line, such as Z-2207-2026.
+        model:
+          title: Model
+          type: string
+          required: false
+          description: The model as the recall writes it. Needed only when no unit on the equipment list has the serial.
+  rovo:mcp:
+    - key: recall-match-tools
+      name: Recall Match
+      tools:
+        - units-under-recall
+        - serial-on-recall
   function:
+    - key: rovo-under
+      handler: index.underRecall
+    - key: rovo-serial
+      handler: index.serialOnRecall
     - key: resolver
       handler: index.handler
     - key: jobs

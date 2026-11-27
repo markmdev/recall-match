@@ -169,6 +169,8 @@ export async function jobs(event) {
 
 export const connection = connectionChanged;
 
+export { serialOnRecall, underRecall } from "./app/rovo.js";
+
 /** Once a week, with nobody signed in. */
 export async function weekly() {
   if ((await kvs.get("setup"))?.ready) await start("week");

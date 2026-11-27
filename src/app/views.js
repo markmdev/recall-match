@@ -10,10 +10,10 @@ import { brief, recalls, textOf } from "./recalls.js";
 import { ORDER, unitOf } from "./run.js";
 import { fdaPage } from "./tasks.js";
 
-const parsed = (a) => ({ ...a, quote: a.quote ? JSON.parse(a.quote) : null });
+export const parsed = (a) => ({ ...a, quote: a.quote ? JSON.parse(a.quote) : null });
 
 /** Each unit's strongest answer for each recall the FDA posted: Map of "unit event" to its answer row. */
-function strongest(answers) {
+export function strongest(answers) {
   const out = new Map();
   for (const a of answers) {
     const key = a.unit_id + " " + a.event, had = out.get(key);
