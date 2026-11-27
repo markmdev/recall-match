@@ -1,12 +1,14 @@
 import { kvs } from "@forge/kvs";
-import { ask } from "../check/check.js";
+import { ask, elsewhere } from "../check/check.js";
 import { ANSWER, where, why } from "../check/words.js";
 import { rows } from "./db.js";
 import { brief, fresh, textOf } from "./recalls.js";
-import { unitOf } from "./run.js";
+import { ORDER, unitOf } from "./run.js";
 import { parsed, strongest } from "./views.js";
 
 const NO_LIST = "No equipment list is loaded in Recall Match yet, so no unit of yours has an answer. Load the sample hospital or check your own list in the app.";
+
+const WAITING = "Waiting for a person to confirm the model name";
 
 const line = (quote) => quote && { where: where(quote), text: quote.text, marked: quote.text.slice(quote.from, quote.to) };
 
@@ -41,18 +43,23 @@ export async function serialOnRecall(payload) {
   if ((await kvs.get("setup"))?.ready) {
     const units = (await rows("SELECT * FROM units WHERE UPPER(serial) = ?", serial.toUpperCase())).map(unitOf);
     if (units.length) {
-      const answers = await rows(`SELECT unit_id, recall, event, answer, quote FROM answers WHERE event = ? AND unit_id IN (${units.map(() => "?").join(", ")})`, recall.event, ...units.map((u) => u.id));
-      const best = new Map([...strongest(answers).values()].map(parsed).map((a) => [a.unit_id, a]));
+      const answers = (await rows(`SELECT unit_id, recall, event, answer, quote FROM answers WHERE event = ? AND unit_id IN (${units.map(() => "?").join(", ")})`, recall.event, ...units.map((u) => u.id))).map(parsed);
+      const linked = await rows("SELECT maker, model, state FROM links WHERE recall = ?", number);
       return {
         recall: brief(recall),
         units: units.map((u) => {
-          const a = best.get(u.id);
-          return { tag: u.tag, type: u.type, maker: u.maker, model: u.model, ward: u.where, answer: ANSWER[a?.answer ?? "unnamed"], says: a ? why(a.answer, a.quote, u.serial) : "This recall doesn't name the unit's model on your list.", line: line(a?.quote) };
+          const own = answers.filter((a) => a.unit_id === u.id && a.recall === number), other = [...strongest(answers.filter((a) => a.unit_id === u.id)).values()][0];
+          const a = [...strongest(own).values()][0], state = linked.find((l) => l.maker === u.maker && l.model === u.model)?.state;
+          const answer = a ? ANSWER[a.answer] : state === "asked" ? WAITING : ANSWER.unnamed;
+          const says = a ? why(a.answer, a.quote, u.serial) : state === "asked" ? `A person hasn't yet said whether "${u.model}" on your list is the model ${number} names. They say it in Recall Match, under Model names.` : "This recall doesn't name the unit's model on your list.";
+          const also = other && other.recall !== number && ORDER[other.answer] > (ORDER[a?.answer] ?? -1) ? { recall: other.recall, answer: ANSWER[other.answer], says: why(other.answer, other.quote, u.serial), line: line(other.quote && { ...other.quote, recall: other.quote.recall ?? other.recall }) } : undefined;
+          return { tag: u.tag, type: u.type, maker: u.maker, model: u.model, ward: u.where, answer, says, line: line(a?.quote), ...(also ? { alsoOn: also } : {}) };
         }),
       };
     }
   }
   if (!model) return { recall: brief(recall), said: `No unit on your list has serial ${serial}. Give the model as the recall writes it, and the app checks the serial against ${number}.` };
-  const [a] = ask(recall, await textOf(number), model, [{ serial }]);
+  const [first] = ask(recall, await textOf(number), model, [{ serial }]);
+  const a = first.answer === "no" ? await elsewhere(first, recall, store.recalls.filter((r) => r.event === recall.event), textOf) : first;
   return { recall: brief(recall), serial, model, answer: ANSWER[a.answer], says: why(a.answer, a.quote, serial), line: line(a.quote) };
 }

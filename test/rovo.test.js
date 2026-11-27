@@ -37,3 +37,22 @@ test("Rovo hears whether one serial is on one recall, from the list or from a mo
   assert.equal((await app.serialOnRecall({ serial: "A305BP8848", recall: "Z-3264-2026", model: "PRO+" })).answer, "Not affected");
   assert.match((await app.serialOnRecall({ serial: "A305BP8847", recall: "Z-3264-2026" })).said, /Give the model/);
 });
+
+test("Rovo hears that a model name waits for a person, not that the recall doesn't name it", async () => {
+  const { units } = await app.serialOnRecall({ serial: "HDJM79991", recall: "Z-2358-2026" });
+  assert.equal(units[0].answer, "Waiting for a person to confirm the model name");
+});
+
+test("Rovo hears the answer of the recall number it asked about, and another line of the same notice apart", async () => {
+  const [unit] = (await app.serialOnRecall({ serial: "ASSH-0234", recall: "Z-2208-2026" })).units;
+  assert.notEqual(unit.answer, "Affected");
+  assert.equal(unit.alsoOn.recall, "Z-2207-2026");
+  assert.equal(unit.alsoOn.answer, "Affected");
+  assert.match(unit.alsoOn.line.where, /Z-2207-2026/);
+});
+
+test("a serial off the list that another line of the same notice lists goes to a person", async () => {
+  const asked = await app.serialOnRecall({ serial: "ASSL-0354", recall: "Z-2207-2026", model: "Atlan A350" });
+  assert.equal(asked.answer, "Look at this unit");
+  assert.match(asked.line.where, /Z-2208-2026/);
+});
