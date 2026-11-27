@@ -45,11 +45,6 @@ export async function hasTask(client, project) {
 
 const REQUEST_TYPE = "Device recall";
 
-/**
- * Readies a service project for the app's requests, as the admin who chose it: the request type "Device recall"
- * (added when the project has none), and the project's priority for each class of recall.
- * Returns { serviceDeskId, requestTypeId, priorities: { I, II, III, none } }, each priority an id or absent.
- */
 export async function deskOf(client, project) {
   const { id: serviceDeskId } = await rest(client, "GET", `/rest/servicedeskapi/servicedesk/projectId:${project.id}`);
   const types = await rest(client, "GET", `/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype?searchQuery=${encodeURIComponent(REQUEST_TYPE)}`);

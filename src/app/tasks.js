@@ -11,10 +11,8 @@ export const fdaPage = (recall) => `https://www.accessdata.fda.gov/scripts/cdrh/
 export const daysFor = (recallClass) => (recallClass === "I" ? 7 : 30);
 export const dueOn = (recallClass, from = new Date()) => new Date(from.getTime() + daysFor(recallClass) * 86400000).toISOString().slice(0, 10);
 
-/** The priority a recall's tasks take, by its class, where the project has a priority of that name. */
 export const PRIORITY = { I: "Critical", II: "High", III: "Medium", none: "High" };
 
-/** The project's priority for a recall of this class, as Jira's field takes it, or nothing. */
 export const priorityOf = (project, recallClass) => {
   const id = project.desk?.priorities?.[recallClass ?? "none"];
   return id ? { priority: { id } } : {};
