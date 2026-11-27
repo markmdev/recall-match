@@ -13,8 +13,8 @@ export function Ward() {
   if (failed) {
     return (
       <div className="ward">
-        <SectionMessage appearance="warning" title="Recall Match couldn't check the units this request names." actions={[<SectionMessageAction key="again" onClick={again}>Check again</SectionMessageAction>]}>
-          <p>Until it has, ask Clinical Engineering before you use one of them.</p>
+        <SectionMessage appearance="warning" title="Recall Match couldn't check this request for recalled units." actions={[<SectionMessageAction key="again" onClick={again}>Check again</SectionMessageAction>]}>
+          <p>Until it can, ask Clinical Engineering before you use a unit this request is about.</p>
         </SectionMessage>
       </div>
     );
