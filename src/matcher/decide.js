@@ -35,7 +35,7 @@ function matchReading(reading, recall, model, ident, parsed) {
     const ranges = read.filter(([a, z]) => once(recall, "written range " + a + " " + z, () => between(recall.code, a, z)));
     if (read.some(([a, z]) => !ranges.some(([b, y]) => a === b && z === y) && (norm(a) === i || norm(z) === i))) return p.condition ? "check" : "yes";
     if (ranges.some(([a, z]) => inRange(i, a, z))) return p.condition ? "check" : "yes";
-    if (ranges.some(([a, z]) => !computable(a, z)) || read.some(([a, z]) => inRange(i, a, z))) out = "check";
+    if (read.some(([a, z]) => !computable(a, z) || inRange(i, a, z))) out = "check";
     if (p.all && !p.condition && !versioned(recall.desc) && ALL_WORD.test(recall.code)) return "yes";
     if (p.condition || p.all || !((p.ids ?? []).length || ranges.length || read.length)) out = "check";
   }

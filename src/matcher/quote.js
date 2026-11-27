@@ -221,7 +221,7 @@ function noun(recall, at) {
   return lo && labels[lo - 1][1] ? "Lot" : "Serial";
 }
 
-const LIMIT = /(≤|<=|=<|≥|>=|=>|<|>|(?:less|lower|greater|higher) than(?: or equal to)?)\s*:?\s*(\d[\d,]*)(?![\d,]*[A-Za-z])/giu;
+const LIMIT = /(≤|<=|=<|≥|>=|=>|<|>|(?:less|lower|greater|higher) than(?: or equal to)?)\s*:?\s*(\d[\d,]*)(?![\d,]*(?:[A-Za-z]|[.\-/][A-Za-z0-9]))/giu;
 const OPS = { "≤": "<=", "<=": "<=", "=<": "<=", "≥": ">=", ">=": ">=", "=>": ">=", "<": "<", ">": ">" };
 
 function limitsIn(text) {
