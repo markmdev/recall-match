@@ -37,8 +37,9 @@ export async function underRecall(payload) {
   }
   const waiting = [...pending.values()], w = waiting.length;
   const [one, many] = wanted === "NONE" ? ["recall the FDA hasn't classed yet", "recalls the FDA hasn't classed yet"] : [`Class ${wanted} recall`, `Class ${wanted} recalls`];
-  const found = on === 0 ? (w ? `No unit of yours is known to be on a ${one}.` : `None of your units is on a ${one}.`) : `${on === 1 ? "1 of your units is" : `${on} of your units are`} on ${recalls.length === 1 ? `a ${one}` : `${recalls.length} ${many}`}.`;
-  const open = w ? ` ${w === 1 ? "1 more unit waits" : `${w} more units wait`} for a person to confirm that ${w === 1 ? "its" : "their"} model is the one a ${one} names.` : "";
+  const found = on === 0 ? (w ? `None of your units is known to be on a ${one} yet.` : `None of your units is on a ${one}.`) : `${on === 1 ? "1 of your units is" : `${on} of your units are`} on ${recalls.length === 1 ? `a ${one}` : `${recalls.length} ${many}`}.`;
+  const more = on ? " more" : "";
+  const open = w ? ` ${w === 1 ? `1${more} unit waits` : `${w}${more} units wait`} for a Jira admin to confirm, under Model names in Recall Match, that ${w === 1 ? "its" : "their"} model is the one a ${one} names.` : "";
   return { said: found + open, recalls, waiting };
 }
 
