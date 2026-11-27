@@ -49,3 +49,7 @@ test("no arithmetic on a limit that is only the start of a longer code", () => {
   assert.equal(made("Example Pump", "Model: Example Pump\nSerial numbers < 123/456", "Example Pump", "1234"), undefined);
   assert.equal(made("Example Pump", "Model: Example Pump\nSerial numbers < 123-ABC", "Example Pump", "1234"), undefined);
 });
+
+test("no arithmetic when the recall's condition says more than the limit", () => {
+  assert.equal(made("Example Pump", "Model: Example Pump\nSerial numbers < 5000, except those ending in 123", "Example Pump", "1123"), undefined);
+});

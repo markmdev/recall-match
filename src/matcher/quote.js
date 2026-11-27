@@ -157,7 +157,7 @@ function limitsIn(text) {
   return [...text.matchAll(LIMIT)].map((m) => {
     const word = m[1].toLowerCase();
     const op = OPS[word] ?? `${/^(?:less|lower)/.test(word) ? "<" : ">"}${word.endsWith("equal to") ? "=" : ""}`;
-    return { op, value: m[2].replace(/,/g, ""), at: m.index };
+    return { op, value: m[2].replace(/,/g, ""), at: m.index, end: m.index + m[0].length };
   });
 }
 
@@ -167,8 +167,8 @@ const same = (a, b) => a.op === b.op && a.value === b.value;
 
 function limited(found, code, model, ident, parsed) {
   if (found?.kind !== "condition" || found.in || !/^\d+$/.test(ident.trim())) return found;
-  const said = limitsIn(code.slice(found.start, found.end));
-  if (said.length !== 1) return found;
+  const condition = code.slice(found.start, found.end), said = limitsIn(condition);
+  if (said.length !== 1 || /[\p{L}\p{N}]/u.test(condition.slice(said[0].end))) return found;
   const [{ op, value, at }] = said, lead = code.slice(Math.max(code.lastIndexOf("\n", found.start - 1) + 1, found.start - 80), found.start + at);
   if (!/serial|s\/n/iu.test(lead) || /(?<![A-Za-z])not\s*$/iu.test(lead)) return found;
   const own = (blocksFor(parsed, model).mine ?? []).flatMap((x) => limitsIn(x.text));
