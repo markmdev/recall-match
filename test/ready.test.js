@@ -161,6 +161,7 @@ test("a unit taken off the list keeps its task on the recall's page, so the reca
   await useOwn();
   const shown = (await call("recall.page", { event: recall.event })).units.find((u) => u.unit.id === gone.unit.id);
   assert.deepEqual([shown.answer, shown.task.key, shown.unit.serial, shown.unit.tag], ["gone", gone.task.key, gone.unit.serial, gone.unit.tag]);
+  assert.equal((await call("recalls.mine")).find((r) => r.event === recall.event).none, 1);
   assert.equal((await closeAll(recall.event)).problem, undefined);
   const [saved] = (await call("records")).filter((r) => r.event === recall.event);
   const kept = (await call("record", { event: saved.event, at: saved.at })).units.find((u) => u.unit.id === gone.unit.id);
