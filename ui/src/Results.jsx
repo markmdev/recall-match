@@ -31,9 +31,9 @@ function Week({ week, ai, onDone }) {
       <h3>This week's check</h3>
       {week ? (
         <p>
-          Last run {date(week.at)}. {week.lines === 0 ? "No new recall: the FDA has posted none that the app didn't already have." : `The FDA posted ${count(week.events, "recall")} (${count(week.lines, "product line")}) that the app didn't have yet.`}
+          Last run {date(week.at)}. {week.lines === 0 ? "The FDA has posted no recall the app didn't already have." : `The FDA posted ${count(week.events, "recall")} (${count(week.lines, "product line")}) that the app didn't have yet.`}
           {week.named !== undefined && <>{week.lines > 0 && (week.named === 0 ? " None of them names a model you own." : ` ${week.named} of them name${week.named === 1 ? "s" : ""} a model you own.`)}{" "}{week.opened === 0 ? "No new task was needed." : `${count(week.opened, "new task")} opened.`}</>}
-          {week.classed > 0 && ` The FDA also gave its class to ${count(week.classed, "recall line")} it had posted without one${week.moved ? `, and ${count(week.moved, "open task")} got the shorter Class I date` : ""}.`}
+          {week.classed > 0 && ` The FDA also set the class (I, II or III) of ${count(week.classed, "recall line")} it had posted without one${week.moved ? `, and ${count(week.moved, "open task")} got the shorter Class I date` : ""}.`}
         </p>
       ) : <p>Once a week the app asks the FDA for the recalls it posted since, reads your list in Assets again, and opens a task for each unit a recall names. It hasn't run yet on this site.</p>}
       {week?.hard > 0 && (
