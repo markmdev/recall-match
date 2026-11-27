@@ -2,7 +2,7 @@
 import { kvs } from "@forge/kvs";
 import { readFileSync } from "node:fs";
 import { unplaced } from "../check/check.js";
-import { rows } from "./db.js";
+import { listKey, offList, rows } from "./db.js";
 import { asApp } from "./http.js";
 import { states } from "./jira.js";
 import { LIMIT_USD, used } from "./reader.js";
@@ -49,10 +49,16 @@ function sampleResult(units, answers, links) {
   return { tally, differ };
 }
 
+async function unitsBy(units) {
+  const setup = await kvs.get("setup"), out = new Map(units.map((u) => [u.id, unitOf(u)]));
+  if (setup?.list) for (const u of await offList(listKey(setup.list))) if (!out.has(u.id)) out.set(u.id, { ...unitOf(u), gone: true });
+  return { of: (id) => out.get(id) ?? { id, gone: true }, answer: (id, answer) => (!out.has(id) || out.get(id).gone ? "gone" : answer) };
+}
+
 const CLASS_RANK = { I: 0, II: 1, III: 2 };
 
 async function firstThings(units, answers, tasks) {
-  const store = recalls(), unit = new Map(units.map((u) => [u.id, unitOf(u)]));
+  const store = recalls(), unit = await unitsBy(units);
   const task = new Map(tasks.map((t) => [t.unit_id + " " + t.event, t]));
   const events = new Map();
   for (const a of [...standing(answers, tasks).values()].map(parsed)) {
@@ -60,7 +66,7 @@ async function firstThings(units, answers, tasks) {
     e[a.answer]++;
     e.numbers.add(a.recall);
     const t = task.get(a.unit_id + " " + a.event);
-    if ((a.answer !== "no" || t) && !t?.outcome) e.units.push({ unit: unit.get(a.unit_id) ?? { id: a.unit_id, gone: true }, answer: unit.has(a.unit_id) ? a.answer : "gone", recall: a.recall, quote: a.quote, task: t ? { key: t.issue_key, due: t.due } : null });
+    if ((a.answer !== "no" || t) && !t?.outcome) e.units.push({ unit: unit.of(a.unit_id), answer: unit.answer(a.unit_id, a.answer), recall: a.recall, quote: a.quote, task: t ? { key: t.issue_key, due: t.due } : null });
     events.set(a.event, e);
   }
   const rank = { yes: 0, check: 1 };
@@ -145,7 +151,7 @@ export async function recallPage(event, { live = true } = {}) {
     rows("SELECT * FROM answers WHERE event = ?", event), rows("SELECT * FROM tasks WHERE event = ?", event), rows("SELECT * FROM units"), rows("SELECT * FROM closed WHERE event = ?", event),
   ]);
   if (!answers.length && !tasks.length) return null;
-  const store = recalls(), unit = new Map(units.map((u) => [u.id, unitOf(u)])), task = new Map(tasks.map((t) => [t.unit_id, t]));
+  const store = recalls(), unit = await unitsBy(units), task = new Map(tasks.map((t) => [t.unit_id, t]));
   const open = tasks.filter((t) => !t.outcome && t.issue_key).map((t) => t.issue_key);
   const inJira = live && open.length ? await states(asApp(), open).catch(() => ({})) : {};
   const numbers = [...new Set([...answers, ...tasks].map((a) => a.recall))].sort(), first = store.get(numbers[0]);
@@ -156,7 +162,7 @@ export async function recallPage(event, { live = true } = {}) {
     closed: closed[0] ?? null,
     units: [...standing(answers, tasks).values()].map(parsed).map((a) => {
       const t = task.get(a.unit_id);
-      return { unit: unit.get(a.unit_id) ?? { id: a.unit_id, gone: true }, answer: unit.has(a.unit_id) ? a.answer : "gone", recall: a.recall, quote: a.quote,
+      return { unit: unit.of(a.unit_id), answer: unit.answer(a.unit_id, a.answer), recall: a.recall, quote: a.quote,
         task: t ? { key: t.issue_key, due: t.due, opened: t.opened_at, outcome: t.outcome, note: t.note, by: t.closed_by, at: t.closed_at, doneInJira: Boolean(inJira[t.issue_key]?.done) } : null };
     }).sort((a, b) => rank[a.answer] - rank[b.answer] || (a.unit.where < b.unit.where ? -1 : 1)),
   };

@@ -2,7 +2,7 @@
 import { kvs } from "@forge/kvs";
 import { check, linkKey } from "../check/check.js";
 import { readUnits } from "./assets.js";
-import { put, rows, run } from "./db.js";
+import { listKey, onListAgain, put, rememberUnits, rows, run } from "./db.js";
 import { asApp, asUser } from "./http.js";
 import { closeTask, openTasks } from "./jira.js";
 import { fresh, recalls, textOf } from "./recalls.js";
@@ -15,9 +15,11 @@ export const unitOf = (row) => ({ id: row.id, key: row.object_key, tag: row.tag,
 
 /** Reads the equipment list from Assets again and keeps it. Returns its units. */
 export async function readList(setup) {
-  const units = await readUnits(asApp(), setup.list);
+  const units = await readUnits(asApp(), setup.list), list = listKey(setup.list);
+  await rememberUnits(list);
   await run("DELETE FROM units");
   await put("units", UNIT, units.map((u) => [u.id, u.key, u.tag, u.type, u.maker, u.model, u.serial, u.where, u.owner]));
+  await onListAgain(list);
   return units;
 }
 
