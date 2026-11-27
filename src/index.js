@@ -156,7 +156,7 @@ resolver.define("records", async () => {
   if (!(await kvs.get("schema"))) return [];
   return (await rows("SELECT event, closed_at, closed_by, list, body FROM records ORDER BY closed_at DESC")).map((r) => {
     const { lines, firm, class: recallClass, posted, units } = JSON.parse(r.body);
-    return { event: r.event, at: r.closed_at, by: r.closed_by, list: r.list, numbers: lines.map((l) => l.number), firm, class: recallClass, posted, units: units.filter((u) => u.task).length };
+    return { event: r.event, at: r.closed_at, by: r.closed_by, list: r.list, numbers: lines.map((l) => l.number), firm, product: lines[0]?.product, class: recallClass, posted, units: units.filter((u) => u.task).length };
   });
 });
 resolver.define("record", async ({ payload }) => {

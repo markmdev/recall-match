@@ -88,7 +88,7 @@ export async function bringNew(until, report, today = new Date()) {
   const classes = new Map(enforcement.map((e) => [e.recall_number, classOf(e)]));
 
   const news = records.filter((r) => r.product_res_number && !store.get(r.product_res_number));
-  if (news.length) await report(`Keeping ${news.length === 1 ? "the recall line" : `the ${news.length.toLocaleString("en-US")} recall lines`} the FDA posted since`);
+  if (news.length) await report(`Saving ${news.length === 1 ? "the recall line" : `the ${news.length.toLocaleString("en-US")} recall lines`} the FDA posted since the last check`);
   const lines = [];
   for (const r of news) {
     const code = r.code_info ?? "", made = line(r, classes.get(r.product_res_number), { hard: parse(code, r.product_description ?? "").flags.length > 0, read: false });
