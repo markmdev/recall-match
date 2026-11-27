@@ -8,12 +8,13 @@ import { EXAMPLES, catchOut, recallForForm } from "./app/catch.js";
 import { empty, ready, rows, run } from "./app/db.js";
 import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
 import { asApp, asUser, rest } from "./app/http.js";
-import { addDepartments, closeTask, deskOf, hasTask, makeProject, removeProject, serviceProjects } from "./app/jira.js";
+import { addDepartments, closeTask, deskOf, hasTask, makeProject, removeProject, requestOf, serviceProjects } from "./app/jira.js";
 import { fresh, recalls, search } from "./app/recalls.js";
 import { decide, runCheck, runWeek, undo } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
 import { done } from "./app/tasks.js";
 import { looseLinks, myRecalls, recallPage, results } from "./app/views.js";
+import { ward } from "./app/ward.js";
 
 const resolver = new Resolver();
 const queue = new Queue({ key: "jobs" });
@@ -187,6 +188,10 @@ resolver.define("record", async ({ payload }) => {
 });
 
 export const handler = resolver.getDefinitions();
+
+const help = new Resolver();
+help.define("ward", async ({ context }) => ward(await requestOf(asApp(), String(context.extension.request.key))));
+export const portal = help.getDefinitions();
 
 /** The queue's consumer: the sample's units into Assets, the check, and the weekly check. */
 export async function jobs(event) {

@@ -6,14 +6,14 @@ import "./hooks.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 process.chdir(root);
-const { handler } = await import(pathToFileURL(root + "src/index.js").href);
+const { handler, portal } = await import(pathToFileURL(root + "src/index.js").href);
 
 createServer(async (request, response) => {
   let body = "";
   for await (const piece of request) body += piece;
   const { name, payload } = JSON.parse(body || "{}");
   try {
-    const answer = await handler[name]({ payload: payload ?? {}, context: { accountId: "dev" } });
+    const answer = name === "ward" ? await portal.ward({ payload: {}, context: { accountId: "dev", extension: { request: { key: payload.request } } } }) : await handler[name]({ payload: payload ?? {}, context: { accountId: "dev" } });
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify(answer ?? null));
   } catch (error) {
