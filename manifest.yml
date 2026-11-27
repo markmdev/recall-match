@@ -137,6 +137,13 @@ permissions:
         - address: api.fda.gov
         - address: recall-match-ledger.markmorgan-dev.workers.dev
 app:
+  rovo:
+    tag: recall
+    description: FDA device recalls held against a hospital's equipment list, down to the serial.
+    keywords:
+      - device-recalls
+      - fda
+      - equipment
   runtime:
     name: nodejs24.x
     memoryMB: 1024
