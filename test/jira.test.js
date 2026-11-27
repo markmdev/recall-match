@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { rest } = await import("../src/app/http.js");
-const { openTasks } = await import("../src/app/jira.js");
+const { deskOf, openTasks } = await import("../src/app/jira.js");
 
 const answer = (status, body = "", headers = {}) => ({ status, text: async () => (typeof body === "string" ? body : JSON.stringify(body)), headers: { get: (name) => headers[name.toLowerCase()] ?? null } });
 const jira = (respond) => {
@@ -68,4 +68,34 @@ test("a recall now classed I moves its request's due date even where the project
   const client = site(["description", "labels", "duedate", "components"]);
   assert.deepEqual(await setFields(client, "RM-1", { priority: { id: "1" }, duedate: "2026-12-04" }), ["priority"]);
   assert.deepEqual(client.calls.at(-1).body, { fields: { duedate: "2026-12-04" } });
+});
+
+test("a project whose tasks must have a description gets each request opened with it", async () => {
+  const strict = { ...project, desk: { ...project.desk, needs: ["description"] } };
+  const client = jira((call) => {
+    if (call.path === "/rest/api/3/serverInfo") return answer(200, { baseUrl: "https://example.atlassian.net" });
+    if (call.path === "/rest/api/3/project/RM/components") return answer(200, []);
+    if (call.path === "/rest/servicedeskapi/request") return call.body.requestFieldValues.description ? answer(201, { issueId: "10001", issueKey: "RM-1" }) : answer(400, { errorMessage: "Description is required." });
+    return call.method === "PUT" ? answer(204) : answer(201, { id: 1 });
+  });
+  assert.deepEqual(await openTasks(client, strict, [task("NICU")]), [{ id: "10001", key: "RM-1" }]);
+  const opened = client.calls.find((c) => c.path === "/rest/servicedeskapi/request").body;
+  assert.equal(opened.isAdfRequest, true);
+  assert.deepEqual(opened.requestFieldValues.description, task("NICU").description);
+});
+
+test("the desk says which of its required fields the app fills on the way in and which it can't fill", async () => {
+  const client = jira((call) => {
+    if (call.path.startsWith("/rest/servicedeskapi/servicedesk/projectId:")) return answer(200, { id: 4 });
+    if (call.path.startsWith("/rest/servicedeskapi/servicedesk/4/requesttype?")) return answer(200, { values: [{ id: 51, name: "Device recall" }] });
+    if (call.path === "/rest/servicedeskapi/servicedesk/4/requesttype/51/field") return answer(200, { requestTypeFields: [
+      { fieldId: "summary", name: "Summary", required: true }, { fieldId: "description", name: "Description", required: true },
+      { fieldId: "customfield_10050", name: "Ward", required: true }, { fieldId: "duedate", name: "Due date", required: false },
+    ] });
+    if (call.path.startsWith("/rest/api/3/priority/search")) return answer(200, { values: [{ id: "1", name: "Critical" }] });
+    return answer(404);
+  });
+  const desk = await deskOf(client, { id: "10002", key: "RM" });
+  assert.deepEqual(desk.needs, ["description"]);
+  assert.deepEqual(desk.lacks, ["Ward"]);
 });

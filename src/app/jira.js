@@ -55,29 +55,37 @@ export async function deskOf(client, project) {
       issueTypeId: task.id, name: REQUEST_TYPE, description: "A unit on your equipment list that an FDA recall names, opened by Recall Match.", helpText: "Recall Match opens these. Close each with what was done with the unit.",
     }, { "X-ExperimentalApi": "opt-in" });
   }
+  const { requestTypeFields } = await rest(client, "GET", `/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype/${type.id}/field`);
+  const required = requestTypeFields.filter((f) => f.required && f.fieldId !== "summary");
   const { values } = await rest(client, "GET", `/rest/api/3/priority/search?projectId=${project.id}&maxResults=100`);
   const named = new Map(values.map((p) => [p.name, p.id]));
-  return { serviceDeskId: String(serviceDeskId), requestTypeId: String(type.id), priorities: Object.fromEntries(Object.entries(PRIORITY).filter(([, name]) => named.has(name)).map(([c, name]) => [c, named.get(name)])) };
+  return {
+    serviceDeskId: String(serviceDeskId), requestTypeId: String(type.id), priorities: Object.fromEntries(Object.entries(PRIORITY).filter(([, name]) => named.has(name)).map(([c, name]) => [c, named.get(name)])),
+    needs: required.filter((f) => FILLED.includes(f.fieldId)).map((f) => f.fieldId), lacks: required.filter((f) => !FILLED.includes(f.fieldId)).map((f) => f.name),
+  };
 }
 
+const FILLED = ["description", "duedate", "labels", "priority", "components"];
+
 /**
- * Opens a request of type "Device recall" for each task, then gives it its description, due date, labels, priority
- * and its unit's department where the project has a component of that name, which a new request type doesn't take
- * on the way in, and a link to its unit in Assets. tasks: [{ summary, description (ADF), due, labels, recallClass,
+ * Opens a request of type "Device recall" for each task, with the fields its project requires, then gives it its
+ * description, due date, labels, priority and its unit's department where the project has a component of that name,
+ * which a new request type doesn't take on the way in, and a link to its unit in Assets. tasks: [{ summary, description (ADF), due, labels, recallClass,
  * owner, unit: { id, title } }]. Returns [{ id, key } or null], in their order.
  */
 export async function openTasks(client, project, tasks) {
   const { baseUrl } = await rest(client, "GET", "/rest/api/3/serverInfo");
   const departments = new Set((await rest(client, "GET", `/rest/api/3/project/${project.key}/components`)).map((c) => c.name));
   return each(tasks, 4, async (t) => {
+    const fields = { description: t.description, duedate: t.due, labels: t.labels, ...priorityOf(project, t.recallClass), ...(departments.has(t.owner) ? { components: [{ name: t.owner }] } : {}) };
+    const needed = Object.fromEntries((project.desk.needs ?? []).filter((name) => name in fields).map((name) => [name, fields[name]]));
     let made;
     try {
-      made = await rest(client, "POST", "/rest/servicedeskapi/request", { serviceDeskId: project.desk.serviceDeskId, requestTypeId: project.desk.requestTypeId, requestFieldValues: { summary: t.summary.slice(0, 250) } });
+      made = await rest(client, "POST", "/rest/servicedeskapi/request", { serviceDeskId: project.desk.serviceDeskId, requestTypeId: project.desk.requestTypeId, requestFieldValues: { summary: t.summary.slice(0, 250), ...needed }, ...("description" in needed ? { isAdfRequest: true } : {}) });
     } catch (error) {
       console.error("request not opened", String(error.message ?? error).slice(0, 600));
       return null;
     }
-    const fields = { description: t.description, duedate: t.due, labels: t.labels, ...priorityOf(project, t.recallClass), ...(departments.has(t.owner) ? { components: [{ name: t.owner }] } : {}) };
     await setFields(client, made.issueKey, fields).catch((error) => console.error("request", made.issueKey, "opened without its details", String(error.message ?? error).slice(0, 600)));
     await rest(client, "POST", `/rest/api/3/issue/${made.issueKey}/remotelink`, { globalId: `recall-match-unit-${t.unit.id}`, object: { url: `${baseUrl}/jira/assets/object/${t.unit.id}`, title: t.unit.title, summary: "The unit in Assets" } })
       .catch((error) => console.error("request", made.issueKey, "opened without its unit's link", String(error.message ?? error).slice(0, 600)));
