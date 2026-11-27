@@ -150,7 +150,7 @@ function undecided(recall, model, ident, reading, from, written) {
   return named ? span("model", named.index, named.index + named[0].length) : null;
 }
 
-const LIMIT = /(≤|<=|=<|≥|>=|=>|<|>|(?:less|lower|greater|higher) than(?: or equal to)?)\s*:?\s*(\d[\d,]*)(?![\d,]*[A-Za-z])/giu;
+const LIMIT = /(≤|<=|=<|≥|>=|=>|<|>|(?:less|lower|greater|higher) than(?: or equal to)?)\s*:?\s*(\d[\d,]*)(?![\d,]*(?:[A-Za-z]|[.\-/][A-Za-z0-9]))/giu;
 const OPS = { "≤": "<=", "<=": "<=", "=<": "<=", "≥": ">=", ">=": ">=", "=>": ">=", "<": "<", ">": ">" };
 
 function limitsIn(text) {

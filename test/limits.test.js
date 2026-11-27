@@ -44,3 +44,8 @@ test("no arithmetic on a limit the recall negates", () => {
 test("no arithmetic from another product's limit when the model is named only beside its catalog number", () => {
   assert.equal(made("Example Pump, catalog 1002; Other Pump, catalog 1001", "Model: 1001\nSerial numbers < 100\nModel: 1002\nSerial numbers < 200", "Example Pump", "150"), undefined);
 });
+
+test("no arithmetic on a limit that is only the start of a longer code", () => {
+  assert.equal(made("Example Pump", "Model: Example Pump\nSerial numbers < 123/456", "Example Pump", "1234"), undefined);
+  assert.equal(made("Example Pump", "Model: Example Pump\nSerial numbers < 123-ABC", "Example Pump", "1234"), undefined);
+});
