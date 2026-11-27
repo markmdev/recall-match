@@ -7,11 +7,12 @@ import { RecallClass, count, date } from "./parts.jsx";
 
 /** The names the hospital's list writes differently from the FDA: a person says once which are the same model. */
 export function Names({ go }) {
-  const [links, error, reload] = useCall("links");
+  const [data, error, reload] = useCall("links");
   const [busy, setBusy] = useState(null);
   const [said, setSaid] = useState({});
   if (error) return <p className="problem">{error}</p>;
-  if (!links) return <Spinner />;
+  if (!data) return <Spinner />;
+  const { links } = data;
   const key = (l) => [l.maker, l.model, l.recall.number].join("|");
   const decide = async (l, yes) => {
     setBusy(key(l) + yes);

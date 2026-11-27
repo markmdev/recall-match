@@ -1389,6 +1389,12 @@
    "serial": "HDJM79991",
    "where": "NICU, bay 4",
    "owner": "NICU",
+   "placed": {
+    "recall": "Z-2358-2026",
+    "event": "99036",
+    "expect": "check",
+    "how": "the recall lists the serials of a part fitted to it, not its own"
+   },
    "tag": "BME-20131"
   },
   {
@@ -1398,6 +1404,12 @@
    "serial": "HDJW41585",
    "where": "NICU, bay 4",
    "owner": "NICU",
+   "placed": {
+    "recall": "Z-2358-2026",
+    "event": "99036",
+    "expect": "check",
+    "how": "the recall lists the serials of a part fitted to it, not its own"
+   },
    "tag": "BME-20132"
   },
   {
@@ -1407,6 +1419,12 @@
    "serial": "HDJP49517",
    "where": "NICU, bay 5",
    "owner": "NICU",
+   "placed": {
+    "recall": "Z-2358-2026",
+    "event": "99036",
+    "expect": "check",
+    "how": "the recall lists the serials of a part fitted to it, not its own"
+   },
    "tag": "BME-20133"
   },
   {
@@ -1416,6 +1434,12 @@
    "serial": "HDJP21451",
    "where": "NICU, bay 8",
    "owner": "NICU",
+   "placed": {
+    "recall": "Z-2358-2026",
+    "event": "99036",
+    "expect": "check",
+    "how": "the recall lists the serials of a part fitted to it, not its own"
+   },
    "tag": "BME-20134"
   },
   {

@@ -46,7 +46,10 @@ export async function sendRecalls() {
   if (!connection) return null;
   await fresh();
   const sent = (await kvs.get("graph"))?.sent ?? {}, now = new Date(), changed = [];
-  for (const { event } of await myRecalls()) {
+  const events = await myRecalls(), gone = Object.keys(sent).filter((event) => !events.some((e) => e.event === event));
+  for (let n = 0; n < gone.length; n += 100) await graph.deleteObjectsByExternalId({ objectType: TYPE, externalIds: gone.slice(n, n + 100).map(id), connectionId: connection.connectionId });
+  for (const event of gone) delete sent[event];
+  for (const { event } of events) {
     const made = document(await recallPage(event, { live: false })), mark = createHash("sha1").update(JSON.stringify(made)).digest("hex");
     if (sent[event] === mark) continue;
     sent[event] = mark;
@@ -59,7 +62,7 @@ export async function sendRecalls() {
     if (answer.results?.rejected?.length) console.error("documents the graph refused", JSON.stringify(answer.results.rejected).slice(0, 800));
     refused += answer.results?.rejected?.length ?? 0;
   }
-  const state = { at: changed.length ? now.toISOString() : (await kvs.get("graph"))?.at, sent, refused };
+  const state = { at: changed.length || gone.length ? now.toISOString() : (await kvs.get("graph"))?.at, sent, refused };
   await kvs.set("graph", state);
   return state;
 }
