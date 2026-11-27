@@ -1,4 +1,4 @@
-import SectionMessage from "@atlaskit/section-message";
+import SectionMessage, { SectionMessageAction } from "@atlaskit/section-message";
 import React from "react";
 import { useCall } from "./api.js";
 
@@ -9,7 +9,16 @@ const TITLE = {
 const cut = (words, most) => (words.length > most ? words.slice(0, most).replace(/\s+\S*$/, "") + " …" : words);
 
 export function Ward() {
-  const [answer] = useCall("ward");
+  const [answer, failed, again] = useCall("ward");
+  if (failed) {
+    return (
+      <div className="ward">
+        <SectionMessage appearance="warning" title="Recall Match couldn't check the units this request names." actions={[<SectionMessageAction key="again" onClick={again}>Check again</SectionMessageAction>]}>
+          <p>Until it has, ask Clinical Engineering before you use one of them.</p>
+        </SectionMessage>
+      </div>
+    );
+  }
   if (!answer?.units?.length) return null;
   return (
     <div className="ward">
