@@ -1,7 +1,8 @@
 // The recall's own words for an answer: where in its lot and serial text the unit is named, or the words that
 // leave it undecided, or the list it falls outside. A span of the text, so the screen can show the line and
 // highlight the unit in it.
-import { ALL, CONDITION, DASH, LABEL, NOTE, PART, QUALIFIER, RANGE, bare, blocksFor, computable, dashRange, has, inRange, norm, once, versionWords } from "./parse.js";
+import { productsFor } from "./decide.js";
+import { ALL, CONDITION, DASH, LABEL, NOTE, PART, QUALIFIER, RANGE, bare, beside, blocksFor, computable, dashRange, each, has, inRange, norm, once, versionWords } from "./parse.js";
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 const span = (kind, start, end) => ({ kind, start, end });
@@ -9,9 +10,12 @@ const span = (kind, start, end) => ({ kind, start, end });
 const rangeSpan = (kind, code, m) => span(kind, m.index, m.index + m[0].replace(/[.,;]+$/, "").length);
 
 /** Where the model's own part of the text starts: its first mention, or the top when the text never names it. */
-function modelStart(code, model) {
-  const m = new RegExp(`(?<![A-Za-z0-9])${escape(model)}(?![A-Za-z0-9])`, "iu").exec(code);
-  return m ? m.index : 0;
+function modelStart(code, desc, model) {
+  const word = (w) => new RegExp(`(?<![A-Za-z0-9])${escape(w)}(?![A-Za-z0-9])`, "iu");
+  const m = word(model).exec(code);
+  if (m) return m.index;
+  const at = beside(desc, model).filter((t) => /\d/u.test(t) && t.length > 3).map((t) => code.search(word(t))).filter((k) => k >= 0);
+  return at.length ? Math.min(...at) : 0;
 }
 
 /** The first match at or after `from`, else the first match anywhere. */
@@ -55,7 +59,6 @@ function readingRange(code, r) {
   return z >= 0 && z - a < 200 ? [a, z + String(r.to).length] : [a, a + String(r.from).length];
 }
 
-const mine = (reading, model) => (reading?.products ?? []).filter((p) => (p.models ?? []).some((m) => has(String(m), model) || has(model, String(m))));
 
 /** Words found again in the text, whatever the spaces between them. */
 function find(code, words, from = 0) {
@@ -85,15 +88,21 @@ function toSentenceEnd(code, start, least) {
  *   part       the words saying the list holds a part's serials, not the device's
  */
 export function quote(recall, model, ident, answer, reading, parsed) {
-  const { code } = recall, from = once(recall, "start of " + model, () => modelStart(code, model)), i = norm(ident);
+  const found = answered(recall, model, ident, answer, reading, parsed);
+  return found && !found.in && found.kind !== "list" ? { ...found, noun: noun(recall, found.start) } : found;
+}
+
+function answered(recall, model, ident, answer, reading, parsed) {
+  const { code } = recall, from = once(recall, "start of " + model, () => modelStart(code, recall.desc, model)), i = norm(ident);
   const written = () => once(recall, "ranges", () => ranges(code));
+  const mine = () => (reading ? productsFor(reading, recall, model, parsed) : []);
   if (answer === "yes") {
     const hit = listed(code, ident, from);
     if (hit) return hit;
     const all = written().filter((m) => inRange(i, m[1], m[3]));
     const range = firstFrom(all, from);
     if (range) return rangeSpan("range", code, range);
-    for (const p of mine(reading, model).concat(reading?.products ?? [])) for (const r of p.ranges ?? []) {
+    for (const p of mine().concat(reading?.products ?? [])) for (const r of p.ranges ?? []) {
       if (!r || typeof r !== "object" || !inRange(i, String(r.from ?? ""), String(r.to ?? ""))) continue;
       const at = readingRange(code, r);
       if (at) return span("range", ...at);
@@ -103,25 +112,61 @@ export function quote(recall, model, ident, answer, reading, parsed) {
     const word = firstFrom(code.matchAll(/(?<![A-Za-z])all(?![A-Za-z])/giu), from);      // "Lots: All"
     return word ? span("all", word.index, word.index + 3) : null;
   }
-  if (answer === "check") return limited(undecided(recall, model, ident, reading, from, written), code, model, ident, parsed);
+  if (answer === "check") return limited(undecided(recall, model, ident, reading, parsed, from, written, mine), code, model, ident, parsed);
   const near = firstFrom(written().filter((m) => computable(m[1], m[3])), from);
   if (near) return rangeSpan("outside", code, near);
   // a range written another way ("A305BP8842 - A305BP8847"), which the model's reading gave
-  for (const p of mine(reading, model).concat(reading?.products ?? [])) for (const r of p.ranges ?? []) {
+  for (const p of mine().concat(reading?.products ?? [])) for (const r of p.ranges ?? []) {
     if (!r || typeof r !== "object" || !computable(String(r.from ?? ""), String(r.to ?? ""))) continue;
     const at = readingRange(code, r);
     if (at) return span("outside", ...at);
   }
-  return null;
+  return nearest(recall, model, ident, reading, parsed, from);
 }
 
-function undecided(recall, model, ident, reading, from, written) {
+function nearest(recall, model, ident, reading, parsed, from) {
+  const { first, shapes } = once(parsed, "ids of " + model, () => {
+    const ids = parsed.flags.length && reading?.short
+      ? productsFor(reading, recall, model, parsed).flatMap((p) => (p.ids ?? []).map((x) => norm(String(x))))
+      : (blocksFor(parsed, model).mine ?? []).flatMap((x) => [...x.ids]);
+    const shapes = new Map();
+    for (const x of ids) if (/\d/u.test(x)) {
+      const form = each(x);
+      if (!shapes.has(form)) shapes.set(form, []);
+      shapes.get(form).push(x);
+    }
+    return { first: ids.find((x) => /\d/u.test(x)), shapes };
+  });
+  const i = norm(ident);
+  let below = null, above = null;
+  for (const x of shapes.get(each(i)) ?? []) {
+    if (x < i && (below === null || x > below)) below = x;
+    if (x > i && (above === null || x < above)) above = x;
+  }
+  const near = closer(i, below, above);
+  const at = near ? listed(recall.code, near, from) : first ? listed(recall.code, first, from) : null;
+  return at && span(near ? "nearest" : "list", at.start, at.end);
+}
+
+const common = (a, b) => { let n = 0; while (n < a.length && a[n] === b[n]) n++; return n; };
+const split = (s) => /^(.*?)(\d*)$/u.exec(s);
+const tail = (s) => BigInt(split(s)[2] || "0");
+
+function closer(i, below, above) {
+  if (below === null || above === null) return below ?? above;
+  const a = split(below)[1] === split(i)[1], z = split(above)[1] === split(i)[1];
+  if (a !== z) return a ? below : above;
+  if (!a) return common(i, below) >= common(i, above) ? below : above;
+  return tail(i) - tail(below) <= tail(above) - tail(i) ? below : above;
+}
+
+function undecided(recall, model, ident, reading, parsed, from, written, mine) {
   const { code } = recall, i = norm(ident);
   const part = once(recall, "part", () => PART.exec(code.slice(0, 5000)));
   if (part) return span("part", part.index, toSentenceEnd(code, part.index, part.index + part[0].length));
   const between = firstFrom(written().filter((m) => m[2] !== "to" && inRange(i, m[1], m[3])), from);
   if (between) return rangeSpan("condition", code, between);
-  for (const p of mine(reading, model)) if (p.condition) {
+  for (const p of mine()) if (p.condition) {
     const at = find(code, p.condition, from) ?? find(code, p.condition.slice(0, 60), from);
     if (at) return span("condition", ...at);
   }
@@ -134,8 +179,13 @@ function undecided(recall, model, ident, reading, from, written) {
   if (version) return { ...span("condition", version.index, version.index + version[0].length), in: "product" };
   const odd = firstFrom(written().filter((m) => !computable(m[1], m[3])), from);
   if (odd) return rangeSpan("condition", code, odd);
-  const elsewhere = listed(code, ident, 0);
-  if (elsewhere && !isLimit(code, elsewhere)) return span("elsewhere", elsewhere.start, elsewhere.end);
+  for (const p of mine()) for (const r of p.ranges ?? []) {
+    if (!r || typeof r !== "object" || computable(String(r.from ?? ""), String(r.to ?? ""))) continue;
+    const at = readingRange(code, r);
+    if (at) return span("condition", ...at);
+  }
+  const hit = listed(code, ident, 0);
+  if (hit && !isLimit(code, hit)) return span(another(recall, model, ident, reading, parsed, mine) ? "elsewhere" : longer(code, hit) ? "within" : "text", hit.start, hit.end);
   for (const pattern of [CONDITION, NOTE]) {
     const m = new RegExp(pattern.source, "giu");
     m.lastIndex = from;
@@ -148,6 +198,27 @@ function undecided(recall, model, ident, reading, from, written) {
   }
   const named = new RegExp(`(?<![A-Za-z0-9])${escape(model)}(?![A-Za-z0-9])`, "iu").exec(code);
   return named ? span("model", named.index, named.index + named[0].length) : null;
+}
+
+function another(recall, model, ident, reading, parsed, mine) {
+  const i = norm(ident), own = mine();
+  if (reading?.products.some((p) => !own.includes(p) && (p.ids ?? []).some((x) => norm(String(x)) === i))) return true;
+  const blocks = blocksFor(parsed, model).mine;
+  return Boolean(blocks) && parsed.blocks.some((x) => !blocks.includes(x) && x.ids.has(i));
+}
+
+const longer = (code, { start, end }) => /[A-Za-z0-9][-./]?$/u.test(code.slice(Math.max(0, start - 2), start)) || /^[-./]?[A-Za-z0-9]/u.test(code.slice(end, end + 2));
+
+function noun(recall, at) {
+  const { code } = recall, before = code.slice(Math.max(0, at - 6), at);
+  if (/\(10\)\s*$/u.test(before)) return "Lot";
+  if (/\(21\)\s*$/u.test(before)) return "Serial";
+  const labels = once(recall, "id labels", () => [...code.matchAll(LABEL)]
+    .filter((m) => m.groups.id && (/(?:[:#]|numbers?|nos?\.?|codes?)\s*$/iu.test(m[0]) || /(?:^|\n)[ \t]*$/u.test(code.slice(Math.max(0, m.index - 40), m.index))))
+    .map((m) => [m.index, /^(?:\S+\s+)?(?:lots?|batch)/iu.test(m.groups.id) && !/serial|s\/n/iu.test(m.groups.id)]));
+  let lo = 0, hi = labels.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (labels[mid][0] < at) lo = mid + 1; else hi = mid; }
+  return lo && labels[lo - 1][1] ? "Lot" : "Serial";
 }
 
 const LIMIT = /(≤|<=|=<|≥|>=|=>|<|>|(?:less|lower|greater|higher) than(?: or equal to)?)\s*:?\s*(\d[\d,]*)(?![\d,]*(?:[A-Za-z]|[.\-/][A-Za-z0-9]))/giu;
@@ -179,12 +250,25 @@ function limited(found, code, model, ident, parsed) {
   return { ...found, limit: { op, value, side, covers } };
 }
 
+let counted = { code: null, breaks: [] };
+
+function lineBreaks(code) {
+  if (counted.code !== code) {
+    const breaks = [];
+    for (let k = code.indexOf("\n"); k >= 0; k = code.indexOf("\n", k + 1)) breaks.push(k);
+    counted = { code, breaks };
+  }
+  return counted.breaks;
+}
+
 /** The line a span is on, and the words around it when the line is long: { line, lines, text, from, to }. */
 export function excerpt(code, start, end, room = 70) {
   let a = code.lastIndexOf("\n", start - 1) + 1, z = code.indexOf("\n", end);
   if (z < 0) z = code.length;
-  let line = 1, lines = 1;
-  for (let k = code.indexOf("\n"); k >= 0; k = code.indexOf("\n", k + 1)) { lines++; if (k < start) line++; }
+  const breaks = lineBreaks(code), lines = breaks.length + 1;
+  let line = 0, hi = breaks.length;
+  while (line < hi) { const mid = (line + hi) >> 1; if (breaks[mid] < start) line = mid + 1; else hi = mid; }
+  line++;
   let before = "", after = "";
   if (start - a > room) { a = code.indexOf(" ", start - room) + 1 || start - room; if (a > start) a = start; before = "… "; }
   if (z - end > room) { z = code.lastIndexOf(" ", end + room); if (z < end) z = end + room; after = " …"; }

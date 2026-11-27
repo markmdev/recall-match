@@ -6,7 +6,7 @@ It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it i
 
 ## What it does
 
-- **Three answers for each unit**: Affected (the recall's list names it), Look at this unit (the recall names the model, but its list can't decide the unit), Not affected. Each comes with the recall's own line and the unit's serial marked in it.
+- **Three answers for each unit**: Affected (the recall's list names it), Look at this unit (the recall names the model, but its list can't decide the unit), Not affected. Each comes with the recall's own line and the unit's serial marked in it; a Not affected answer marks the nearest serial the list does name.
 - **Try to catch it out**: any recall of the last 12 months, a model and serials of your own, and the answer for each.
 - **Load a sample hospital**: 411 units with real model names go into Assets as a list of their own, and their tasks into a service project of their own. Some serials were placed on real recalls' lists, some just off them, and the result page shows what the check made of each group, with the ones it got differently.
 - **Check your own list**: pick the list you keep in Assets, say which of its fields hold the serial, the model and the maker, and choose the service project for the tasks. The app reads the list and changes nothing in it.
