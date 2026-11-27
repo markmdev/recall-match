@@ -5,8 +5,9 @@ import { readFileSync } from "node:fs";
 const pause = (ms) => new Promise((done) => setTimeout(done, process.env.NODE_TEST_CONTEXT ? 0 : ms));
 const OWN = { id: "own", name: "Clinical engineering", units: 60 };
 const OWN_FIELDS = [["serial", "Serial No."], ["model", "Model name"], ["maker", "Manufacturer"], ["where", "Ward"], ["owner", "Department"], ["tag", "Asset number"]];
-export const site = { sample: [], issues: new Map(), requests: new Map(), next: 1, removed: [], stuck: new Set(), down: new Set(), admin: true };
-const own = () => JSON.parse(readFileSync("./sample/hospital.json", "utf8")).units.slice(0, OWN.units).map((u, n) => ({ ...u, id: "own" + n, key: "CE-" + (n + 1) }));
+export const site = { sample: [], issues: new Map(), requests: new Map(), next: 1, removed: [], stuck: new Set(), down: new Set(), admin: true, gone: new Set(), added: [] };
+export const ownUnits = () => JSON.parse(readFileSync("./sample/hospital.json", "utf8")).units.slice(0, OWN.units).map((u, n) => ({ ...u, id: "own" + n, key: "CE-" + (n + 1) }));
+const own = () => [...ownUnits().filter((u) => !site.gone.has(u.id)), ...site.added];
 
 export const asApp = () => "app", asUser = () => "user";
 export const rest = async (client, method, path) => (path.endsWith("/myself") ? { displayName: "Dana Whitfield" } : path.includes("/mypermissions") ? { permissions: { ADMINISTER: { havePermission: site.admin } } } : null);
@@ -23,7 +24,7 @@ export const typesOf = async () => [{ id: "equipment", name: "Equipment", key: "
 export const fieldsOf = async () => [{ id: "name", name: "Name" }, ...OWN_FIELDS.map(([id, name]) => ({ id, name }))];
 
 export const makeProject = async (client, name) => { await pause(900); return { id: "1", key: "RMD", name }; };
-export const removeProject = async (client, project) => { site.removed.push("project " + project.key); site.issues.clear(); site.next = 1; };
+export const removeProject = async (client, project) => { site.removed.push("project " + project.key); for (const key of [...site.issues.keys()]) if (key.startsWith(project.key + "-")) site.issues.delete(key); };
 export const serviceProjects = async () => [{ id: "7", key: "CE", name: "Clinical Engineering desk" }, { id: "8", key: "ITS", name: "IT Support" }];
 export const hasTask = async () => true;
 export const addDepartments = async (client, project, names) => { site.departments = names; };

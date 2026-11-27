@@ -33,7 +33,7 @@ test("taking back a confirmed model name closes only the tasks it opened, and ne
   const { links } = await call("links");
   assert.equal(links.find((l) => l.model === "Panda iRes" && l.recall.number === "Z-2358-2026").state, "asked");
   const page = await call("recall.page", { event: "99036" });
-  assert.equal(page, null);
+  assert.deepEqual(page.units.map((u) => [u.answer, u.task.key]), [["none", opened[0].key]]);
 });
 
 test("a take-back cut short by Jira can be run again and finishes", async () => {

@@ -2,7 +2,7 @@ import Lozenge from "@atlaskit/lozenge";
 import React from "react";
 import { ANSWER, where, why } from "../../src/check/words.js";
 
-const LOOK = { yes: "removed", check: "moved", no: "success", unnamed: "default" };
+const LOOK = { yes: "removed", check: "moved", no: "success", unnamed: "default", none: "default", gone: "default" };
 
 export const Answer = ({ answer }) => <Lozenge appearance={LOOK[answer]} isBold={answer === "yes"}>{ANSWER[answer]}</Lozenge>;
 
@@ -33,7 +33,7 @@ export function Verdict({ answer, quote, id }) {
 }
 
 /** A unit in one line: what it is, where, and its serial. */
-export const Unit = ({ unit }) => <span className="unit"><b>{unit.type || unit.model}</b>, {unit.where} · SN <code>{unit.serial}</code> <small>{unit.tag} · {unit.maker} {unit.model}{unit.owner ? " · " + unit.owner : ""}</small></span>;
+export const Unit = ({ unit }) => unit.model === undefined ? <span className="unit"><b>A unit no longer on your list</b></span> : <span className="unit"><b>{unit.type || unit.model}</b>, {unit.where} · SN <code>{unit.serial}</code> <small>{unit.tag} · {unit.maker} {unit.model}{unit.owner ? " · " + unit.owner : ""}</small></span>;
 
 export const date = (iso) => (iso ? new Date(iso.length === 10 ? iso + "T12:00:00Z" : iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "");
 export const count = (n, one, many = one + "s") => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;

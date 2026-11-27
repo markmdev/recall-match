@@ -3,6 +3,7 @@ import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useState } from "react";
 import { OUTCOMES } from "../../src/app/outcomes.js";
+import { NO_LINE } from "../../src/check/words.js";
 import { call, useCall } from "./api.js";
 import { Answer, RecallClass, Unit, Verdict, count, date } from "./parts.jsx";
 
@@ -47,7 +48,7 @@ export function Record({ r }) {
             <tr key={u.unit.id}>
               <td>{u.unit.tag}<br />{u.unit.type}, {u.unit.where}<br />SN {u.unit.serial}</td>
               <td><Answer answer={u.answer} /></td>
-              <td className="line">{u.quote ? <>{u.quote.text.slice(0, u.quote.from)}<mark>{u.quote.text.slice(u.quote.from, u.quote.to)}</mark>{u.quote.text.slice(u.quote.to)}</> : "The list doesn't name this serial."}</td>
+              <td className="line">{u.quote ? <>{u.quote.text.slice(0, u.quote.from)}<mark>{u.quote.text.slice(u.quote.from, u.quote.to)}</mark>{u.quote.text.slice(u.quote.to)}</> : NO_LINE[u.answer] ?? "The list doesn't name this serial."}</td>
               <td>{u.task ? <>{OUTCOMES[u.task.outcome]}{u.task.note && <><br />{u.task.note}</>}<br />{u.task.key}</> : "Nothing to do: not on the recall's list"}</td>
               <td>{u.task ? <>{u.task.by}<br />{date(u.task.at)}</> : ""}</td>
             </tr>
@@ -68,7 +69,7 @@ export function RecallPage({ event, go }) {
   if (error) return <p className="problem">{error}</p>;
   if (r === undefined) return <Spinner />;
   if (!r) return <p>None of your units is of a model this recall names.</p>;
-  const mine = r.units.filter((u) => u.answer !== "no"), clear = r.units.filter((u) => u.answer === "no");
+  const mine = r.units.filter((u) => u.answer !== "no" || u.task), clear = r.units.filter((u) => u.answer === "no" && !u.task);
   const done = mine.filter((u) => u.task?.outcome), tally = Object.keys(SHORT).map((o) => [done.filter((u) => u.task.outcome === o).length, SHORT[o]]).filter(([n]) => n);
   const close = async () => {
     setBusy(true);
@@ -91,6 +92,7 @@ export function RecallPage({ event, go }) {
           <article key={u.unit.id} className="unit-row">
             <p><Unit unit={u.unit} /></p>
             <Verdict answer={u.answer} quote={u.quote} id={u.unit.serial} />
+            {u.answer === "no" && u.task && !u.task.outcome && <p className="small later">Its task was opened on an earlier answer and stays open until someone says what was done.</p>}
             {u.task && (
               <div className="task">
                 <a href={"/browse/" + u.task.key} onClick={(e) => { e.preventDefault(); router.open("/browse/" + u.task.key); }}>{u.task.key}</a>
