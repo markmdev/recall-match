@@ -71,3 +71,14 @@ test("a recall now classed I moves its request's due date even where the project
   const last = client.calls.at(-1);
   assert.deepEqual(last.body, { fields: { duedate: "2026-12-04" }, update: comment });
 });
+
+test("a portal request's words and the Assets objects picked in it are read from Jira's issue", async () => {
+  const { requestOf } = await import("../src/app/jira.js");
+  const client = jira(() => answer(200, { key: "HELP-1", fields: {
+    summary: "BME-20001 won't start",
+    description: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text: "Alarm in " }, { type: "text", text: "OR 1", marks: [{ type: "strong" }] }] }] },
+    customfield_10800: [{ workspaceId: "206e67ea", id: "206e67ea:77", objectId: "77" }],
+    labels: [], priority: { id: "3", name: "Medium" },
+  } }));
+  assert.deepEqual(await requestOf(client, "HELP-1"), { words: "BME-20001 won't start\nAlarm in OR 1", objects: ["77"] });
+});

@@ -113,3 +113,7 @@ td { padding: 10px; border-bottom: 1px solid var(--ds-border, #dcdfe4); vertical
 .own { margin-top: 24px; padding: 20px; border: 1px solid var(--ds-border, #dcdfe4); border-radius: 8px; max-width: 720px; }
 .own select { display: block; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--ds-border-input, #8590a2); border-radius: 4px; background: var(--ds-background-input, #fff); color: inherit; }
 .own .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+
+.ward { display: grid; gap: 8px; padding: 4px; }
+.ward p { margin: 4px 0 0; }
+.ward-recall { margin-top: 8px; }

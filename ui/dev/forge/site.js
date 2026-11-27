@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const pause = (ms) => new Promise((done) => setTimeout(done, process.env.NODE_TEST_CONTEXT ? 0 : ms));
 const OWN = { id: "own", name: "Clinical engineering", units: 60 };
 const OWN_FIELDS = [["serial", "Serial No."], ["model", "Model name"], ["maker", "Manufacturer"], ["where", "Ward"], ["owner", "Department"], ["tag", "Asset number"]];
-export const site = { sample: [], issues: new Map(), next: 1, removed: [], stuck: new Set(), down: new Set(), admin: true };
+export const site = { sample: [], issues: new Map(), requests: new Map(), next: 1, removed: [], stuck: new Set(), down: new Set(), admin: true };
 const own = () => JSON.parse(readFileSync("./sample/hospital.json", "utf8")).units.slice(0, OWN.units).map((u, n) => ({ ...u, id: "own" + n, key: "CE-" + (n + 1) }));
 
 export const asApp = () => "app", asUser = () => "user";
@@ -28,6 +28,7 @@ export const serviceProjects = async () => [{ id: "7", key: "CE", name: "Clinica
 export const hasTask = async () => true;
 export const addDepartments = async (client, project, names) => { site.departments = names; };
 export const setFields = async () => [];
+export const requestOf = async (client, key) => site.requests.get(key) ?? { words: key, objects: [] };
 export const deskOf = async () => ({ serviceDeskId: "1", requestTypeId: "1", priorities: { I: "10000", II: "2", III: "3", none: "2" } });
 export const openTasks = async (client, project, tasks) => tasks.map((t) => { const key = project.key + "-" + site.next++; site.issues.set(key, { ...t, done: false }); return { id: key, key }; });
 export const closeTask = async (client, key) => { if (site.down.has(key)) throw new Error("Jira didn't answer"); if (site.stuck.has(key)) return false; site.issues.get(key).done = true; return true; };
