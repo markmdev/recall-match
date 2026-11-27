@@ -115,9 +115,9 @@ async function onOtherProducts(units, recalls, text, links, answers) {
     for (const r of byMaker.get(unit.maker)) {
       if (had.has(unit.maker + "\u0001" + unit.model + "\u0001" + r.number) || had.has(unit.id + "\u0001" + r.event)) continue;
       if (!heads.has(r.number)) heads.set(r.number, { code: r.head });
-      const at = listedIn(heads.get(r.number), serial);
+      if (!listedIn(heads.get(r.number), serial)) continue;
+      const t = await text(r.number), at = listedIn(t, serial);
       if (!at) continue;
-      const t = await text(r.number);
       had.add(unit.id + "\u0001" + r.event);
       out.push({ recall: r.number, unit, answer: "check", by: "the recall lists this serial for another of the maker's products", quote: { kind: "maker", in: "code", start: at.start, end: at.end, ...excerpt(t.code, at.start, at.end) } });
     }

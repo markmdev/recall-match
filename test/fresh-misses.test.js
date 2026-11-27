@@ -49,3 +49,7 @@ test("a list's model with a generation after the recall's model is offered for i
 test("a serial listed under the recall's other model goes to a person", () => {
   assert.deepEqual(answers("Z-3307-2026", "Ingenia Blue Seal SE", "56001", "53002"), ["check", "yes"]);
 });
+
+test("a serial that is only the start of one the recall lists, cut where the recall's first lines end, is not taken for a listed serial", async () => {
+  assert.deepEqual(await checked({ maker: "Safeguard US Operating", model: "Duty Kit 9", serial: "PBO0010" }, "Z-0081-2027"), []);
+});
