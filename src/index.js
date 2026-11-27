@@ -5,7 +5,7 @@ import Resolver from "@forge/resolver";
 import { readFileSync } from "node:fs";
 import { addUnits, fieldsOf, lists, makeList, removeList, typesOf, workspace } from "./app/assets.js";
 import { EXAMPLES, catchOut, recallForForm } from "./app/catch.js";
-import { empty, keep, ready, restore, rows, run } from "./app/db.js";
+import { empty, keep, listKey, ready, restore, rows, run } from "./app/db.js";
 import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
 import { asApp, asUser, rest } from "./app/http.js";
 import { addDepartments, closeTask, deskOf, hasTask, makeProject, removeProject, requestOf, serviceProjects } from "./app/jira.js";
@@ -90,7 +90,6 @@ resolver.define("own.lists", () => lists(asApp()));
 resolver.define("own.types", ({ payload }) => typesOf(asApp(), String(payload.schemaId)));
 resolver.define("own.fields", ({ payload }) => fieldsOf(asApp(), String(payload.typeId)));
 resolver.define("own.projects", guarded(() => serviceProjects(asUser())));
-const listKey = (list) => `${list.schemaId}:${list.typeId}`;
 
 resolver.define("own.use", guarded(admin("say which list the app checks", async ({ payload }) => {
   const { schema, type, fields, project } = payload;

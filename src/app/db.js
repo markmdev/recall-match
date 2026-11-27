@@ -56,9 +56,17 @@ export async function keep(list) {
   await run(`REPLACE INTO kept_links (list, ${LINK}) SELECT ?, ${LINK} FROM links WHERE state IN ('confirmed', 'rejected')`, list);
 }
 
+export const listKey = (list) => `${list.schemaId}:${list.typeId}`;
+
 export async function restore(list) {
-  await run(`REPLACE INTO tasks (${TASK}) SELECT ${TASK} FROM kept_tasks WHERE list = ?`, list);
   await run(`REPLACE INTO closed (${CLOSED}) SELECT ${CLOSED} FROM kept_closed WHERE list = ?`, list);
   await run(`REPLACE INTO links (${LINK}) SELECT ${LINK} FROM kept_links WHERE list = ?`, list);
-  for (const table of ["kept_tasks", "kept_closed", "kept_links"]) await run(`DELETE FROM ${table} WHERE list = ?`, list);
+  for (const table of ["kept_closed", "kept_links"]) await run(`DELETE FROM ${table} WHERE list = ?`, list);
+}
+
+export async function settle(list) {
+  await run(`REPLACE INTO tasks (${TASK}) SELECT ${TASK} FROM kept_tasks WHERE list = ? AND unit_id IN (SELECT id FROM units)`, list);
+  await run("DELETE FROM kept_tasks WHERE list = ? AND unit_id IN (SELECT id FROM units)", list);
+  await run(`REPLACE INTO kept_tasks (list, ${TASK}) SELECT ?, ${TASK} FROM tasks WHERE unit_id NOT IN (SELECT id FROM units)`, list);
+  await run("DELETE FROM tasks WHERE unit_id NOT IN (SELECT id FROM units)");
 }

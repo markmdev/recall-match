@@ -3,9 +3,10 @@ import test from "node:test";
 import "../ui/dev/hooks.mjs";
 
 const { handler } = await import("../src/index.js");
-const { site } = await import("../ui/dev/forge/site.js");
+const { site, ownUnits } = await import("../ui/dev/forge/site.js");
 const { kvs } = await import("../ui/dev/forge/kvs.js");
-const { put, rows } = await import("../src/app/db.js");
+const { put, ready, rows, run } = await import("../src/app/db.js");
+const forget = async () => { await ready(); for (const table of ["kept_tasks", "kept_closed", "kept_links"]) await run(`DELETE FROM ${table}`); };
 const { line } = await import("../src/recalls/line.js");
 const call = (name, payload = {}) => handler[name]({ payload, context: { accountId: "dev" } });
 const settled = async () => {
@@ -117,6 +118,7 @@ test("a recall whose units all went back to waiting can't be closed into an empt
 });
 
 test("checking a hospital's own list again after stopping it opens no task twice, and keeps what was done", async () => {
+  await forget();
   await useOwn();
   const opened = site.issues.size;
   const closed = await closeOne();
@@ -129,7 +131,43 @@ test("checking a hospital's own list again after stopping it opens no task twice
   await call("setup.remove");
 });
 
+test("a unit added to the list while it was stopped opens its closed recall again", async () => {
+  await forget();
+  await useOwn();
+  const closed = await closeOne(), [first] = closed.units.filter((u) => u.task);
+  await call("setup.remove");
+  site.added = [{ ...ownUnits().find((u) => u.id === first.unit.id), id: "own-added", key: "CE-900", tag: "BME-90000" }];
+  await useOwn();
+  const page = await call("recall.page", { event: closed.event });
+  assert.equal(page.closed, null);
+  assert.ok(page.units.some((u) => u.unit.id === "own-added" && u.task && !u.task.outcome));
+  site.added = [];
+  await call("setup.remove");
+});
+
+test("a unit taken off the list while it was stopped doesn't hold its recall open, and gets its task back when it returns", async () => {
+  await forget();
+  await useOwn();
+  const recall = (await call("recalls.mine")).find((r) => r.open > 1);
+  const [gone, ...rest] = (await call("recall.page", { event: recall.event })).units.filter((u) => u.task && !u.task.outcome);
+  await call("setup.remove");
+  site.gone = new Set([gone.unit.id]);
+  await useOwn();
+  for (const u of rest) assert.equal((await call("task.close", { unit: u.unit.id, event: recall.event, outcome: "removed" })).problem, undefined);
+  assert.equal((await call("recall.close", { event: recall.event })).problem, undefined);
+  const opened = site.issues.size;
+  await call("setup.remove");
+  site.gone = new Set();
+  await useOwn();
+  const back = (await call("recall.page", { event: recall.event })).units.find((u) => u.unit.id === gone.unit.id);
+  assert.equal(back.task.key, gone.task.key);
+  assert.equal(site.issues.size, opened);
+  assert.equal((await call("recall.page", { event: recall.event })).closed, null);
+  await call("setup.remove");
+});
+
 test("checking a hospital's own list again keeps the model names a person confirmed", async () => {
+  await forget();
   await useOwn();
   const [asked] = (await call("links")).links, link = { maker: asked.maker, model: asked.model, recall: asked.recall.number };
   assert.equal((await call("links.decide", { link, yes: true })).problem, undefined);

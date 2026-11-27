@@ -2,7 +2,7 @@
 import { kvs } from "@forge/kvs";
 import { check, linkKey } from "../check/check.js";
 import { readUnits } from "./assets.js";
-import { put, rows, run } from "./db.js";
+import { listKey, put, rows, run, settle } from "./db.js";
 import { asApp, asUser } from "./http.js";
 import { closeTask, openTasks } from "./jira.js";
 import { fresh, recalls, textOf } from "./recalls.js";
@@ -55,6 +55,7 @@ export async function ask(setup, units, lines) {
     await put("tasks", ["unit_id", "event", "recall", "answer", "issue_key", "issue_id", "opened_at", "due"],
       opened.map((t) => [t.unit.id, t.event, t.recall, t.answer, t.key, t.id, now.toISOString(), dueOn(store.get(t.recall).class, now)]));
   }
+  await run("DELETE FROM closed WHERE event IN (SELECT event FROM tasks WHERE outcome IS NULL)");
   return { links, answers, opened };
 }
 
@@ -64,6 +65,7 @@ export async function runCheck(report) {
   if (!setup?.list) throw new Error("There is no equipment list to check yet.");
   await report("Reading the equipment list from Assets");
   const units = await readList(setup);
+  await settle(listKey(setup.list));
   const store = await fresh();
   await report(`Asking ${store.recalls.length.toLocaleString("en-US")} recall lines about ${units.length.toLocaleString("en-US")} units`);
   await run("DELETE FROM links WHERE state IN ('exact', 'asked')");
