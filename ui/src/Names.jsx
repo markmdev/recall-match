@@ -119,8 +119,8 @@ export function Names({ go }) {
       ))}
       <Unplaced
         rows={unplaced.filter((u) => u.why !== "short")}
-        title="Makers the app couldn't place"
-        says={(units) => `The app found no maker the FDA names in its recalls for these, so their ${units} weren't checked against any recall. If the FDA knows a maker by a name the app doesn't, a recall could still name its units.`}
+        title="No recall in the past year names these makers"
+        says={(units) => `The weekly check holds each new recall against their ${units}. If the FDA files a maker under a name the app doesn't know, a recall could still name its units.`}
       />
       <Unplaced
         rows={unplaced.filter((u) => u.why === "short")}
