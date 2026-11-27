@@ -104,3 +104,14 @@ test("Try to catch it out and its search find a recall the weekly check brought,
   const asked = await call("catch.ask", { number: "Z-9001-2026", model: "EP-1", serials: ["EP1001", "EP1003"] });
   assert.deepEqual(asked.answers.map((a) => a.answer), ["yes", "no"]);
 });
+
+test("a recall whose units all went back to waiting can't be closed into an empty record", async () => {
+  await loadSample();
+  const panda = { maker: "GE Healthcare", model: "Panda iRes", recall: "Z-2358-2026" };
+  await call("links.decide", { link: panda, yes: true });
+  await call("links.undo", panda);
+  assert.ok((await call("recall.close", { event: "99036" })).problem);
+  assert.equal((await rows("SELECT * FROM closed WHERE event = ?", "99036")).length, 0);
+  assert.ok(Array.isArray(await call("records")));
+  await call("setup.remove");
+});

@@ -35,7 +35,11 @@ const isAdmin = async () => (await rest(asUser(), "GET", "/rest/api/3/mypermissi
 
 const admin = (doing, make) => async (request) => ((await isAdmin()) ? make(request) : { problem: `Only a Jira admin can ${doing}.` });
 
-const known = async () => ((await kvs.get("schema")) ? fresh() : recalls());
+const known = async () => {
+  if (!(await kvs.get("schema"))) return recalls();
+  await ready();
+  return fresh();
+};
 
 const withRecalls = (make) => async (request) => { await known(); return make(request); };
 
@@ -145,21 +149,25 @@ resolver.define("recall.close", withRecalls(guarded(admin("close a recall's reco
   const event = String(payload.event);
   const [open] = await rows("SELECT COUNT(*) AS n FROM tasks WHERE event = ? AND outcome IS NULL", event);
   if (Number(open.n)) return { problem: "Some of this recall's units have no answer yet." };
+  const page = await recallPage(event, { live: false });
+  if (!page) return { problem: "No unit on the list is on this recall now, so there is nothing to record." };
   const at = now(), by = await me(), setup = await kvs.get("setup");
   await run("REPLACE INTO closed (event, closed_at, closed_by) VALUES (?, ?, ?)", event, at, by);
-  const page = await recallPage(event, { live: false });
-  await run("INSERT INTO records (event, closed_at, closed_by, list, sample, body) VALUES (?, ?, ?, ?, ?, ?)", event, at, by, setup.sample ? "The sample hospital" : setup.name, setup.sample ? 1 : 0, JSON.stringify(page));
+  await run("INSERT INTO records (event, closed_at, closed_by, list, sample, body) VALUES (?, ?, ?, ?, ?, ?)", event, at, by, setup.sample ? "The sample hospital" : setup.name, setup.sample ? 1 : 0, JSON.stringify({ ...page, closed: { event, closed_at: at, closed_by: by } }));
   return recallPage(event);
 }))));
 
 resolver.define("records", async () => {
   if (!(await kvs.get("schema"))) return [];
+  await ready();
   return (await rows("SELECT event, closed_at, closed_by, list, body FROM records ORDER BY closed_at DESC")).map((r) => {
     const { lines, firm, class: recallClass, posted, units } = JSON.parse(r.body);
     return { event: r.event, at: r.closed_at, by: r.closed_by, list: r.list, numbers: lines.map((l) => l.number), firm, product: lines[0]?.product, class: recallClass, posted, units: units.filter((u) => u.task).length };
   });
 });
 resolver.define("record", async ({ payload }) => {
+  if (!(await kvs.get("schema"))) return null;
+  await ready();
   const [r] = await rows("SELECT body FROM records WHERE event = ? AND closed_at = ?", String(payload.event), String(payload.at));
   return r ? JSON.parse(r.body) : null;
 });
