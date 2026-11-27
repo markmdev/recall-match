@@ -28,9 +28,10 @@ export async function underRecall(payload) {
     e.units.push({ tag: u.tag, type: u.type, maker: u.maker, model: u.model, serial: u.serial, ward: u.where, owner: u.owner, recall: a.recall, answer: ANSWER[a.answer], says: why(a.answer, a.quote, u.serial), line: line(a.quote && { ...a.quote, recall: a.quote.recall ?? a.recall }), task: t && { key: t.issue_key, due: t.due, done: Boolean(t.outcome) } });
     events.set(a.event, e);
   }
-  const recalls = [...events.values()];
+  const recalls = [...events.values()], on = recalls.reduce((n, r) => n + r.units.length, 0);
+  const [one, many] = wanted === "NONE" ? ["recall the FDA hasn't classed yet", "recalls the FDA hasn't classed yet"] : [`Class ${wanted} recall`, `Class ${wanted} recalls`];
   return {
-    said: `${recalls.reduce((n, r) => n + r.units.length, 0)} of your units are on ${recalls.length} ${wanted === "NONE" ? "recalls the FDA hasn't classed yet" : `Class ${wanted} recalls`}.`,
+    said: on === 0 ? `None of your units is on a ${one}.` : `${on === 1 ? "1 of your units is" : `${on} of your units are`} on ${recalls.length === 1 ? `a ${one}` : `${recalls.length} ${many}`}.`,
     recalls,
   };
 }
@@ -51,7 +52,7 @@ export async function serialOnRecall(payload) {
           const own = answers.filter((a) => a.unit_id === u.id && a.recall === number), other = [...strongest(answers.filter((a) => a.unit_id === u.id)).values()][0];
           const a = [...strongest(own).values()][0], state = linked.find((l) => l.maker === u.maker && l.model === u.model)?.state;
           const answer = a ? ANSWER[a.answer] : state === "asked" ? WAITING : ANSWER.unnamed;
-          const says = a ? why(a.answer, a.quote, u.serial) : state === "asked" ? `A person hasn't yet said whether "${u.model}" on your list is the model ${number} names. They say it in Recall Match, under Model names.` : "This recall doesn't name the unit's model on your list.";
+          const says = a ? why(a.answer, a.quote, u.serial) : state === "asked" ? `A person hasn't yet said whether "${u.model}" on your list is the model ${number} names. A Jira admin answers it in Recall Match, under Model names.` : "This recall doesn't name the model your list gives for this unit.";
           const also = other && other.recall !== number && ORDER[other.answer] > (ORDER[a?.answer] ?? -1) ? { recall: other.recall, answer: ANSWER[other.answer], says: why(other.answer, other.quote, u.serial), line: line(other.quote && { ...other.quote, recall: other.quote.recall ?? other.recall }) } : undefined;
           return { tag: u.tag, type: u.type, maker: u.maker, model: u.model, ward: u.where, answer, says, line: line(a?.quote), ...(also ? { alsoOn: also } : {}) };
         }),
