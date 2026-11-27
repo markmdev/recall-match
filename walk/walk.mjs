@@ -55,7 +55,7 @@ export async function walk(page, address, say, goto) {
   seen = await until("the result", (t) => /on a recall's list/.test(t), 40);
   expect("what the check found", seen, /\d+ of your units (is|are) on a recall's list\.\s+\d+ more needs? a look\./);
   expect("the result's reach", seen, /[\d,]+ recalls the FDA posted from [^\n]+ held against the regulator's own lines\./);
-  expect("what to do first", seen, /Do these first\s+Class I\s+Z-\d{4}-\d{4}[^\n]*due [^\n]*/i);
+  expect("what to do first", seen, /Do these first\s+Class I\s+Z-\d{4}-\d{4}\s+[^\n]+\s+due [^\n]+/i);
   expect("the sample's test beside it", seen, /We placed \d+ of the sample's units on recalls' lists\. The check found \d+[^\n]*/);
   expect("names waiting", seen, /\d+ model names? on your list (is|are) written differently/);
 

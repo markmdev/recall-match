@@ -20,6 +20,7 @@ export async function rest(client, method, path, body, headers = {}) {
     const text = await response.text();
     if (response.status === 429 && tried < TRIES) {
       const wait = Number(response.headers.get("retry-after") ?? 2 ** tried);
+      console.log("Jira asked to wait before", method, path.split("?")[0], "for", response.headers.get("retry-after") ?? "no stated time");
       await new Promise((done) => setTimeout(done, (Number.isFinite(wait) ? wait : 2 ** tried) * 1000));
       continue;
     }
