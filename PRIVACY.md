@@ -22,6 +22,8 @@ Once a week, and when you press "Run this week's check now", the app asks the FD
 
 Some recalls list their lots and serials in a way code can't read. When the weekly check brings one, the app gives that recall's text, as the FDA published it, to the language model Atlassian hosts for Forge apps. The request carries the FDA's public text and nothing else: no unit, no serial of yours, no name, no site.
 
+Before each such reading the app asks its maker's ledger (recall-match-ledger.markmorgan-dev.workers.dev, on Cloudflare) whether the reading still fits under the $19 the app may spend on AI across every site. The request carries the recall's number and the most the reading could cost in dollars, and afterwards what it did cost. Nothing else: no site, no unit, no name.
+
 ## The Teamwork Graph
 
 If an organisation admin connects it, the app puts each recall that names a model you own into Atlassian's Teamwork Graph as a document. A document holds the FDA's public record of the recall and the keys of its tasks. Your units stay in Assets and your tasks in Jira, under their own permissions.

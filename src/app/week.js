@@ -60,8 +60,10 @@ async function keep(made, text) {
 async function readUnread(store, until, justCame) {
   const unread = store.recalls.filter((r) => r.shard === undefined && r.hard && !r.read && !r.asked).sort((a, b) => (a.posted < b.posted ? 1 : -1));
   let read = 0;
+  await kvs.set("ai", { ...(await used()), ledger: null });
   for (const made of unread) {
-    if (Date.now() > until || (await used()).stopped) break;
+    const ai = await used();
+    if (Date.now() > until || ai.stopped || ai.ledger) break;
     const text = await textOf(made.number), { asked, reading } = await readHard({ number: made.number, code: text.code, desc: made.product });
     if (!asked) continue;
     if (reading) { made.read = true; read++; } else made.asked = true;

@@ -1,6 +1,7 @@
 // Atlassian's hosted model reads a recall's lot and serial text where code says it can't. Every call is billed to
 // the app's maker, so the app counts what it has used on this site and stops itself at a limit. A recall it does
 // not read is no worse off than before: its model's units go to a person.
+import { fetch } from "@forge/api";
 import { kvs } from "@forge/kvs";
 import { chat } from "@forge/llm";
 import { reading, request } from "../matcher/reading.js";
@@ -17,8 +18,15 @@ const MOST_OUT = 12000;                                                // tokens
 // as long as it went in, at up to a token for every two characters.
 const WHOLE = 20000;
 export const LIMIT_USD = 2;                                            // for one site, for good
+const LEDGER = "https://recall-match-ledger.markmorgan-dev.workers.dev";
 
-/** What the app has used on this site: { usd, read, asked, stopped }. */
+async function ledger(path, body) {
+  const response = await fetch(LEDGER + path, { method: "POST", headers: { authorization: `Bearer ${process.env.LEDGER_KEY}`, "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (!response.ok) throw new Error(`the ledger answered ${response.status}`);
+  return response.json();
+}
+
+/** What the app has used on this site: { usd, read, asked, stopped, ledger }. */
 export const used = async () => (await kvs.get("ai")) ?? { usd: 0, read: 0, asked: 0, stopped: false };
 
 /**
@@ -30,8 +38,17 @@ export const used = async () => (await kvs.get("ai")) ?? { usd: 0, read: 0, aske
 export async function readHard(recall) {
   if (!ON) return { asked: false, reading: null };
   const { prompt, short } = request(recall, WHOLE), spent = await used();
-  if (spent.usd + prompt.length * USD_PER_TOKEN_IN + MOST_OUT * USD_PER_TOKEN_OUT > LIMIT_USD) {
+  const most = prompt.length * USD_PER_TOKEN_IN + MOST_OUT * USD_PER_TOKEN_OUT;
+  if (spent.usd + most > LIMIT_USD) {
     await kvs.set("ai", { ...spent, stopped: true });
+    return { asked: false, reading: null };
+  }
+  const held = await ledger("/hold", { recall: recall.number, most }).catch((error) => {
+    console.error("the ledger did not answer for", recall.number, String(error.message ?? error).slice(0, 200));
+    return { ok: false, why: "unreachable" };
+  });
+  if (!held.ok) {
+    await kvs.set("ai", { ...spent, ledger: held.why });
     return { asked: false, reading: null };
   }
   let answer;
@@ -52,6 +69,8 @@ export async function readHard(recall) {
     said = `no reading (${String(error.message ?? error).slice(0, 200)}, the answer ended with "${answer.choices?.[0]?.finish_reason}")`;
   }
   console.log(`${recall.number}: ${said}; ${tokensIn} tokens in, ${tokensOut} out`);
-  await kvs.set("ai", { ...spent, usd: spent.usd + tokensIn * USD_PER_TOKEN_IN + tokensOut * USD_PER_TOKEN_OUT, asked: spent.asked + 1, read: spent.read + (made ? 1 : 0) });
+  const usd = tokensIn * USD_PER_TOKEN_IN + tokensOut * USD_PER_TOKEN_OUT;
+  await ledger("/settle", { hold: held.hold, usd }).catch((error) => console.error("the ledger did not take what", recall.number, "cost", String(error.message ?? error).slice(0, 200)));
+  await kvs.set("ai", { ...spent, usd: spent.usd + usd, asked: spent.asked + 1, read: spent.read + (made ? 1 : 0) });
   return { asked: true, reading: made };
 }
