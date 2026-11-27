@@ -16,6 +16,7 @@ const TABLES = {
   classes: "CREATE TABLE IF NOT EXISTS classes (number VARCHAR(20) PRIMARY KEY, class VARCHAR(4))",
   kept_tasks: "CREATE TABLE IF NOT EXISTS kept_tasks (list VARCHAR(140) NOT NULL, unit_id VARCHAR(64) NOT NULL, event VARCHAR(16) NOT NULL, recall VARCHAR(20), answer VARCHAR(6), issue_key VARCHAR(32), issue_id VARCHAR(32), opened_at VARCHAR(32), due VARCHAR(10), outcome VARCHAR(24), note TEXT, closed_by VARCHAR(190), closed_at VARCHAR(32), PRIMARY KEY (list, unit_id, event))",
   kept_closed: "CREATE TABLE IF NOT EXISTS kept_closed (list VARCHAR(140) NOT NULL, event VARCHAR(16) NOT NULL, closed_at VARCHAR(32), closed_by VARCHAR(190), PRIMARY KEY (list, event))",
+  kept_links: "CREATE TABLE IF NOT EXISTS kept_links (list VARCHAR(140) NOT NULL, maker VARCHAR(150) NOT NULL, model VARCHAR(150) NOT NULL, recall VARCHAR(20) NOT NULL, event VARCHAR(16), kind VARCHAR(8), spelled VARCHAR(190), state VARCHAR(12), decided_by VARCHAR(190), decided_at VARCHAR(32), PRIMARY KEY (list, maker, model, recall))",
   records: "CREATE TABLE IF NOT EXISTS records (event VARCHAR(16) NOT NULL, closed_at VARCHAR(32) NOT NULL, closed_by VARCHAR(190), list VARCHAR(190), sample TINYINT, body MEDIUMTEXT, PRIMARY KEY (event, closed_at))",
 };
 
@@ -47,15 +48,17 @@ export async function empty() {
   for (const table of ["units", "links", "answers", "tasks", "closed"]) await run(`DELETE FROM ${table}`);
 }
 
-const TASK = "unit_id, event, recall, answer, issue_key, issue_id, opened_at, due, outcome, note, closed_by, closed_at", CLOSED = "event, closed_at, closed_by";
+const TASK = "unit_id, event, recall, answer, issue_key, issue_id, opened_at, due, outcome, note, closed_by, closed_at", CLOSED = "event, closed_at, closed_by", LINK = "maker, model, recall, event, kind, spelled, state, decided_by, decided_at";
 
 export async function keep(list) {
   await run(`REPLACE INTO kept_tasks (list, ${TASK}) SELECT ?, ${TASK} FROM tasks`, list);
   await run(`REPLACE INTO kept_closed (list, ${CLOSED}) SELECT ?, ${CLOSED} FROM closed`, list);
+  await run(`REPLACE INTO kept_links (list, ${LINK}) SELECT ?, ${LINK} FROM links WHERE state IN ('confirmed', 'rejected')`, list);
 }
 
 export async function restore(list) {
   await run(`REPLACE INTO tasks (${TASK}) SELECT ${TASK} FROM kept_tasks WHERE list = ?`, list);
   await run(`REPLACE INTO closed (${CLOSED}) SELECT ${CLOSED} FROM kept_closed WHERE list = ?`, list);
-  for (const table of ["kept_tasks", "kept_closed"]) await run(`DELETE FROM ${table} WHERE list = ?`, list);
+  await run(`REPLACE INTO links (${LINK}) SELECT ${LINK} FROM kept_links WHERE list = ?`, list);
+  for (const table of ["kept_tasks", "kept_closed", "kept_links"]) await run(`DELETE FROM ${table} WHERE list = ?`, list);
 }

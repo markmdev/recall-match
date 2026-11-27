@@ -128,3 +128,16 @@ test("checking a hospital's own list again after stopping it opens no task twice
   assert.ok(page.units.filter((u) => u.task).every((u) => u.task.outcome === "removed"));
   await call("setup.remove");
 });
+
+test("checking a hospital's own list again keeps the model names a person confirmed", async () => {
+  await useOwn();
+  const [asked] = (await call("links")).links, link = { maker: asked.maker, model: asked.model, recall: asked.recall.number };
+  assert.equal((await call("links.decide", { link, yes: true })).problem, undefined);
+  const opened = site.issues.size;
+  await call("setup.remove");
+  await useOwn();
+  const again = (await call("links")).links.find((l) => l.maker === link.maker && l.model === link.model && l.recall.number === link.recall);
+  assert.equal(again.state, "confirmed");
+  assert.equal(site.issues.size, opened);
+  await call("setup.remove");
+});
