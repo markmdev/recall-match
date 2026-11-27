@@ -53,3 +53,7 @@ test("a serial listed under the recall's other model goes to a person", () => {
 test("a serial that is only the start of one the recall lists, cut where the recall's first lines end, is not taken for a listed serial", async () => {
   assert.deepEqual(await checked({ maker: "Safeguard US Operating", model: "Duty Kit 9", serial: "PBO0010" }, "Z-0081-2027"), []);
 });
+
+test("a model the list shortens to a short brand word and its number still links to the recall that spells it out", () => {
+  assert.equal(linkTo("Instrumentation Laboratory", "GEM 7000", "Z-2822-2026")?.kind, "loose");
+});

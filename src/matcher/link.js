@@ -60,18 +60,9 @@ export function linker(maker, model) {
   // the model as written, letting spaces and hyphens between its letters and digits differ
   const parts = model.match(/[A-Za-z]+|\d+/g);
   const asWritten = new RegExp(`(?<![A-Za-z0-9])${parts.map(escape).join("[\\s\\-]*")}(?![A-Za-z0-9])`, "i");
-  // Its strong words, as the list writes them: a word of three letters or more, a number of two digits or more, or
-  // a code of letters and digits ("FM20", "A350"). A word or a code has to stand alone, though a code's letters and
-  // digits may be spaced ("FM 20"). A number of three digits or more may sit inside a longer code ("350" in
-  // "A350XL"); a two-digit one has to stand alone too, or it is found in every catalog number.
-  const words = model.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).flatMap((w, n, all) => (/^[a-z]{1,3}$/.test(w) && /^\d{2,}$/.test(all[n + 1] ?? "") ? [w + all[n + 1]] : /^\d{2,}$/.test(w) && /^[a-z]{1,3}$/.test(all[n - 1] ?? "") ? [] : [w]));
-  const strong = words.filter((w) => (/^[a-z]+$/.test(w) ? w.length >= 3 : /^\d+$/.test(w) ? w.length >= 2 : w.length >= 3));
-  const alone = strong.length === 1 && words.length > 1;
-  const hasNumber = strong.some((w) => /\d/.test(w));
-  const looseParts = Object.fromEntries(strong.map((w) => [w,
-    /^[a-z]+$/.test(w) ? new RegExp(`(?<![a-z])${w}(?![a-z])`)
-    : /^\d+$/.test(w) ? (w.length >= 3 ? new RegExp(`(?<![0-9])${w}(?![0-9])`) : new RegExp(`(?<![a-z0-9])${w}(?![a-z0-9])`))
-    : new RegExp(`(?<![a-z0-9])${w.match(/[a-z]+|\d+/g).join("[\\s\\-]*")}(?![a-z0-9])`)]));
+  const split = model.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const joined = split.flatMap((w, n, all) => (/^[a-z]{1,3}$/.test(w) && /^\d{2,}$/.test(all[n + 1] ?? "") ? [w + all[n + 1]] : /^\d{2,}$/.test(w) && /^[a-z]{1,3}$/.test(all[n - 1] ?? "") ? [] : [w]));
+  const looks = [looseOn(split, false), looseOn(joined, joined.length > 1)].filter(Boolean);
 
   /** recall: { firm, product, head }, head being the start of its lot and serial text. */
   return (recall) => {
@@ -79,12 +70,33 @@ export function linker(maker, model) {
     const text = recall.product + " " + (recall.head ?? "");
     const exact = asWritten.exec(text);
     if (exact) return { kind: "exact", as: exact[0] };
-    if (strong.length < 2 && !alone) return null;
     const low = text.toLowerCase();
-    if (hasNumber ? !strong.every((p) => looseParts[p].test(low)) : !looseParts[strong[0]].test(low)) return null;
-    const number = hasNumber ? strong.filter((w) => /\d/.test(w)).sort((a, b) => b.length - a.length)[0] : strong[0];
-    const at = looseParts[number].exec(low);
-    const from = low.slice(0, at.index).search(/[^\s,;:()]*$/), to = at.index + at[0].length + low.slice(at.index + at[0].length).search(/[\s,;:()]|$/);
-    return { kind: "loose", as: text.slice(from, to).replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "") };
+    for (const look of looks) {
+      const at = look(low);
+      if (!at) continue;
+      const from = low.slice(0, at.index).search(/[^\s,;:()]*$/), to = at.index + at[0].length + low.slice(at.index + at[0].length).search(/[\s,;:()]|$/);
+      return { kind: "loose", as: text.slice(from, to).replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "") };
+    }
+    return null;
   };
+}
+
+/**
+ * The loose look for a model's words: a word of three letters or more, a number of two digits or more, or a code
+ * of letters and digits ("FM20", "A350"). A word or a code has to stand alone, though a code's letters and digits
+ * may be spaced ("FM 20"). A number of three digits or more may sit inside a longer code ("350" in "A350XL"); a
+ * two-digit one has to stand alone too, or it is found in every catalog number. It needs two strong words, or one
+ * when the model's other words were joined into it. Returns, for a recall's text in lower case, where its number
+ * (or its one word) is, or null; null for words too few to look for.
+ */
+function looseOn(words, alone) {
+  const strong = words.filter((w) => (/^[a-z]+$/.test(w) ? w.length >= 3 : /^\d+$/.test(w) ? w.length >= 2 : w.length >= 3));
+  if (strong.length < 2 && !(alone && strong.length === 1)) return null;
+  const hasNumber = strong.some((w) => /\d/.test(w));
+  const parts = Object.fromEntries(strong.map((w) => [w,
+    /^[a-z]+$/.test(w) ? new RegExp(`(?<![a-z])${w}(?![a-z])`)
+    : /^\d+$/.test(w) ? (w.length >= 3 ? new RegExp(`(?<![0-9])${w}(?![0-9])`) : new RegExp(`(?<![a-z0-9])${w}(?![a-z0-9])`))
+    : new RegExp(`(?<![a-z0-9])${w.match(/[a-z]+|\d+/g).join("[\\s\\-]*")}(?![a-z0-9])`)]));
+  const number = hasNumber ? strong.filter((w) => /\d/.test(w)).sort((a, b) => b.length - a.length)[0] : strong[0];
+  return (low) => ((hasNumber ? strong.every((p) => parts[p].test(low)) : parts[strong[0]].test(low)) ? parts[number].exec(low) : null);
 }
