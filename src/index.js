@@ -104,7 +104,7 @@ resolver.define("own.use", guarded(admin("say which list the app checks", async 
     if (error.status === 401 || error.status === 403) return null;
     throw error;
   });
-  if (!desk) return { problem: `You can't add a request type to ${project.name}, and the app opens its requests there under its own, "Device recall". Pick another project, or give yourself the "Administer spaces" permission in ${project.name}.` };
+  if (!desk) return { problem: `You can't add a request type to ${project.name}, and the app opens its requests there under its own, "Device recall". Pick another project, or add yourself to ${project.name} with the role Administrators, in its space settings under People and access.` };
   if (desk.lacks.length) return { problem: `${project.name}'s work type "Task" requires ${desk.lacks.join(", ")}, which the app can't fill in. Pick another project, or make ${desk.lacks.length > 1 ? "those fields" : "that field"} optional for "Task".` };
   const list = { workspaceId: await workspace(asApp()), schemaId: String(schema.id), typeId: String(type.id), typeName: type.key, attributes: fields };
   let kept = [];
