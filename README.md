@@ -7,11 +7,11 @@ It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it i
 ## What it does
 
 - **Three answers for each unit**: Affected (the recall's list names it), Look at this unit (the recall names the model, but its list can't decide the unit), Not affected. Each comes with the recall's own line and the unit's serial marked in it.
-- **Try to catch it out**: any recall of the last 12 months, a model and serials of your own, and the answer for each.
+- **Try to catch it out**: any recall of the last 12 months, or one the weekly check brought since, a model and serials of your own, and the answer for each.
 - **Load a sample hospital**: 411 units with real model names go into Assets as a list of their own, and their tasks into a service project of their own. Some serials were placed on real recalls' lists, some just off them, and the result page shows what the check made of each group, with the ones it got differently.
 - **Check your own list**: pick the list you keep in Assets, say which of its fields hold the serial, the model and the maker, and choose the service project for the tasks. The app reads the list and changes nothing in it.
 - **Model names**: where the hospital's list writes a model differently from the FDA, a person says once whether it is the same model.
-- **One page for each recall**: its units, each task closed with what was done, and when every unit has an answer, the recall's record: each unit, what was done, by whom and when, with the recall's line.
+- **One page for each recall**: its units, each task closed with what was done, and when every unit has an answer, the recall's record: each unit, what was done, by whom and when, with the recall's line. Records stay, under Records, when the app stops checking a list.
 - **The weekly check**: the recalls the FDA posted since, the classes it gave since, the list read again from Assets, and a task for each new unit a recall names.
 - **Teamwork Graph**: each recall that names a model the hospital owns goes in as a document tied to its tasks, so Atlassian's search and Rovo find it.
 
@@ -69,7 +69,7 @@ forge install --site <your site>.atlassian.net --product jira -e production
 
 The app calls Atlassian's model only through the ledger, once per app, not per site. To run your own copy, deploy `ledger/` to your own Cloudflare account (`npx wrangler deploy`, then `npx wrangler secret put APP_KEY` and `ADMIN_KEY`), point `LEDGER` in `src/app/reader.js` and the `external.fetch` address in `manifest.yml` at it, and give the app its key with `forge variables set --encrypt -e production LEDGER_KEY <APP_KEY>`. The ledger holds only recall numbers and dollar amounts. `GET /total` with the admin key gives the total, `POST /off` stops every site, `POST /on` starts them again, and `POST /start` with `{"usd": n}` sets what was spent before the ledger.
 
-The person who presses "Load a sample hospital" must be a Jira admin: the app makes the Assets list and the service project as that person.
+The person who presses "Load a sample hospital" must be a Jira admin: the app makes the Assets list and the service project as that person. Only a Jira admin can also say which list the app checks, confirm a model name, run the weekly check or close a recall's record.
 
 For the Teamwork Graph, an organisation admin adds the connector once: Atlassian Administration, Connectors, Add connector, Recall Match, Connect. The documents are the FDA's public records and nothing else.
 

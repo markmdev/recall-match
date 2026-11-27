@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import "../ui/dev/hooks.mjs";
+
+const { handler } = await import("../src/index.js");
+const { site } = await import("../ui/dev/forge/site.js");
+const { kvs } = await import("../ui/dev/forge/kvs.js");
+const { put, rows } = await import("../src/app/db.js");
+const { line } = await import("../src/recalls/line.js");
+const call = (name, payload = {}) => handler[name]({ payload, context: { accountId: "dev" } });
+const settled = async () => {
+  for (;;) {
+    const run = await call("run.status");
+    if (run?.done || run?.failed) return run;
+    await new Promise((done) => setTimeout(done, 50));
+  }
+};
+const loadSample = async () => {
+  for (const step of ["list", "project", "start"]) assert.equal((await call("sample.step", { step })).problem, undefined);
+  assert.equal((await settled()).failed, undefined);
+};
+const useOwn = async () => {
+  const [list] = await call("own.lists"), [type] = await call("own.types", { schemaId: list.id }), fields = await call("own.fields", { typeId: type.id });
+  const field = (name) => fields.find((f) => f.name === name).id, [project] = await call("own.projects");
+  assert.equal((await call("own.use", { schema: list, type, fields: { serial: field("Serial No."), model: field("Model name"), maker: field("Manufacturer"), where: field("Ward") }, project })).problem, undefined);
+  assert.equal((await settled()).failed, undefined);
+};
+const closeOne = async () => {
+  const recall = (await call("recalls.mine")).find((r) => r.open > 0);
+  const page = await call("recall.page", { event: recall.event });
+  for (const u of page.units.filter((u) => u.task && !u.task.outcome)) assert.equal((await call("task.close", { unit: u.unit.id, event: recall.event, outcome: "removed", note: "Tagged out of service." })).problem, undefined);
+  const closed = await call("recall.close", { event: recall.event });
+  assert.equal(closed.problem, undefined);
+  return closed;
+};
+
+test("only a Jira admin confirms a model name, takes one back, runs the weekly check or closes a recall's record", async () => {
+  await loadSample();
+  const panda = { maker: "GE Healthcare", model: "Panda iRes", recall: "Z-2358-2026" };
+  const tasks = site.issues.size, run = await call("run.status");
+  site.admin = false;
+  try {
+    assert.match((await call("links.decide", { link: panda, yes: true })).problem, /Jira admin/);
+    assert.equal(site.issues.size, tasks);
+    assert.match((await call("week.run")).problem, /Jira admin/);
+    assert.deepEqual(await call("run.status"), run);
+    site.admin = true;
+    assert.equal((await call("links.decide", { link: panda, yes: true })).problem, undefined);
+    site.admin = false;
+    assert.match((await call("links.undo", panda)).problem, /Jira admin/);
+    const recall = (await call("recalls.mine")).find((r) => r.open > 0);
+    const page = await call("recall.page", { event: recall.event });
+    for (const u of page.units.filter((u) => u.task && !u.task.outcome)) await call("task.close", { unit: u.unit.id, event: recall.event, outcome: "removed" });
+    assert.match((await call("recall.close", { event: recall.event })).problem, /Jira admin/);
+    assert.equal((await rows("SELECT * FROM closed WHERE event = ?", recall.event)).length, 0);
+  } finally {
+    site.admin = true;
+  }
+  await call("setup.remove");
+});
+
+test("stopping a hospital's own list keeps each closed recall's record, and removing the sample takes only the sample's", async () => {
+  await useOwn();
+  const closed = await closeOne();
+  await call("setup.remove");
+  const kept = await call("records");
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].event, closed.event);
+  const record = await call("record", { event: kept[0].event, at: kept[0].at });
+  assert.equal(record.closed.closed_by, "Dana Whitfield");
+  assert.deepEqual(record.units.filter((u) => u.task).map((u) => u.task.outcome), closed.units.filter((u) => u.task).map(() => "removed"));
+  assert.ok(record.units.filter((u) => u.task).every((u) => u.task.note === "Tagged out of service."));
+
+  await loadSample();
+  await closeOne();
+  assert.equal((await call("records")).length, 2);
+  await call("setup.remove");
+  assert.deepEqual((await call("records")).map((r) => r.event), [closed.event]);
+});
+
+test("the weekly check's last run stays known when a list is removed and another checked", async () => {
+  await useOwn();
+  await kvs.set("week", { at: "2026-11-20T09:00:00.000Z", from: "2026-10-06", to: "2026-11-20", lines: 0, events: 0, classed: 54, moved: 0, hard: 0, earlier: 0, read: 0, named: 0, opened: 0 });
+  await call("setup.remove");
+  await useOwn();
+  const { week } = await call("results");
+  assert.equal(week.at, "2026-11-20T09:00:00.000Z");
+  assert.equal(week.classed, 54);
+  assert.equal(week.named, undefined);
+  assert.equal(week.opened, undefined);
+  await call("setup.remove");
+});
+
+test("Try to catch it out and its search find a recall the weekly check brought, with or without a list", async () => {
+  await useOwn();
+  const code = "Model EP-1\nSerial numbers: EP1001, EP1002";
+  const made = line({ product_res_number: "Z-9001-2026", res_event_number: "99901", event_date_posted: "2026-12-01", recalling_firm: "Example Medical", product_description: "Example Pump, model EP-1", reason_for_recall: "Example.", code_info: code }, null, { hard: false, read: false });
+  await put("added_text", ["number", "part", "body"], [[made.number, 0, JSON.stringify({ code, action: "" })]], 1);
+  await put("added", ["number", "event", "line"], [[made.number, made.event, JSON.stringify(made)]]);
+  await call("setup.remove");
+
+  assert.equal((await call("recalls.search", { words: "Z-9001" })).total, 1);
+  assert.equal((await call("recalls.form", { number: "Z-9001-2026" })).number, "Z-9001-2026");
+  const asked = await call("catch.ask", { number: "Z-9001-2026", model: "EP-1", serials: ["EP1001", "EP1003"] });
+  assert.deepEqual(asked.answers.map((a) => a.answer), ["yes", "no"]);
+});
