@@ -259,6 +259,8 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 /** The model's name stands in the text as a word of its own. */
 export const has = (text, model) => new RegExp(`(?<![A-Za-z0-9])${escape(model)}(?![A-Za-z0-9])`, "iu").test(text);
 
+export const beside = (desc, model) => desc.split(/\n\s*\n|;|\s+and\s+(?=[A-Z])/u).filter((entry) => has(entry, model)).flatMap(tokens);
+
 /** The product description limits the recall to a software version, so "all serial numbers" means all that run it. */
 export const versioned = (desc) => VERSIONED.test(desc);
 const VERSIONED = /(?:software|firmware)\s+versions?\s*:?\s*(?:v\.?\s*)?\d[\w.\-]*/i;
@@ -284,6 +286,9 @@ function blocksOf(parsed, model) {
   let mine = blocks.filter((x) => has(x.text, model));
   if (!mine.length) {
     if (!has(parsed.desc, model)) return { answer: "no" };
+    const own = new Set(beside(parsed.desc, model).filter((t) => /\d/u.test(t) && t.length > 3).map(norm));
+    mine = blocks.filter((x) => tokens(x.text).some((t) => own.has(norm(t))));
+    if (mine.length) return { mine };
     const named = blocks.filter((x) => x.codes && tokens(x.text).some((t) => /\d/u.test(t) && t.length > 3 && !digits(t) && has(parsed.desc, t)));
     mine = blocks.filter((x) => !named.includes(x));
     if (!mine.length) mine = blocks;
