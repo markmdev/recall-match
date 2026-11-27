@@ -35,7 +35,7 @@ function matchReading(reading, recall, model, ident, parsed) {
     const ranges = read.filter(([a, z]) => once(recall, "written range " + a + " " + z, () => between(recall.code, a, z)));
     if (read.some(([a, z]) => !ranges.some(([b, y]) => a === b && z === y) && (norm(a) === i || norm(z) === i))) return p.condition ? "check" : "yes";
     if (ranges.some(([a, z]) => inRange(i, a, z))) return p.condition ? "check" : "yes";
-    if (ranges.some(([a, z]) => !computable(a, z))) out = "check";
+    if (ranges.some(([a, z]) => !computable(a, z)) || read.some(([a, z]) => inRange(i, a, z))) out = "check";
     if (p.all && !p.condition && !versioned(recall.desc) && ALL_WORD.test(recall.code)) return "yes";
     if (p.condition || p.all || !((p.ids ?? []).length || ranges.length || read.length)) out = "check";
   }
@@ -47,7 +47,7 @@ const ALL_WORD = /(?<![A-Za-z])all(?![A-Za-z])/iu;
 
 /** The text puts "to", "through" or a dash between a range's two ends. */
 function between(code, a, z) {
-  const ends = new RegExp(`(?<![A-Za-z0-9])${escape(a)}\\s*(?:to|through|thru|-|–|—)\\s*${escape(z)}(?![A-Za-z0-9])`, "iu");
+  const ends = new RegExp(`(?<![A-Za-z0-9])(?:${escape(a)}\\s*(?:to|through|thru|-|–|—|up\\s+to(?:\\s+and\\s+including)?)\\s*${escape(z)}|between\\s+${escape(a)}\\s+and\\s+${escape(z)})(?![A-Za-z0-9])`, "iu");
   return ends.test(code);
 }
 

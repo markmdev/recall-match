@@ -109,7 +109,7 @@ function answered(recall, model, ident, answer, reading, parsed) {
     const word = firstFrom(code.matchAll(/(?<![A-Za-z])all(?![A-Za-z])/giu), from);      // "Lots: All"
     return word ? span("all", word.index, word.index + 3) : null;
   }
-  if (answer === "check") return limited(undecided(recall, model, ident, reading, parsed, from, written, mine), code, model, ident, parsed.blocks);
+  if (answer === "check") return limited(undecided(recall, model, ident, reading, parsed, from, written, mine), code, model, ident, parsed);
   const near = firstFrom(written().filter((m) => computable(m[1], m[3])), from);
   if (near) return rangeSpan("outside", code, near);
   // a range written another way ("A305BP8842 - A305BP8847"), which the model's reading gave
@@ -225,7 +225,7 @@ function limitsIn(text) {
   return [...text.matchAll(LIMIT)].map((m) => {
     const word = m[1].toLowerCase();
     const op = OPS[word] ?? `${/^(?:less|lower)/.test(word) ? "<" : ">"}${word.endsWith("equal to") ? "=" : ""}`;
-    return { op, value: m[2].replace(/,/g, "") };
+    return { op, value: m[2].replace(/,/g, ""), at: m.index };
   });
 }
 
@@ -233,16 +233,18 @@ const isLimit = (code, at) => [...code.matchAll(LIMIT)].some((m) => m.index + m[
 
 const same = (a, b) => a.op === b.op && a.value === b.value;
 
-function limited(found, code, model, ident, blocks) {
+function limited(found, code, model, ident, parsed) {
   if (found?.kind !== "condition" || found.in || !/^\d+$/.test(ident.trim())) return found;
   const said = limitsIn(code.slice(found.start, found.end));
   if (said.length !== 1) return found;
-  const own = blocks.filter((x) => has(x.text, model)).flatMap((x) => limitsIn(x.text));
+  const [{ op, value, at }] = said, lead = code.slice(Math.max(code.lastIndexOf("\n", found.start - 1) + 1, found.start - 80), found.start + at);
+  if (!/serial|s\/n/iu.test(lead) || /(?<![A-Za-z])not\s*$/iu.test(lead)) return found;
+  const own = (blocksFor(parsed, model).mine ?? []).flatMap((x) => limitsIn(x.text));
   if (own.some((l) => !same(l, said[0]))) return found;
-  const unit = BigInt(ident.trim()), limit = BigInt(said[0].value);
+  const unit = BigInt(ident.trim()), limit = BigInt(value);
   const side = unit < limit ? "below" : unit > limit ? "above" : "at";
-  const covers = { "<": side === "below", "<=": side !== "above", ">": side === "above", ">=": side !== "below" }[said[0].op];
-  return { ...found, limit: { ...said[0], side, covers } };
+  const covers = { "<": side === "below", "<=": side !== "above", ">": side === "above", ">=": side !== "below" }[op];
+  return { ...found, limit: { op, value, side, covers } };
 }
 
 let counted = { code: null, breaks: [] };

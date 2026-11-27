@@ -31,3 +31,7 @@ test("a model the product description names takes the catalog numbers written be
   assert.deepEqual(answers("Z-2065-2026", "LIFEPAK 15", "43166573", "43166574"), ["yes", "no"]);
   assert.deepEqual(answers("Z-0286-2027", "Mini C-Arm", "6A0110", "VC0110"), ["yes", "check"]);
 });
+
+test("a range the text writes as between one number and another", () => {
+  assert.deepEqual(answers("Z-2463-2026", "260127", "202714", "205051"), ["yes", "no"]);
+});
