@@ -56,7 +56,7 @@ export function ask(recall, text, as, units, parsed = parse(text.code, recall.pr
     if (!named) return { unit, answer: "unnamed", by: "the recall doesn't name this model", quote: null };
     if (!unit.serial || UNKNOWN.test(String(unit.serial).trim())) return { unit, answer: "check", by: "no serial on the list", quote: null };
     const { answer, by } = decide(about, as, unit.serial, reading, parsed);
-    const found = quote(about, as, unit.serial, answer, reading);
+    const found = quote(about, as, unit.serial, answer, reading, parsed.blocks);
     return { unit, answer, by, quote: found && { ...found, ...excerpt(found.in === "product" ? recall.product : text.code, found.start, found.end) } };
   });
 }

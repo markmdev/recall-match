@@ -21,6 +21,7 @@ export function why(answer, quote, id) {
     if (kind === "part") return "The recall lists the serials of a part, not of the device, so someone has to look at the unit:";
     if (kind === "elsewhere") return `Serial ${id} is in the recall's text, under another product:`;
     if (kind === "model") return "The recall names this model and gives no list for it:";
+    if (quote.limit) return limitWords(id, quote.limit);
     if (kind) return "The recall names this model, but its list can't decide the unit:";
     return "The recall names this model, but its text can't decide the unit.";
   }
@@ -34,4 +35,9 @@ export function where(quote) {
   if (quote.in === "product") return `from ${whose} product description`;
   if (quote.lines > 1) return `line ${quote.line.toLocaleString("en-US")} of ${quote.lines.toLocaleString("en-US")}${quote.recall ? ` in ${quote.recall}` : ""}`;
   return `${whose} list`;
+}
+
+function limitWords(id, { value, side, covers }) {
+  const where = side === "at" ? `is the recall's limit itself` : `is ${side} the recall's limit of ${value}`;
+  return `Serial ${id} ${where}, so the rule ${covers ? "takes it in" : "leaves it out"} if the maker's serials run in order:`;
 }
