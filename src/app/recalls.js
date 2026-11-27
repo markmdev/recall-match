@@ -1,8 +1,9 @@
 // The recalls the app answers from, inside Forge: the copy that ships with it, read from the files packed beside
 // the function.
 import { readFileSync } from "node:fs";
+import { kvs } from "@forge/kvs";
 import { openStore } from "../recalls/store.js";
-import { rows } from "./db.js";
+import { ready, rows } from "./db.js";
 
 let store;
 export function recalls() {
@@ -18,6 +19,12 @@ export async function fresh() {
   for (const c of classes) if (store.get(c.number)) store.get(c.number).class = c.class;
   return store;
 }
+
+export const known = async () => {
+  if (!(await kvs.get("schema"))) return recalls();
+  await ready();
+  return fresh();
+};
 
 /** A recall's texts, wherever they are kept. */
 export async function textOf(number) {

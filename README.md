@@ -18,6 +18,7 @@ It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it i
 - **One page for each recall**: its units, each task closed with what was done, and when every unit has an answer, the recall's record: each unit, what was done, by whom and when, with the recall's line. Records stay, under Records, when the app stops checking a list.
 - **The weekly check**: the recalls the FDA posted since, the classes it gave since, the list read again from Assets, and a task for each new unit a recall names.
 - **A warning on the ward**: when someone raises a request in the help center that names a unit (its asset tag or serial in the words, or the unit picked in an Assets field) and the unit is under a Class I recall whose task is still open, the request shows, beside it: "This unit is under a Class I recall, the most serious kind. Call Clinical Engineering before you use it.", with the recall and what the maker asks for. It shows to customers without a Jira licence too.
+- **Rovo**: an agent, Recall Match, with two actions: which of your units recalls of a class name, and whether one serial is on one recall, each with the recall's own line. The same two are tools for outside AI clients through Atlassian's MCP server, once a site admin switches that on under Connected apps.
 - **Teamwork Graph**: each recall that names a model the hospital owns goes in as a document tied to its tasks, so Atlassian's search and Rovo find it.
 
 ## How it is laid out
