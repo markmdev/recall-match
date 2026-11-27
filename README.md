@@ -1,6 +1,6 @@
 # Recall Match
 
-Every week the FDA posts about 19 medical device recalls, about 60 product lines in all. Recall Match holds each one against a hospital's equipment list in Jira Service Management's Assets, down to the serial number, and opens a service desk task for every unit a recall names, with the recall's own line quoted.
+Every week the FDA posts about 19 medical device recalls, about 60 product lines in all. Recall Match holds each one against a hospital's equipment list in Jira Service Management's Assets, down to the serial number, and opens a service desk request of type "Device recall" for every unit a recall names, with the recall's own line quoted and a priority from the recall's class.
 
 It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it is installed on.
 
@@ -80,4 +80,4 @@ For the Teamwork Graph, an organisation admin adds the connector once: Atlassian
 - It reads the FDA's recalls, so it is for hospitals in the United States.
 - It answers for equipment with a serial or lot number on the list. Supplies tracked only by lot on a shelf are not in an equipment list.
 - A rule such as "serial numbers below 22241440282" goes to a person. Serials are not always in order, so the app does not decide it.
-- The due dates on tasks are the app's own (7 days for a Class I recall, 30 for the others). The FDA sets none.
+- The due dates and priorities on tasks are the app's own: 7 days and Critical for a Class I recall; 30 days for the others, High for Class II or not classed yet, Medium for Class III. The FDA sets none.

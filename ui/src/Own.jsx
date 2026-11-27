@@ -66,7 +66,7 @@ export function Own({ onDone, onCancel }) {
   return (
     <div className="own">
       <h3>Check your own list</h3>
-      <p>Point the app at the equipment list you keep in Assets. It reads the list and changes nothing in it. Each unit a recall names gets a task in the service project you choose.</p>
+      <p>Point the app at the equipment list you keep in Assets. It reads the list and changes nothing in it. Each unit a recall names gets a request in the service project you choose, of a request type the app adds to it, "Device recall".</p>
       <Pick label="The list in Assets" value={schema} onChange={setSchema} none="Choose a list" options={lists.map((l) => ({ id: l.id, label: `${l.name} (${count(l.units, "object")})` }))} />
       {schema && (types
         ? <Pick label="Which of its types are your devices? The types under it come with it." value={type} onChange={setType} none="Choose a type" options={types.map((t) => ({ id: t.id, label: " ".repeat(t.depth) + t.name }))} />

@@ -1,5 +1,6 @@
 // The service desk side: the project the tasks live in, the tasks, and closing one with what was done.
 import { each, rest } from "./http.js";
+import { PRIORITY, priorityOf } from "./tasks.js";
 
 /**
  * Makes a service project for the tasks. Only a Jira admin can, so `client` is the person who pressed the button.
@@ -42,22 +43,46 @@ export async function hasTask(client, project) {
   return (types.issueTypes ?? types.values ?? []).some((t) => t.name === "Task");
 }
 
+const REQUEST_TYPE = "Device recall";
+
 /**
- * Opens tasks. tasks: [{ summary, description (ADF), due, labels }]. Returns [{ id, key } or null], in their order.
- * Jira makes the tasks of one call one after another, so they go 10 to a call, 4 calls at a time.
+ * Readies a service project for the app's requests, as the admin who chose it: the request type "Device recall"
+ * (added when the project has none), and the project's priority for each class of recall.
+ * Returns { serviceDeskId, requestTypeId, priorities: { I, II, III, none } }, each priority an id or absent.
+ */
+export async function deskOf(client, project) {
+  const { id: serviceDeskId } = await rest(client, "GET", `/rest/servicedeskapi/servicedesk/projectId:${project.id}`);
+  const types = await rest(client, "GET", `/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype?searchQuery=${encodeURIComponent(REQUEST_TYPE)}`);
+  let type = types.values.find((t) => t.name === REQUEST_TYPE);
+  if (!type) {
+    const task = (await rest(client, "GET", `/rest/api/3/issuetype/project?projectId=${project.id}`)).find((t) => t.name === "Task");
+    type = await rest(client, "POST", `/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype`, {
+      issueTypeId: task.id, name: REQUEST_TYPE, description: "A unit on your equipment list that an FDA recall names, opened by Recall Match.", helpText: "Recall Match opens these. Close each with what was done with the unit.",
+    }, { "X-ExperimentalApi": "opt-in" });
+  }
+  const { values } = await rest(client, "GET", `/rest/api/3/priority/search?projectId=${project.id}&maxResults=100`);
+  const named = new Map(values.map((p) => [p.name, p.id]));
+  return { serviceDeskId: String(serviceDeskId), requestTypeId: String(type.id), priorities: Object.fromEntries(Object.entries(PRIORITY).filter(([, name]) => named.has(name)).map(([c, name]) => [c, named.get(name)])) };
+}
+
+/**
+ * Opens a request of type "Device recall" for each task, then gives it its description, due date, labels and
+ * priority, which a new request type doesn't take on the way in. tasks: [{ summary, description (ADF), due,
+ * labels, recallClass }]. Returns [{ id, key } or null], in their order.
  */
 export async function openTasks(client, project, tasks) {
-  const parts = Array.from({ length: Math.ceil(tasks.length / 10) }, (_, n) => tasks.slice(n * 10, n * 10 + 10));
-  const made = await each(parts, 4, async (part) => {
-    const answer = await rest(client, "POST", "/rest/api/3/issue/bulk", {
-      issueUpdates: part.map((t) => ({ fields: { project: { id: project.id }, issuetype: { name: "Task" }, summary: t.summary.slice(0, 250), description: t.description, duedate: t.due, labels: t.labels } })),
-    });
-    const failed = new Set((answer.errors ?? []).map((e) => e.failedElementNumber));
-    if (answer.errors?.length) console.error("tasks not opened", JSON.stringify(answer.errors).slice(0, 600));
-    let k = 0;
-    return part.map((_, i) => (failed.has(i) ? null : { id: String(answer.issues[k].id), key: answer.issues[k++].key }));
+  return each(tasks, 4, async (t) => {
+    let made;
+    try {
+      made = await rest(client, "POST", "/rest/servicedeskapi/request", { serviceDeskId: project.desk.serviceDeskId, requestTypeId: project.desk.requestTypeId, requestFieldValues: { summary: t.summary.slice(0, 250) } });
+    } catch (error) {
+      console.error("request not opened", String(error.message ?? error).slice(0, 600));
+      return null;
+    }
+    await rest(client, "PUT", `/rest/api/3/issue/${made.issueKey}`, { fields: { description: t.description, duedate: t.due, labels: t.labels, ...priorityOf(project, t.recallClass) } })
+      .catch((error) => console.error("request", made.issueKey, "opened without its details", String(error.message ?? error).slice(0, 600)));
+    return { id: String(made.issueId), key: made.issueKey };
   });
-  return made.flat();
 }
 
 /**

@@ -49,7 +49,7 @@ export async function ask(setup, units, lines) {
     const now = new Date();
     const made = await openTasks(asApp(), setup.project, fresh.map((a) => {
       const recall = store.get(a.recall);       // its texts are at hand: the check has just read them
-      return { summary: summary(a.unit, a.answer), description: description(a.unit, recall, a.answer, a.quote, store.text(a.recall).action), due: dueOn(recall.class, now), labels: ["recall-match", `recall-${a.recall}`] };
+      return { summary: summary(a.unit, a.answer), description: description(a.unit, recall, a.answer, a.quote, store.text(a.recall).action), due: dueOn(recall.class, now), labels: ["recall-match", `recall-${a.recall}`], recallClass: recall.class };
     }));
     opened = fresh.map((a, n) => made[n] && { unit: a.unit, event: a.event, recall: a.recall, answer: a.answer, key: made[n].key, id: made[n].id }).filter(Boolean);
     await put("tasks", ["unit_id", "event", "recall", "answer", "issue_key", "issue_id", "opened_at", "due"],

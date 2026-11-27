@@ -11,7 +11,7 @@ import { put, rows } from "./db.js";
 import { asApp, rest } from "./http.js";
 import { readHard, used } from "./reader.js";
 import { fresh, textOf } from "./recalls.js";
-import { daysFor, dueOn } from "./tasks.js";
+import { daysFor, dueOn, priorityOf } from "./tasks.js";
 
 const DAYS_AGAIN = 45, DAYS_LATE = 21, PART = 200_000, DAY = 86400000;
 const compact = (iso) => iso.replaceAll("-", "");
@@ -28,17 +28,26 @@ async function pull(dataset, field, from, to) {
   }
 }
 
-/** Open tasks of a recall that was just classed I get the shorter date, counted from today, with a comment saying why. */
-async function tighten(numbers) {
-  if (!numbers.length) return 0;
-  const tasks = await rows(`SELECT unit_id, event, issue_key, due FROM tasks WHERE outcome IS NULL AND recall IN (${numbers.map(() => "?").join(", ")})`, ...numbers);
+/**
+ * Open tasks of recalls the FDA has just classed take the class's priority, and a Class I recall's tasks also get
+ * the shorter date, counted from today, with a comment saying why. Returns how many got the shorter date.
+ */
+async function reclass(classed) {
+  if (!classed.length) return 0;
+  const project = (await kvs.get("setup"))?.project, classes = new Map(classed.map((r) => [r.number, r.class]));
+  const tasks = await rows(`SELECT unit_id, event, recall, issue_key, due FROM tasks WHERE outcome IS NULL AND recall IN (${classed.map(() => "?").join(", ")})`, ...classed.map((r) => r.number));
   const due = dueOn("I");
   let moved = 0;
   for (const t of tasks) {
-    if (t.due <= due) continue;
-    await rest(asApp(), "PUT", `/rest/api/3/issue/${t.issue_key}`, { fields: { duedate: due }, update: { comment: [{ add: { body: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text: `The FDA has now classed this recall as Class I. Recall Match moved the due date to ${due}: ${daysFor("I")} days from today.` }] }] } } }] } });
-    await rows("UPDATE tasks SET due = ? WHERE unit_id = ? AND event = ?", due, t.unit_id, t.event);
-    moved++;
+    const recallClass = classes.get(t.recall), sooner = recallClass === "I" && t.due > due;
+    const fields = { ...(project ? priorityOf(project, recallClass) : {}), ...(sooner ? { duedate: due } : {}) };
+    if (!Object.keys(fields).length) continue;
+    const why = sooner ? { update: { comment: [{ add: { body: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text: `The FDA has now classed this recall as Class I. Recall Match moved the due date to ${due}: ${daysFor("I")} days from today.` }] }] } } }] } } : {};
+    await rest(asApp(), "PUT", `/rest/api/3/issue/${t.issue_key}`, { fields, ...why });
+    if (sooner) {
+      await rows("UPDATE tasks SET due = ? WHERE unit_id = ? AND event = ?", due, t.unit_id, t.event);
+      moved++;
+    }
   }
   return moved;
 }
@@ -96,6 +105,6 @@ export async function bringNew(until, today = new Date()) {
 
   const classed = store.recalls.filter((r) => !r.class && classes.get(r.number)).map((r) => { r.class = classes.get(r.number); return r; });
   await put("classes", ["number", "class"], classed.map((r) => [r.number, r.class]));
-  const moved = await tighten(classed.filter((r) => r.class === "I").map((r) => r.number));
+  const moved = await reclass(classed);
   return { summary: { from, to, lines: lines.length, events: new Set(lines.map((l) => l.event)).size, classed: classed.length, moved, ...(await readUnread(store, until, new Set(lines.map((l) => l.number)))) }, lines };
 }

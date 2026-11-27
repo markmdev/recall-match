@@ -8,7 +8,7 @@ import { EXAMPLES, catchOut, recallForForm } from "./app/catch.js";
 import { empty, ready, rows, run } from "./app/db.js";
 import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
 import { asApp, asUser, rest } from "./app/http.js";
-import { closeTask, hasTask, makeProject, removeProject, serviceProjects } from "./app/jira.js";
+import { closeTask, deskOf, hasTask, makeProject, removeProject, serviceProjects } from "./app/jira.js";
 import { fresh, recalls, search } from "./app/recalls.js";
 import { decide, runCheck, runWeek, undo } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
@@ -61,7 +61,11 @@ resolver.define("catch.ask", ({ payload }) => catchOut(payload ?? {}));
 resolver.define("sample.step", guarded(async ({ payload, context }) => {
   const setup = (await kvs.get("setup")) ?? { sample: true };
   if (payload.step === "list" && !setup.list) setup.list = await makeList(asUser(), "Sample hospital: clinical equipment");
-  if (payload.step === "project" && !setup.project) setup.project = await makeProject(asUser(), "Device recalls (sample hospital)", context.accountId);
+  if (payload.step === "project" && !setup.project) {
+    setup.project = await makeProject(asUser(), "Device recalls (sample hospital)", context.accountId);
+    await kvs.set("setup", setup);
+  }
+  if (payload.step === "project" && !setup.project.desk) setup.project.desk = await deskOf(asUser(), setup.project);
   await kvs.set("setup", setup);
   if (payload.step === "start" && !setup.ready) await start("load");
   return { done: true };
@@ -80,8 +84,9 @@ resolver.define("own.use", guarded(async ({ payload }) => {
   if (await kvs.get("setup")) return { problem: "A list is being checked already. Remove it first." };
   if (!fields?.serial || !fields.model || !fields.maker) return { problem: "Say which fields hold the serial number, the model and the maker." };
   if (!(await hasTask(asUser(), project))) return { problem: `${project.name} has no work type called "Task", which the app opens. Pick another project, or add that type to it.` };
+  const chosen = { id: String(project.id), key: project.key, name: project.name };
   await kvs.set("setup", {
-    sample: false, name: schema.name, project: { id: String(project.id), key: project.key, name: project.name },
+    sample: false, name: schema.name, project: { ...chosen, desk: await deskOf(asUser(), chosen) },
     list: { workspaceId: await workspace(asApp()), schemaId: String(schema.id), typeId: String(type.id), typeName: type.key, attributes: fields },
   });
   await start("check");

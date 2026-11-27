@@ -5,10 +5,10 @@ export const asApp = () => api.asApp();
 export const asUser = () => api.asUser();
 
 /** client: asApp() or asUser(). Returns the parsed body, or null for an empty one. Throws on a status of 400 or more. */
-export async function rest(client, method, path, body) {
+export async function rest(client, method, path, body, headers = {}) {
   const response = await client.requestJira(assumeTrustedRoute(path), {
     method,
-    headers: { Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+    headers: { Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const text = await response.text();
