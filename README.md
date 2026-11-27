@@ -6,7 +6,7 @@ It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it i
 
 ## What it does
 
-- **Three answers for each unit**: Affected (the recall's list names it), Look at this unit (the recall names the model, but its list can't decide the unit), Not affected. Each comes with the recall's own line and the unit's serial marked in it.
+- **Three answers for each unit**: Affected (the recall's list names it), Look at this unit (the recall names the model, but its list can't decide the unit), Not affected. Each comes with the recall's own line and the unit's serial marked in it; a Not affected answer marks the nearest serial the list does name.
 - **Try to catch it out**: any recall of the last 12 months, a model and serials of your own, and the answer for each.
 - **Load a sample hospital**: 411 units with real model names go into Assets as a list of their own, and their tasks into a service project of their own. Some serials were placed on real recalls' lists, some just off them, and the result page shows what the check made of each group, with the ones it got differently.
 - **Check your own list**: pick the list you keep in Assets, say which of its fields hold the serial, the model and the maker, and choose the service project for the tasks. The app reads the list and changes nothing in it.
@@ -40,7 +40,16 @@ Where code can't read a recall's text (about 1 in 4 of the lines), a language mo
 npm run measure
 ```
 
-runs the matcher on three hand-labelled sets of devices placed on real 2025 recalls and prints, for each set, how many named units it found, sent to a person or missed, and how many unnamed units it left alone, sent to a person or flagged wrongly.
+runs the matcher on three hand-labelled sets of devices placed on real 2025 recalls and prints, for each set, how many named units it found, sent to a person or missed, and how many unnamed units it left alone, sent to a person or flagged wrongly. The matcher was changed after its first run on each of those three.
+
+It also runs the whole check, linking included, on a fresh set (`measure/fresh.json`): 126 units on 40 equipment recalls of the shipped year, drawn at random, each written as a hospital's equipment list holds it (the maker's brand name, the model as its label shows it), and labelled from the recalls' own words before the matcher ever ran on them. Its first run, which is the one these numbers come from, and the matcher was not changed for it:
+
+- Of 59 units a recall names, it found 52, sent 3 to a person and missed 4: two because the list's maker is not the name the FDA files (Werfen for Instrumentation Laboratory; Spectral Instruments Imaging for Spectral Instruments), one because the list's model is not the FDA's (a rotor the list calls SW 40 Ti and the FDA ROTOR ASSY-SW40), and one serial typed with the package's P the recall says may be there.
+- Of 56 units no recall names, it left 50 alone and sent 6 to a person. No false alarm.
+- Of 11 units the recall's words leave to a person, it sent 3 to a person, called 5 affected and cleared 3 it never linked.
+- Of the 100 list rows that should reach their recall, 79 did by name, 14 once a person confirmed the name and 7 never did. Of the 26 that shouldn't, 22 never did and 4 were offered to a person to confirm.
+
+The run writes `measure/fresh-result.json`, which the result page shows.
 
 ```
 npm test
@@ -79,5 +88,5 @@ For the Teamwork Graph, an organisation admin adds the connector once: Atlassian
 
 - It reads the FDA's recalls, so it is for hospitals in the United States.
 - It answers for equipment with a serial or lot number on the list. Supplies tracked only by lot on a shelf are not in an equipment list.
-- A rule such as "serial numbers below 22241440282" goes to a person. Serials are not always in order, so the app does not decide it.
+- A rule such as "serial numbers below 22241440282" goes to a person, with the arithmetic done: the answer says whether the unit's serial is below or above the limit. Serials are not always in order, so the app does not decide it.
 - The due dates and priorities on tasks are the app's own: 7 days and Critical for a Class I recall; 30 days for the others, High for Class II or not classed yet, Medium for Class III. The FDA sets none.
