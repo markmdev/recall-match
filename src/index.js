@@ -9,7 +9,7 @@ import { empty, ready, rows, run } from "./app/db.js";
 import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
 import { asApp, asUser, rest } from "./app/http.js";
 import { addDepartments, closeTask, deskOf, hasTask, makeProject, removeProject, requestOf, serviceProjects } from "./app/jira.js";
-import { known, search } from "./app/recalls.js";
+import { checkedUpTo, known, search } from "./app/recalls.js";
 import { decide, runCheck, runWeek, undo } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
 import { done } from "./app/tasks.js";
@@ -49,7 +49,7 @@ async function start(kind) {
 resolver.define("home", async () => {
   const setup = await kvs.get("setup"), store = await known(), week = await kvs.get("week");
   return {
-    from: store.from, to: week?.to > store.to ? week.to : store.to, lines: store.recalls.length, events: new Set(store.recalls.map((r) => r.event)).size,
+    from: store.from, to: checkedUpTo(store, week), lines: store.recalls.length, events: new Set(store.recalls.map((r) => r.event)).size,
     records: (await kvs.get("schema")) ? Number((await rows("SELECT COUNT(*) AS n FROM records"))[0].n) : 0,
     setup: setup ? { sample: Boolean(setup.sample), name: setup.name ?? null, project: setup.project ?? null, units: setup.units ?? 0, ready: Boolean(setup.ready) } : null,
     run: (await kvs.get("run")) ?? null,

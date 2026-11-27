@@ -91,6 +91,15 @@ test("the weekly check's last run stays known when a list is removed and another
   await call("setup.remove");
 });
 
+test("the start page and the result page give the same dates once a weekly check has run", async () => {
+  await useOwn();
+  await kvs.set("week", { at: "2026-11-27T09:00:00.000Z", from: "2026-10-06", to: "2026-11-27", lines: 0, events: 0, classed: 0, moved: 0, hard: 0, earlier: 0, read: 0, named: 0, opened: 0 });
+  const home = await call("home"), result = await call("results");
+  assert.equal(home.to, "2026-11-27");
+  assert.deepEqual([result.from, result.to], [home.from, home.to]);
+  await call("setup.remove");
+});
+
 test("Try to catch it out and its search find a recall the weekly check brought, with or without a list", async () => {
   await useOwn();
   const code = "Model EP-1\nSerial numbers: EP1001, EP1002";

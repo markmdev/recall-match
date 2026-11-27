@@ -6,7 +6,7 @@ import { rows } from "./db.js";
 import { asApp } from "./http.js";
 import { states } from "./jira.js";
 import { LIMIT_USD, used } from "./reader.js";
-import { brief, recalls, textOf } from "./recalls.js";
+import { brief, checkedUpTo, recalls, textOf } from "./recalls.js";
 import { ORDER, unitOf } from "./run.js";
 import { fdaPage } from "./tasks.js";
 
@@ -84,13 +84,13 @@ export async function results() {
   const best = new Map();
   for (const a of answers) if (!best.has(a.unit_id) || ORDER[a.answer] > ORDER[best.get(a.unit_id)]) best.set(a.unit_id, a.answer);
   const count = (answer) => [...best.values()].filter((v) => v === answer).length;
-  const store = recalls();
+  const store = recalls(), week = (await kvs.get("week")) ?? null;
   return {
     setup: { sample: Boolean(setup.sample), project: setup.project, list: { schemaId: setup.list.schemaId, typeId: setup.list.typeId } },
-    week: (await kvs.get("week")) ?? null, ai: { ...(await used()), limit: LIMIT_USD },
+    week, ai: { ...(await used()), limit: LIMIT_USD },
     graph: { connected: Boolean(await kvs.get("connection")), recalls: Object.keys((await kvs.get("graph"))?.sent ?? {}).length },
     units: units.length, models: new Set(units.map((u) => u.maker + "\u0001" + u.model)).size,
-    events: new Set(store.recalls.map((r) => r.event)).size, lines: store.recalls.length, from: store.from, to: store.to,
+    events: new Set(store.recalls.map((r) => r.event)).size, lines: store.recalls.length, from: store.from, to: checkedUpTo(store, week),
     found: count("yes"), look: count("check"), clear: count("no"),
     recalls: new Set(answers.map((a) => a.event)).size,
     asked: links.filter((l) => l.state === "asked").length,

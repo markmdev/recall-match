@@ -26,6 +26,8 @@ export const known = async () => {
   return fresh();
 };
 
+export const checkedUpTo = (store, week) => (week?.to > store.to ? week.to : store.to);
+
 /** A recall's texts, wherever they are kept. */
 export async function textOf(number) {
   const store = recalls();
