@@ -9,7 +9,7 @@ import { empty, ready, rows, run } from "./app/db.js";
 import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
 import { asApp, asUser, rest } from "./app/http.js";
 import { closeTask, hasTask, makeProject, removeProject, serviceProjects } from "./app/jira.js";
-import { fresh, recalls, search } from "./app/recalls.js";
+import { known, search } from "./app/recalls.js";
 import { decide, runCheck, runWeek, undo } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
 import { done } from "./app/tasks.js";
@@ -34,12 +34,6 @@ const guarded = (make) => async (request) => {
 const isAdmin = async () => (await rest(asUser(), "GET", "/rest/api/3/mypermissions?permissions=ADMINISTER")).permissions.ADMINISTER.havePermission;
 
 const admin = (doing, make) => async (request) => ((await isAdmin()) ? make(request) : { problem: `Only a Jira admin can ${doing}.` });
-
-const known = async () => {
-  if (!(await kvs.get("schema"))) return recalls();
-  await ready();
-  return fresh();
-};
 
 const withRecalls = (make) => async (request) => { await known(); return make(request); };
 

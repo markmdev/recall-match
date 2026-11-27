@@ -56,3 +56,22 @@ test("a serial off the list that another line of the same notice lists goes to a
   assert.equal(asked.answer, "Look at this unit");
   assert.match(asked.line.where, /Z-2208-2026/);
 });
+
+test("Rovo checks a serial against a shipped recall before any list was ever checked", async () => {
+  const { kvs } = await import("../ui/dev/forge/kvs.js");
+  const schema = await kvs.get("schema");
+  await kvs.delete("schema");
+  try {
+    assert.equal((await app.serialOnRecall({ serial: "A305BP8847", recall: "Z-3264-2026", model: "PRO+" })).answer, "Affected");
+  } finally {
+    await kvs.set("schema", schema);
+  }
+});
+
+test("Rovo hears each unit's own recall number and where its line comes from", async () => {
+  await call("links.decide", { link: { maker: "Draeger", model: "Atlan 350 XL", recall: "Z-2208-2026" }, yes: true });
+  const atlan = (await app.underRecall({})).recalls.find((r) => r.numbers.includes("Z-2208-2026"));
+  const unit = atlan.units.find((u) => u.serial === "ASSL-0355");
+  assert.equal(unit.recall, "Z-2208-2026");
+  assert.match(unit.line.where, /Z-2208-2026/);
+});

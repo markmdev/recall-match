@@ -2,7 +2,7 @@ import { kvs } from "@forge/kvs";
 import { ask, elsewhere } from "../check/check.js";
 import { ANSWER, where, why } from "../check/words.js";
 import { rows } from "./db.js";
-import { brief, fresh, textOf } from "./recalls.js";
+import { brief, known, textOf } from "./recalls.js";
 import { ORDER, unitOf } from "./run.js";
 import { parsed, strongest } from "./views.js";
 
@@ -15,16 +15,17 @@ const line = (quote) => quote && { where: where(quote), text: quote.text, marked
 export async function underRecall(payload) {
   if (!(await kvs.get("setup"))?.ready) return { said: NO_LIST };
   const wanted = String(payload?.recallClass ?? "I").toUpperCase().replace(/^CLASS\s*/, "");
-  const store = await fresh();
+  const store = await known();
   const [answers, tasks, units] = await Promise.all([rows("SELECT unit_id, recall, event, answer, quote FROM answers WHERE answer <> 'no'"), rows("SELECT unit_id, event, issue_key, due, outcome FROM tasks"), rows("SELECT * FROM units")]);
   const unit = new Map(units.map((u) => [u.id, unitOf(u)])), task = new Map(tasks.map((t) => [t.unit_id + " " + t.event, t]));
   const events = new Map();
   for (const a of [...strongest(answers).values()].map(parsed)) {
     const recall = store.get(a.recall);
     if ((recall.class ?? "NONE") !== wanted) continue;
-    const e = events.get(a.event) ?? { ...brief(recall), units: [] };
+    const e = events.get(a.event) ?? { ...brief(recall), numbers: [], units: [] };
+    if (!e.numbers.includes(a.recall)) e.numbers.push(a.recall);
     const t = task.get(a.unit_id + " " + a.event), u = unit.get(a.unit_id) ?? {};
-    e.units.push({ tag: u.tag, type: u.type, maker: u.maker, model: u.model, serial: u.serial, ward: u.where, owner: u.owner, answer: ANSWER[a.answer], says: why(a.answer, a.quote, u.serial), line: line(a.quote), task: t && { key: t.issue_key, due: t.due, done: Boolean(t.outcome) } });
+    e.units.push({ tag: u.tag, type: u.type, maker: u.maker, model: u.model, serial: u.serial, ward: u.where, owner: u.owner, recall: a.recall, answer: ANSWER[a.answer], says: why(a.answer, a.quote, u.serial), line: line(a.quote && { ...a.quote, recall: a.quote.recall ?? a.recall }), task: t && { key: t.issue_key, due: t.due, done: Boolean(t.outcome) } });
     events.set(a.event, e);
   }
   const recalls = [...events.values()];
@@ -37,8 +38,7 @@ export async function underRecall(payload) {
 export async function serialOnRecall(payload) {
   const serial = String(payload?.serial ?? "").trim(), number = String(payload?.recall ?? "").trim().toUpperCase(), model = String(payload?.model ?? "").trim();
   if (!serial || !number) return { said: "Give a serial number and a recall number, such as Z-2207-2026." };
-  const store = (await kvs.get("schema")) ? await fresh() : null;
-  const recall = store?.get(number);
+  const store = await known(), recall = store.get(number);
   if (!recall) return { said: `Recall Match has no recall ${number}. Its numbers look like Z-2207-2026: the FDA's number for one product line.` };
   if ((await kvs.get("setup"))?.ready) {
     const units = (await rows("SELECT * FROM units WHERE UPPER(serial) = ?", serial.toUpperCase())).map(unitOf);
