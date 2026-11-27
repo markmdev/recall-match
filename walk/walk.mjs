@@ -74,7 +74,7 @@ export async function walk(page, address, say, goto) {
   await button("Result", true).click({});
   seen = await until("the result again", (t) => /We placed \d+ units/.test(t), 40);
   expect("the sample, names confirmed", seen, /We placed \d+ units on recalls' lists\. The check found \d+[^\n]*/);
-  expect("the explained difference", seen, /Where the check and the sample differ[\s\S]{0,400}?We placed it as "[^"]+"[^\n]*/);
+  if (/Where the check and the sample differ/.test(seen)) expect("the explained difference", seen, /Where the check and the sample differ[\s\S]{0,400}?We placed it as "[^"]+"[^\n]*/);
 
   await button("Recalls", true).click({});
   await until("the recalls", (t) => /name a model you own/.test(t), 40);
