@@ -184,7 +184,7 @@ export function parse(code, desc = "") {
           const pair = /^([A-Z0-9]+)[-–]([A-Z0-9]+)$/iu.exec(t);
           if (pair && dashRange(pair[1], pair[2])) (PLURAL.test(label.trim()) ? b.ranges : b.maybe).push([pair[1].toUpperCase(), pair[2].toUpperCase()]);
           const joined = /^([A-Z0-9]{5,})\.([A-Z0-9]{5,})$/iu.exec(t);
-          if (joined && each(joined[1]) === each(joined[2])) { add(joined[1]); add(joined[2]); }
+          if (joined && items.length >= 3 && each(joined[1]) === each(joined[2])) { add(joined[1]); add(joined[2]); }
           add(t);
         }
       }

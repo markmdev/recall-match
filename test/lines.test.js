@@ -17,6 +17,11 @@ test("two serials the FDA joined with a full stop are both on the list", () => {
   assert.deepEqual(answers("Z-1948-2026", "AFR-00001", "0012794870", "0012794871"), ["yes", "yes"]);
 });
 
+test("a dotted number that stands alone is one serial, not two", () => {
+  const made = ask({ product: "Example Pump" }, { code: "Model: Example Pump\nSerial No: 12345.67890" }, "Example Pump", [{ serial: "12345" }, { serial: "67890" }]);
+  assert.deepEqual(made.map((a) => a.answer), ["check", "check"]);
+});
+
 test("a serial a list doesn't name is shown the list's nearest serial", () => {
   assert.deepEqual(lines("Z-2723-2026", "Plum Duo", "50006340"), [["no", "nearest", "50006339"]]);
   assert.deepEqual(lines("Z-1645-2026", "8015", "14609979"), [["no", "nearest", "14609978"]]);
