@@ -3,7 +3,7 @@ import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useState } from "react";
 import { OUTCOMES } from "../../src/app/outcomes.js";
-import { why } from "../../src/check/words.js";
+import { NO_LINE } from "../../src/check/words.js";
 import { call, useCall } from "./api.js";
 import { Answer, RecallClass, Unit, Verdict, count, date } from "./parts.jsx";
 
@@ -48,7 +48,7 @@ export function Record({ r }) {
             <tr key={u.unit.id}>
               <td>{u.unit.tag}<br />{u.unit.type}, {u.unit.where}<br />SN {u.unit.serial}</td>
               <td><Answer answer={u.answer} /></td>
-              <td className="line">{u.quote ? <>{u.quote.text.slice(0, u.quote.from)}<mark>{u.quote.text.slice(u.quote.from, u.quote.to)}</mark>{u.quote.text.slice(u.quote.to)}</> : u.answer === "gone" || u.answer === "none" ? why(u.answer) : "The list doesn't name this serial."}</td>
+              <td className="line">{u.quote ? <>{u.quote.text.slice(0, u.quote.from)}<mark>{u.quote.text.slice(u.quote.from, u.quote.to)}</mark>{u.quote.text.slice(u.quote.to)}</> : NO_LINE[u.answer] ?? "The list doesn't name this serial."}</td>
               <td>{u.task ? <>{OUTCOMES[u.task.outcome]}{u.task.note && <><br />{u.task.note}</>}<br />{u.task.key}</> : "Nothing to do: not on the recall's list"}</td>
               <td>{u.task ? <>{u.task.by}<br />{date(u.task.at)}</> : ""}</td>
             </tr>
