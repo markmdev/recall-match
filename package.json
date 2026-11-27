@@ -2,7 +2,7 @@
   "name": "recall-match",
   "version": "0.1.0",
   "private": true,
-  "description": "Finds each unit a hospital owns that an FDA device recall names, and opens a service desk task for it.",
+  "description": "Holds each FDA device recall against your hospital's equipment list in Jira Service Management, down to the serial number, and opens a service desk task for each unit it finds.",
   "license": "Apache-2.0",
   "scripts": {
     "test": "node --test",
