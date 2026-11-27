@@ -6,7 +6,7 @@ import { fresh, labelled, tally } from "./fresh.js";
 import { Own } from "./Own.jsx";
 import { count, date } from "./parts.jsx";
 
-const STEPS = [["list", "Making an equipment list in Assets"], ["project", "Making a service project for the tasks"], ["start", "Starting the check"]];
+const STEPS = [["list", "Making an equipment list in Assets"], ["project", "Making a service space for the tasks"], ["start", "Starting the check"]];
 
 /** The two ways in, and the sample hospital as it loads. */
 export function Start({ home, reload, go }) {
@@ -56,12 +56,12 @@ export function Start({ home, reload, go }) {
       {ready ? (
         <div className="loaded">
           {sample
-            ? <p><b>The sample hospital is loaded.</b> {count(home.setup.units, "unit")} are in Assets, and the tasks are in the service project {home.setup.project.name} ({home.setup.project.key}).</p>
-            : <p><b>Your list "{home.setup.name}" is checked.</b> It has {count(home.setup.units, "unit")}, and the tasks go to the service project {home.setup.project.name} ({home.setup.project.key}).</p>}
+            ? <p><b>The sample hospital is loaded.</b> {count(home.setup.units, "unit")} are in Assets, and the tasks are in the service space {home.setup.project.name} ({home.setup.project.key}).</p>
+            : <p><b>Your list "{home.setup.name}" is checked.</b> It has {count(home.setup.units, "unit")}, and the tasks go to the service space {home.setup.project.name} ({home.setup.project.key}).</p>}
           <p className="row"><Button appearance="primary" onClick={() => go("results")}>See the result</Button> {swap
-            ? <><span className="small">Your own list takes the sample hospital's place, so the sample's list in Assets and its service project are deleted first.</span> <Button appearance="danger" onClick={async () => { await remove(); setSwap(false); setOwn(true); }} isLoading={removing}>Delete the sample and go on</Button> <Button onClick={() => setSwap(false)}>Keep the sample</Button></>
+            ? <><span className="small">Your own list takes the sample hospital's place, so the sample's list in Assets and its service space are deleted first.</span> <Button appearance="danger" onClick={async () => { await remove(); setSwap(false); setOwn(true); }} isLoading={removing}>Delete the sample and go on</Button> <Button onClick={() => setSwap(false)}>Keep the sample</Button></>
             : sure
-            ? <><span className="small">{sample ? "This deletes the sample's list in Assets and its service project, with every task in it." : "The app stops checking this list. The records of closed recalls stay under Records, and your list in Assets and the tasks in Jira stay as they are. Check the same list again, and each unit picks up its task, with what was done, and your answers under Model names come back."}</span> <Button appearance={sample ? "danger" : "primary"} onClick={remove} isLoading={removing}>{sample ? "Delete both" : "Stop checking it"}</Button> <Button onClick={() => setSure(false)}>{sample ? "Keep them" : "Go on checking it"}</Button></>
+            ? <><span className="small">{sample ? "This deletes the sample's list in Assets and its service space, with every task in it." : "The app stops checking this list. The records of closed recalls stay under Records, and your list in Assets and the tasks in Jira stay as they are. Check the same list again, and each unit picks up its task, with what was done, and your answers under Model names come back."}</span> <Button appearance={sample ? "danger" : "primary"} onClick={remove} isLoading={removing}>{sample ? "Delete both" : "Stop checking it"}</Button> <Button onClick={() => setSure(false)}>{sample ? "Keep them" : "Go on checking it"}</Button></>
             : <><Button onClick={() => setSure(true)}>{sample ? "Remove the sample hospital" : "Stop checking this list"}</Button>{sample && <Button appearance="subtle" onClick={() => setSwap(true)}>Check your own list instead</Button>}</>}</p>
         </div>
       ) : working ? (
@@ -79,7 +79,7 @@ export function Start({ home, reload, go }) {
         <div className="ways">
           <div>
             <h3>Load a sample hospital</h3>
-            <p>A US hospital's clinical equipment list: about 400 units with model, serial, ward and owner. The model names are real, and we placed some of the serials on real recalls' lists. It goes into Assets as a list of its own, and its tasks into a service project of their own. One click removes both.</p>
+            <p>A US hospital's clinical equipment list: about 400 units with model, serial, ward and owner. The model names are real, and we placed some of the serials on real recalls' lists. It goes into Assets as a list of its own, and its tasks into a service space of their own. One click removes both.</p>
             <Button appearance="primary" onClick={load}>Load a sample hospital</Button>
           </div>
           <div>

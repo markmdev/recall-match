@@ -28,7 +28,7 @@ const guarded = (make) => async (request) => {
     return await make(request);
   } catch (error) {
     console.error(error);
-    if (error.status === 401 || error.status === 403) return { problem: "Only a Jira admin can do this: it makes an Assets list and a service project. Ask your site's admin to press it." };
+    if (error.status === 401 || error.status === 403) return { problem: "Only a Jira admin can do this: it makes an Assets list and a service space. Ask your site's admin to press it." };
     return { problem: String(error.message ?? error) };
   }
 };
@@ -97,15 +97,15 @@ resolver.define("own.use", guarded(admin("say which list the app checks", async 
   if (await kvs.get("setup")) return { problem: "A list is being checked already. Remove it first." };
   if (!fields?.serial || !fields.model || !fields.maker) return { problem: "Say which fields hold the serial number, the model and the maker." };
   const can = await canOpenTasks(asApp(), project);
-  if (can === "not allowed") return { problem: `The app isn't allowed to create requests in ${project.name}. Pick another project, or give the "Create work items" permission in ${project.name} to atlassian-addons-project-access, the role apps act through.` };
-  if (can === "no task type") return { problem: `${project.name} has no work type called "Task", which the app opens. Pick another project, or add that type to it.` };
+  if (can === "not allowed") return { problem: `The app isn't allowed to create requests in ${project.name}. Pick another space, or give the "Create work items" permission in ${project.name} to atlassian-addons-project-access, the role apps act through.` };
+  if (can === "no task type") return { problem: `${project.name} has no work type called "Task", which the app opens. Pick another space, or add that type to it.` };
   const chosen = { id: String(project.id), key: project.key, name: project.name };
   const desk = await deskOf(asUser(), chosen).catch((error) => {
     if (error.status === 401 || error.status === 403) return null;
     throw error;
   });
-  if (!desk) return { problem: `You can't add a request type to ${project.name}, and the app opens its requests there under its own, "Device recall". Pick another project, or add yourself to ${project.name} with the role Administrators, in its space settings under People and access.` };
-  if (desk.lacks.length) return { problem: `${project.name}'s work type "Task" requires ${desk.lacks.join(", ")}, which the app can't fill in. Pick another project, or make ${desk.lacks.length > 1 ? "those fields" : "that field"} optional for "Task".` };
+  if (!desk) return { problem: `You can't add a request type to ${project.name}, and the app opens its requests there under its own, "Device recall". Pick another space, or add yourself to ${project.name} with the role Administrators, in its space settings under People and access.` };
+  if (desk.lacks.length) return { problem: `${project.name}'s work type "Task" requires ${desk.lacks.join(", ")}, which the app can't fill in. Pick another space, or make ${desk.lacks.length > 1 ? "those fields" : "that field"} optional for "Task".` };
   const list = { workspaceId: await workspace(asApp()), schemaId: String(schema.id), typeId: String(type.id), typeName: type.key, attributes: fields };
   let kept = [];
   if (await kvs.get("schema")) {
