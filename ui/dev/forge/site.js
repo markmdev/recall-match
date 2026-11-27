@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const pause = (ms) => new Promise((done) => setTimeout(done, process.env.NODE_TEST_CONTEXT ? 0 : ms));
 const OWN = { id: "own", name: "Clinical engineering", units: 60 };
 const OWN_FIELDS = [["serial", "Serial No."], ["model", "Model name"], ["maker", "Manufacturer"], ["where", "Ward"], ["owner", "Department"], ["tag", "Asset number"]];
-export const site = { sample: [], issues: new Map(), requests: new Map(), next: 1, removed: [], stuck: new Set(), down: new Set(), admin: true, gone: new Set(), added: [] };
+export const site = { sample: [], issues: new Map(), requests: new Map(), next: 1, removed: [], stuck: new Set(), down: new Set(), admin: true, gone: new Set(), added: [], locked: new Set() };
 export const ownUnits = () => JSON.parse(readFileSync("./sample/hospital.json", "utf8")).units.slice(0, OWN.units).map((u, n) => ({ ...u, id: "own" + n, key: "CE-" + (n + 1) }));
 const own = () => [...ownUnits().filter((u) => !site.gone.has(u.id)), ...site.added];
 
@@ -26,11 +26,14 @@ export const fieldsOf = async () => [{ id: "name", name: "Name" }, ...OWN_FIELDS
 export const makeProject = async (client, name) => { await pause(900); return { id: "1", key: "RMD", name }; };
 export const removeProject = async (client, project) => { site.removed.push("project " + project.key); for (const key of [...site.issues.keys()]) if (key.startsWith(project.key + "-")) site.issues.delete(key); };
 export const serviceProjects = async () => [{ id: "7", key: "CE", name: "Clinical Engineering desk" }, { id: "8", key: "ITS", name: "IT Support" }];
-export const hasTask = async () => true;
+export const canOpenTasks = async () => "yes";
 export const addDepartments = async (client, project, names) => { site.departments = names; };
 export const setFields = async () => [];
 export const requestOf = async (client, key) => site.requests.get(key) ?? { words: key, objects: [] };
-export const deskOf = async () => ({ serviceDeskId: "1", requestTypeId: "1", priorities: { I: "10000", II: "2", III: "3", none: "2" }, needs: [], lacks: [] });
+export const deskOf = async (client, project) => {
+  if (site.locked.has(project.key)) throw Object.assign(new Error("POST /rest/servicedeskapi/servicedesk/1/requesttype answered 403"), { status: 403 });
+  return { serviceDeskId: "1", requestTypeId: "1", priorities: { I: "10000", II: "2", III: "3", none: "2" }, needs: [], lacks: [] };
+};
 export const openTasks = async (client, project, tasks) => tasks.map((t) => { const key = project.key + "-" + site.next++; site.issues.set(key, { ...t, done: false }); return { id: key, key }; });
 export const closeTask = async (client, key) => { if (site.down.has(key)) throw new Error("Jira didn't answer"); if (site.stuck.has(key)) return false; site.issues.get(key).done = true; return true; };
 export const states = async (client, keys) => Object.fromEntries(keys.map((key) => [key, { done: site.issues.get(key)?.done ?? false, status: "" }]));

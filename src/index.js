@@ -8,7 +8,7 @@ import { EXAMPLES, catchOut, recallForForm } from "./app/catch.js";
 import { empty, keep, listKey, ready, restore, rows, run } from "./app/db.js";
 import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
 import { asApp, asUser, rest } from "./app/http.js";
-import { addDepartments, closeTask, deskOf, hasTask, makeProject, removeProject, requestOf, serviceProjects } from "./app/jira.js";
+import { addDepartments, canOpenTasks, closeTask, deskOf, makeProject, removeProject, requestOf, serviceProjects } from "./app/jira.js";
 import { checkedUpTo, known, search } from "./app/recalls.js";
 import { decide, runCheck, runWeek, undo } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
@@ -96,8 +96,15 @@ resolver.define("own.use", guarded(admin("say which list the app checks", async 
   const { schema, type, fields, project } = payload;
   if (await kvs.get("setup")) return { problem: "A list is being checked already. Remove it first." };
   if (!fields?.serial || !fields.model || !fields.maker) return { problem: "Say which fields hold the serial number, the model and the maker." };
-  if (!(await hasTask(asUser(), project))) return { problem: `${project.name} has no work type called "Task", which the app opens. Pick another project, or add that type to it.` };
-  const chosen = { id: String(project.id), key: project.key, name: project.name }, desk = await deskOf(asUser(), chosen);
+  const can = await canOpenTasks(asApp(), project);
+  if (can === "not allowed") return { problem: `The app isn't allowed to create requests in ${project.name}. Pick another project, or give the "Create work items" permission in ${project.name} to atlassian-addons-project-access, the role apps act through.` };
+  if (can === "no task type") return { problem: `${project.name} has no work type called "Task", which the app opens. Pick another project, or add that type to it.` };
+  const chosen = { id: String(project.id), key: project.key, name: project.name };
+  const desk = await deskOf(asUser(), chosen).catch((error) => {
+    if (error.status === 401 || error.status === 403) return null;
+    throw error;
+  });
+  if (!desk) return { problem: `You can't add a request type to ${project.name}, and the app opens its requests there under its own, "Device recall". Pick another project, or add yourself to ${project.name} with the role Administrators, in its space settings under People and access.` };
   if (desk.lacks.length) return { problem: `${project.name}'s work type "Task" requires ${desk.lacks.join(", ")}, which the app can't fill in. Pick another project, or make ${desk.lacks.length > 1 ? "those fields" : "that field"} optional for "Task".` };
   const list = { workspaceId: await workspace(asApp()), schemaId: String(schema.id), typeId: String(type.id), typeName: type.key, attributes: fields };
   let kept = [];

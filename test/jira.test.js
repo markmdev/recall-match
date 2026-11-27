@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const { rest } = await import("../src/app/http.js");
-const { deskOf, openTasks } = await import("../src/app/jira.js");
+const { canOpenTasks, deskOf, openTasks } = await import("../src/app/jira.js");
 
 const answer = (status, body = "", headers = {}) => ({ status, text: async () => (typeof body === "string" ? body : JSON.stringify(body)), headers: { get: (name) => headers[name.toLowerCase()] ?? null } });
 const jira = (respond) => {
@@ -109,4 +109,12 @@ test("a portal request's words and the Assets objects picked in it are read from
     labels: [], priority: { id: "3", name: "Medium" },
   } }));
   assert.deepEqual(await requestOf(client, "HELP-1"), { words: "BME-20001 won't start\nAlarm in OR 1", objects: ["77"] });
+});
+
+test("a project where the person can't create requests is told apart from one with no Task type", async () => {
+  const meta = (respond) => jira((call) => (call.path === "/rest/api/3/issue/createmeta/HAM/issuetypes" ? respond() : answer(500)));
+  const ham = { id: "10010", key: "HAM", name: "HAM" };
+  assert.equal(await canOpenTasks(meta(() => answer(404, { errorMessages: ["You cannot create issues in this project."], errors: {} })), ham), "not allowed");
+  assert.equal(await canOpenTasks(meta(() => answer(200, { issueTypes: [{ name: "Task" }] })), ham), "yes");
+  assert.equal(await canOpenTasks(meta(() => answer(200, { issueTypes: [{ name: "Incident" }] })), ham), "no task type");
 });
