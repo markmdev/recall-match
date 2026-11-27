@@ -4,16 +4,18 @@
 //   "no"     the recall doesn't name it
 // Code reads the recall's text where it can. Where it says it can't (parse's flags), a model's reading of the text
 // is used, and code has already checked that every id in that reading is written in the text.
-import { bare, computable, gtinOk, has, inRange, isDate, match, norm, once, parse, versioned } from "./parse.js";
+import { bare, computable, gtinOk, has, inRange, isDate, match, norm, once, parse, tokens, versioned } from "./parse.js";
 
 /** The same question asked of a model's reading: { products: [{ models, all, ids, ranges, condition }], short }. */
-function matchReading(reading, recall, model, ident) {
+function matchReading(reading, recall, model, ident, parsed) {
   const products = reading.products;
   let mine = products.filter((p) => (p.models ?? []).some((m) => has(String(m), model) || has(model, String(m))));
   if (!mine.length) {
     if (!has(recall.desc, model) && !has(recall.code, model)) return "no";
-    mine = products.filter((p) => !(p.models ?? []).length);
-    if (!mine.length) mine = products;
+    const codes = once(parsed, "codes beside " + model, () => new Set(parsed.blocks.filter((x) => has(x.text, model)).flatMap((x) => tokens(x.text).map(norm))));
+    mine = products.filter((p) => (p.models ?? []).some((m) => codes.has(norm(String(m)))));
+    if (!mine.length) mine = products.filter((p) => !(p.models ?? []).length);
+    if (!mine.length) return products.length === 1 ? matchReading({ ...reading, products: [{ ...products[0], models: [] }] }, recall, model, ident, parsed) : "check";
   }
   const i = norm(ident);
   const listed = (p) => (p.ids ?? []).some((x) => norm(x) === i);
@@ -21,14 +23,24 @@ function matchReading(reading, recall, model, ident) {
   for (const p of mine) {
     if (listed(p)) return "yes";
     if (bare(i).length >= 4 && (p.ids ?? []).some((x) => bare(x) === bare(i))) return "yes";
-    const ranges = (p.ranges ?? []).filter((r) => r && typeof r === "object" && !Array.isArray(r)).map((r) => [String(r.from ?? ""), String(r.to ?? "")]);
-    if (ranges.some(([a, z]) => inRange(i, a, z))) return "yes";
+    const read = (p.ranges ?? []).filter((r) => r && typeof r === "object" && !Array.isArray(r)).map((r) => [String(r.from ?? ""), String(r.to ?? "")]);
+    const ranges = read.filter(([a, z]) => once(recall, "written range " + a + " " + z, () => between(recall.code, a, z)));
+    if (read.some(([a, z]) => !ranges.some(([b, y]) => a === b && z === y) && (norm(a) === i || norm(z) === i))) return p.condition ? "check" : "yes";
+    if (ranges.some(([a, z]) => inRange(i, a, z))) return p.condition ? "check" : "yes";
     if (ranges.some(([a, z]) => !computable(a, z))) out = "check";
-    if (p.all && !p.condition && !versioned(recall.desc)) return "yes";
-    if (p.condition || p.all || !((p.ids ?? []).length || (p.ranges ?? []).length)) out = "check";
+    if (p.all && !p.condition && !versioned(recall.desc) && ALL_WORD.test(recall.code)) return "yes";
+    if (p.condition || p.all || !((p.ids ?? []).length || ranges.length || read.length)) out = "check";
   }
   if (out === "no" && products.some(listed)) out = "check";
   return out;
+}
+
+const ALL_WORD = /(?<![A-Za-z])all(?![A-Za-z])/iu;
+
+/** The text puts "to", "through" or a dash between a range's two ends. */
+function between(code, a, z) {
+  const ends = new RegExp(`(?<![A-Za-z0-9])${escape(a)}\\s*(?:to|through|thru|-|–|—)\\s*${escape(z)}(?![A-Za-z0-9])`, "iu");
+  return ends.test(code);
 }
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
@@ -68,7 +80,7 @@ export function decide(recall, model, ident, reading = null, parsed = parse(reca
       if (answer === "no" && has(recall.code + " " + recall.desc, model)) answer = "check";
       by = "code, unsure";
     } else {
-      const theirs = matchReading(reading, recall, model, ident);
+      const theirs = matchReading(reading, recall, model, ident, parsed);
       if (reading.short) { answer = theirs; by = "model"; }
       // A long list was shortened for the model, so it saw the text's shape and code saw every id: take the stronger.
       else { answer = ORDER[theirs] > ORDER[answer] ? theirs : answer; by = "model and code"; }
