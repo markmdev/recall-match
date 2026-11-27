@@ -38,7 +38,13 @@ function Candidate({ l, busy, decide, undo, result, go }) {
         </div>
       )}
       {result?.problem && <p className="problem">{result.problem}</p>}
-      {result?.closed && <p className="note">Answer taken back.{result.closed.length > 0 && <> {count(result.closed.length, "task")} closed: {result.closed.join(", ")}.</>}</p>}
+      {result?.closed && (
+        <p className="note">
+          Answer taken back.
+          {result.closed.length > 0 && <> {count(result.closed.length, "task")} closed: {result.closed.join(", ")}.</>}
+          {result.left?.length > 0 && <> Jira's workflow kept {result.left.join(", ")} open: close {result.left.length === 1 ? "it" : "them"} in Jira yourself.</>}
+        </p>
+      )}
       {result?.answers?.length > 0 && (
         <p className="note">
           {count(result.answers.length, "unit")} checked against {l.recall.number}: {["yes", "check", "no"].map((a) => [a, result.answers.filter((x) => x.answer === a).length]).filter(([, n]) => n).map(([a, n]) => `${n} ${ANSWER[a].toLowerCase()}`).join(", ")}.
