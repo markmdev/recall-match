@@ -9,7 +9,6 @@ const key = (l) => [l.maker, l.model, l.recall.number].join("|");
 
 const Keys = ({ list }) => [...list].sort((a, b) => a.localeCompare(b, "en", { numeric: true })).map((k, i) => <React.Fragment key={k}>{i > 0 && ", "}<span className="key">{k}</span></React.Fragment>);
 
-/** One FDA recall that may name the list's model: its own spelling, and what the person said of it. */
 function Candidate({ l, busy, decide, undo, result, go }) {
   const [sure, setSure] = useState(false);
   const change = () => (l.state === "confirmed" ? setSure(true) : undo(l));
@@ -58,7 +57,6 @@ function Candidate({ l, busy, decide, undo, result, go }) {
   );
 }
 
-/** Makers and models on the list that no recall can reach, and why. */
 function Unplaced({ rows, title, says }) {
   if (!rows.length) return null;
   return (
@@ -72,7 +70,6 @@ function Unplaced({ rows, title, says }) {
   );
 }
 
-/** The names the hospital's list writes differently from the FDA: one card per name, its candidates side by side. */
 export function Names({ go }) {
   const [data, error, reload] = useCall("links");
   const [busy, setBusy] = useState(null);

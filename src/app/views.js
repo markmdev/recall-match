@@ -45,10 +45,6 @@ function sampleResult(units, answers, links) {
 
 const CLASS_RANK = { I: 0, II: 1, III: 2 };
 
-/**
- * The recalls with a unit to act on, in the order to act: Class I first, then the nearest due date. Each with its
- * affected and to-look-at units, and the recall's lines around the first one's.
- */
 async function firstThings(units, answers, tasks) {
   const store = recalls(), unit = new Map(units.map((u) => [u.id, unitOf(u)]));
   const task = new Map(tasks.map((t) => [t.unit_id + " " + t.event, t]));

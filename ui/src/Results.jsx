@@ -80,7 +80,6 @@ function dueWords(due) {
 
 const kind = (unit) => (unit.type || unit.model || "unit").split(",")[0].toLowerCase();
 
-/** One recall with work to do: what it is, when it's due, which units, where and whose, and the recall's own line. */
 function Work({ recall, go }) {
   const [all, setAll] = useState(false);
   const first = recall.units[0];
@@ -106,7 +105,6 @@ function Work({ recall, go }) {
   );
 }
 
-/** The recall's own text around the first affected unit's line, as the regulator posted it. */
 function TheLine({ around }) {
   const at = around.line - around.from;
   return (
@@ -125,7 +123,6 @@ function TheLine({ around }) {
   );
 }
 
-/** How the check was tested: on the sample hospital when it's loaded, and on recalls nobody tuned it on. */
 function Tested({ s }) {
   return (
     <div className="tested">
@@ -136,7 +133,6 @@ function Tested({ s }) {
   );
 }
 
-/** The sample hospital: what was placed on recalls' lists, and what the check made of it. */
 function Sample({ s }) {
   return (
     <>
@@ -162,7 +158,6 @@ function Sample({ s }) {
 
 const WORST = { yesno: 0, noyes: 1, checkno: 2, checkyes: 3, yescheck: 4, nocheck: 5 };
 
-/** The check's first run on units labelled from recalls it was never tuned on. */
 function Fresh() {
   const differ = fresh.wrong.filter((w) => w.answer !== w.expect).sort((a, b) => WORST[a.expect + a.answer] - WORST[b.expect + b.answer]);
   return (
@@ -188,7 +183,6 @@ function Fresh() {
   );
 }
 
-/** What to do first: the recalls with work, Class I first, and beside them how the check was tested and kept fresh. */
 export function Results({ go }) {
   const [r, error, reload] = useCall("results");
   if (error) return <p className="problem">{error}</p>;
