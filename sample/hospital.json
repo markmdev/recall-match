@@ -3765,8 +3765,8 @@
    "placed": {
     "recall": "Z-2735-2026",
     "event": "99304",
-    "expect": "yes",
-    "how": "under the serial number the recall gives as its limit"
+    "expect": "check",
+    "how": "the recall gives a serial-number limit, not a list, and this serial is below it"
    },
    "tag": "BME-20368"
   },
@@ -3849,8 +3849,8 @@
    "placed": {
     "recall": "Z-2735-2026",
     "event": "99304",
-    "expect": "no",
-    "how": "over the serial number the recall gives as its limit"
+    "expect": "check",
+    "how": "the recall gives a serial-number limit, not a list, and this serial is above it"
    },
    "tag": "BME-20376"
   },
@@ -3912,8 +3912,8 @@
    "placed": {
     "recall": "Z-2735-2026",
     "event": "99304",
-    "expect": "yes",
-    "how": "under the serial number the recall gives as its limit"
+    "expect": "check",
+    "how": "the recall gives a serial-number limit, not a list, and this serial is below it"
    },
    "tag": "BME-20381"
   },

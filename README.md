@@ -6,12 +6,12 @@ It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it i
 
 ## What it does
 
-- **Three answers for each unit**: Affected (the recall's list names it), Look at this unit (the recall names the model, but its list can't decide the unit), Not affected. Each comes with the recall's own line and the unit's serial marked in it.
-- **Try to catch it out**: any recall of the last 12 months, a model and serials of your own, and the answer for each.
+- **Three answers for each unit**: Affected (the recall's list names it), Look at this unit (the recall names the model, but its list can't decide the unit), Not affected. Each comes with the recall's own line and the unit's serial marked in it; a Not affected answer marks the nearest serial the list does name.
+- **Try to catch it out**: any recall of the last 12 months, or one the weekly check brought since, a model and serials of your own, and the answer for each.
 - **Load a sample hospital**: 411 units with real model names go into Assets as a list of their own, and their tasks into a service project of their own. Some serials were placed on real recalls' lists, some just off them, and the result page shows what the check made of each group, with the ones it got differently.
 - **Check your own list**: pick the list you keep in Assets, say which of its fields hold the serial, the model and the maker, and choose the service project for the tasks. The app reads the list and changes nothing in it.
 - **Model names**: where the hospital's list writes a model differently from the FDA, a person says once whether it is the same model.
-- **One page for each recall**: its units, each task closed with what was done, and when every unit has an answer, the recall's record: each unit, what was done, by whom and when, with the recall's line.
+- **One page for each recall**: its units, each task closed with what was done, and when every unit has an answer, the recall's record: each unit, what was done, by whom and when, with the recall's line. Records stay, under Records, when the app stops checking a list.
 - **The weekly check**: the recalls the FDA posted since, the classes it gave since, the list read again from Assets, and a task for each new unit a recall names.
 - **Rovo**: an agent, Recall Match, with two actions: which of your units recalls of a class name, and whether one serial is on one recall, each with the recall's own line. The same two are tools for outside AI clients through Atlassian's MCP server, once a site admin switches that on under Connected apps.
 - **Teamwork Graph**: each recall that names a model the hospital owns goes in as a document tied to its tasks, so Atlassian's search and Rovo find it.
@@ -41,7 +41,16 @@ Where code can't read a recall's text (about 1 in 4 of the lines), a language mo
 npm run measure
 ```
 
-runs the matcher on three hand-labelled sets of devices placed on real 2025 recalls and prints, for each set, how many named units it found, sent to a person or missed, and how many unnamed units it left alone, sent to a person or flagged wrongly.
+runs the matcher on three hand-labelled sets of devices placed on real 2025 recalls and prints, for each set, how many named units it found, sent to a person or missed, and how many unnamed units it left alone, sent to a person or flagged wrongly. The matcher was changed after its first run on each of those three.
+
+It also runs the whole check, linking included, on a fresh set (`measure/fresh.json`): 126 units on 40 equipment recalls of the shipped year, drawn at random, each written as a hospital's equipment list holds it (the maker's brand name, the model as its label shows it), and labelled from the recalls' own words before the matcher ever ran on them. Its first run, which is the one these numbers come from, and the matcher was not changed for it:
+
+- Of 59 units a recall names, it found 52, sent 3 to a person and missed 4: two because the list's maker is not the name the FDA files (Werfen for Instrumentation Laboratory; Spectral Instruments Imaging for Spectral Instruments), one because the list's model is not the FDA's (a rotor the list calls SW 40 Ti and the FDA ROTOR ASSY-SW40), and one serial typed with the package's P the recall says may be there.
+- Of 56 units no recall names, it left 50 alone and sent 6 to a person. No false alarm.
+- Of 11 units the recall's words leave to a person, it sent 3 to a person, called 5 affected and cleared 3 it never linked.
+- Of the 100 list rows that should reach their recall, 79 did by name, 14 once a person confirmed the name and 7 never did. Of the 26 that shouldn't, 22 never did and 4 were offered to a person to confirm.
+
+The run writes `measure/fresh-result.json`, which the result page shows.
 
 ```
 npm test
@@ -70,7 +79,7 @@ forge install --site <your site>.atlassian.net --product jira -e production
 
 The app calls Atlassian's model only through the ledger, once per app, not per site. To run your own copy, deploy `ledger/` to your own Cloudflare account (`npx wrangler deploy`, then `npx wrangler secret put APP_KEY` and `ADMIN_KEY`), point `LEDGER` in `src/app/reader.js` and the `external.fetch` address in `manifest.yml` at it, and give the app its key with `forge variables set --encrypt -e production LEDGER_KEY <APP_KEY>`. The ledger holds only recall numbers and dollar amounts. `GET /total` with the admin key gives the total, `POST /off` stops every site, `POST /on` starts them again, and `POST /start` with `{"usd": n}` sets what was spent before the ledger.
 
-The person who presses "Load a sample hospital" must be a Jira admin: the app makes the Assets list and the service project as that person.
+The person who presses "Load a sample hospital" must be a Jira admin: the app makes the Assets list and the service project as that person. Only a Jira admin can also say which list the app checks, confirm a model name, run the weekly check or close a recall's record.
 
 For the Teamwork Graph, an organisation admin adds the connector once: Atlassian Administration, Connectors, Add connector, Recall Match, Connect. The documents are the FDA's public records and nothing else.
 
@@ -80,5 +89,5 @@ For the Teamwork Graph, an organisation admin adds the connector once: Atlassian
 
 - It reads the FDA's recalls, so it is for hospitals in the United States.
 - It answers for equipment with a serial or lot number on the list. Supplies tracked only by lot on a shelf are not in an equipment list.
-- A rule such as "serial numbers below 22241440282" goes to a person. Serials are not always in order, so the app does not decide it.
+- A rule such as "serial numbers below 22241440282" goes to a person, with the arithmetic done: the answer says whether the unit's serial is below or above the limit. Serials are not always in order, so the app does not decide it.
 - The due dates on tasks are the app's own (7 days for a Class I recall, 30 for the others). The FDA sets none.

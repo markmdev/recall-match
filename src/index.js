@@ -31,8 +31,17 @@ const guarded = (make) => async (request) => {
   }
 };
 
-/** For what reads the recalls once a hospital is loaded: the weekly check's additions come first. */
-const withRecalls = (make) => async (request) => { await fresh(); return make(request); };
+const isAdmin = async () => (await rest(asUser(), "GET", "/rest/api/3/mypermissions?permissions=ADMINISTER")).permissions.ADMINISTER.havePermission;
+
+const admin = (doing, make) => async (request) => ((await isAdmin()) ? make(request) : { problem: `Only a Jira admin can ${doing}.` });
+
+const known = async () => {
+  if (!(await kvs.get("schema"))) return recalls();
+  await ready();
+  return fresh();
+};
+
+const withRecalls = (make) => async (request) => { await known(); return make(request); };
 
 /** Starts long work in the queue, unless some is running. */
 async function start(kind) {
@@ -43,18 +52,19 @@ async function start(kind) {
 }
 
 resolver.define("home", async () => {
-  const setup = await kvs.get("setup"), store = setup?.ready ? await fresh() : recalls();
+  const setup = await kvs.get("setup"), store = await known(), week = await kvs.get("week");
   return {
-    from: store.from, to: store.to, lines: store.recalls.length, events: new Set(store.recalls.map((r) => r.event)).size,
+    from: store.from, to: week?.to > store.to ? week.to : store.to, lines: store.recalls.length, events: new Set(store.recalls.map((r) => r.event)).size,
+    records: (await kvs.get("schema")) ? Number((await rows("SELECT COUNT(*) AS n FROM records"))[0].n) : 0,
     setup: setup ? { sample: Boolean(setup.sample), name: setup.name ?? null, project: setup.project ?? null, units: setup.units ?? 0, ready: Boolean(setup.ready) } : null,
     run: (await kvs.get("run")) ?? null,
   };
 });
 
-resolver.define("recalls.search", ({ payload }) => search(String(payload?.words ?? "")));
-resolver.define("recalls.form", ({ payload }) => recallForForm(String(payload?.number ?? "")));
+resolver.define("recalls.search", withRecalls(({ payload }) => search(String(payload?.words ?? ""))));
+resolver.define("recalls.form", withRecalls(({ payload }) => recallForForm(String(payload?.number ?? ""))));
 resolver.define("catch.examples", () => Promise.all(EXAMPLES.map(async (e) => ({ ...e, recall: await recallForForm(e.recall) }))));
-resolver.define("catch.ask", ({ payload }) => catchOut(payload ?? {}));
+resolver.define("catch.ask", withRecalls(({ payload }) => catchOut(payload ?? {})));
 
 // "Load a sample hospital", a step to a call: the list and the project are made as the admin who pressed the
 // button, and the rest is the app's own work, done in the queue.
@@ -73,10 +83,8 @@ resolver.define("own.lists", () => lists(asApp()));
 resolver.define("own.types", ({ payload }) => typesOf(asApp(), String(payload.schemaId)));
 resolver.define("own.fields", ({ payload }) => fieldsOf(asApp(), String(payload.typeId)));
 resolver.define("own.projects", guarded(() => serviceProjects(asUser())));
-resolver.define("own.use", guarded(async ({ payload }) => {
+resolver.define("own.use", guarded(admin("say which list the app checks", async ({ payload }) => {
   const { schema, type, fields, project } = payload;
-  const mine = await rest(asUser(), "GET", "/rest/api/3/mypermissions?permissions=ADMINISTER");
-  if (!mine.permissions.ADMINISTER.havePermission) return { problem: "Only a Jira admin can say which list the app checks." };
   if (await kvs.get("setup")) return { problem: "A list is being checked already. Remove it first." };
   if (!fields?.serial || !fields.model || !fields.maker) return { problem: "Say which fields hold the serial number, the model and the maker." };
   if (!(await hasTask(asUser(), project))) return { problem: `${project.name} has no work type called "Task", which the app opens. Pick another project, or add that type to it.` };
@@ -86,10 +94,8 @@ resolver.define("own.use", guarded(async ({ payload }) => {
   });
   await start("check");
   return { done: true };
-}));
+})));
 
-// Removing the sample deletes what the app made for it. Removing a hospital's own list only forgets it: its list
-// in Assets and its tasks in Jira are the hospital's.
 resolver.define("setup.remove", guarded(async () => {
   const setup = await kvs.get("setup");
   if (setup?.sample) {
@@ -97,26 +103,34 @@ resolver.define("setup.remove", guarded(async () => {
     if (setup.list) await removeList(asUser(), setup.list).catch((error) => { if (error.status !== 404) throw error; });
   }
   if (setup?.ready) await removeRecalls();
-  if (await kvs.get("schema")) await empty();
-  for (const key of ["setup", "run", "week"]) await kvs.delete(key);
+  if (await kvs.get("schema")) {
+    await empty();
+    if (setup?.sample) await run("DELETE FROM records WHERE sample = 1");
+  }
+  const week = await kvs.get("week");
+  if (week) {
+    const { named, opened, moved, ...fromTheFda } = week;
+    await kvs.set("week", fromTheFda);
+  }
+  for (const key of ["setup", "run"]) await kvs.delete(key);
   return { done: true };
 }));
 
 resolver.define("run.status", async () => (await kvs.get("run")) ?? null);
-resolver.define("week.run", async () => { await start("week"); return { done: true }; });
+resolver.define("week.run", guarded(admin("run the weekly check", async () => { await start("week"); return { done: true }; })));
 resolver.define("results", withRecalls(() => results()));
 resolver.define("links", withRecalls(() => looseLinks()));
-resolver.define("links.decide", withRecalls(guarded(async ({ payload }) => {
+resolver.define("links.decide", withRecalls(guarded(admin("say whether a recall names your model", async ({ payload }) => {
   const said = await decide(payload.link, Boolean(payload.yes), await me());
   if (said.opened.length) await sendRecalls();
   return said;
-})));
-resolver.define("links.undo", withRecalls(guarded(async ({ payload }) => {
+}))));
+resolver.define("links.undo", withRecalls(guarded(admin("change an answer on a model's name", async ({ payload }) => {
   const person = await rest(asUser(), "GET", "/rest/api/3/myself");
   const said = await undo({ maker: String(payload.maker), model: String(payload.model), recall: String(payload.recall) }, person.displayName, person.timeZone);
   await sendRecalls();
   return said;
-})));
+}))));
 resolver.define("recalls.mine", withRecalls(() => myRecalls()));
 resolver.define("recall.page", withRecalls(({ payload }) => recallPage(String(payload.event))));
 
@@ -131,13 +145,32 @@ resolver.define("task.close", withRecalls(guarded(async ({ payload }) => {
   return recallPage(String(event));
 })));
 
-resolver.define("recall.close", withRecalls(guarded(async ({ payload }) => {
+resolver.define("recall.close", withRecalls(guarded(admin("close a recall's record", async ({ payload }) => {
   const event = String(payload.event);
   const [open] = await rows("SELECT COUNT(*) AS n FROM tasks WHERE event = ? AND outcome IS NULL", event);
   if (Number(open.n)) return { problem: "Some of this recall's units have no answer yet." };
-  await run("REPLACE INTO closed (event, closed_at, closed_by) VALUES (?, ?, ?)", event, now(), await me());
+  const page = await recallPage(event, { live: false });
+  if (!page) return { problem: "No unit on the list is on this recall now, so there is nothing to record." };
+  const at = now(), by = await me(), setup = await kvs.get("setup");
+  await run("REPLACE INTO closed (event, closed_at, closed_by) VALUES (?, ?, ?)", event, at, by);
+  await run("INSERT INTO records (event, closed_at, closed_by, list, sample, body) VALUES (?, ?, ?, ?, ?, ?)", event, at, by, setup.sample ? "The sample hospital" : setup.name, setup.sample ? 1 : 0, JSON.stringify({ ...page, closed: { event, closed_at: at, closed_by: by } }));
   return recallPage(event);
-})));
+}))));
+
+resolver.define("records", async () => {
+  if (!(await kvs.get("schema"))) return [];
+  await ready();
+  return (await rows("SELECT event, closed_at, closed_by, list, body FROM records ORDER BY closed_at DESC")).map((r) => {
+    const { lines, firm, class: recallClass, posted, units } = JSON.parse(r.body);
+    return { event: r.event, at: r.closed_at, by: r.closed_by, list: r.list, numbers: lines.map((l) => l.number), firm, product: lines[0]?.product, class: recallClass, posted, units: units.filter((u) => u.task).length };
+  });
+});
+resolver.define("record", async ({ payload }) => {
+  if (!(await kvs.get("schema"))) return null;
+  await ready();
+  const [r] = await rows("SELECT body FROM records WHERE event = ? AND closed_at = ?", String(payload.event), String(payload.at));
+  return r ? JSON.parse(r.body) : null;
+});
 
 export const handler = resolver.getDefinitions();
 
