@@ -78,7 +78,7 @@ export async function runCheck(report) {
  */
 export async function runWeek(report) {
   await report("Asking the FDA for the recalls it posted since the last check");
-  const { summary, lines } = await bringNew(Date.now() + 600000);
+  const { summary, lines } = await bringNew(Date.now() + 600000, report);
   const result = await runCheck(report);
   const named = lines.length ? await rows(`SELECT DISTINCT event FROM links WHERE recall IN (${lines.map(() => "?").join(", ")})`, ...lines.map((l) => l.number)) : [];
   return { ...result, week: { ...summary, named: named.length } };

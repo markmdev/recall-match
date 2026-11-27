@@ -33,7 +33,7 @@ function Close({ row, event, onDone }) {
 }
 
 /** The record an inspector asks for: each unit, what was done, by whom and when, with the recall's line. */
-function Record({ r }) {
+export function Record({ r }) {
   return (
     <div className="record">
       <p className="row noprint"><Button onClick={() => window.print()}>Print the record</Button></p>

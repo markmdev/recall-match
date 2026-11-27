@@ -49,3 +49,25 @@ test("a unit's owner that isn't one of the project's components goes on no reque
   await openTasks(client, project, [task("Facilities")]);
   assert.deepEqual(puts(client).map((f) => f.components), [undefined]);
 });
+
+test("a wait Jira asks for is waited out in full, however long", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const client = jira((call, calls) => (calls.length === 1 ? answer(429, "", { "retry-after": "60" }) : answer(200, { ok: true })));
+  const done = rest(client, "GET", "/rest/api/3/myself");
+  await new Promise(setImmediate);
+  t.mock.timers.tick(59000);
+  await new Promise(setImmediate);
+  assert.equal(client.calls.length, 1);
+  t.mock.timers.tick(1000);
+  assert.deepEqual(await done, { ok: true });
+  assert.equal(client.calls.length, 2);
+});
+
+test("a recall now classed I moves its request's due date even where the project's screens refuse its priority", async () => {
+  const { setFields } = await import("../src/app/jira.js");
+  const client = site(["description", "labels", "duedate", "components"]);
+  const comment = { comment: [{ add: { body: { type: "doc", version: 1, content: [] } } }] };
+  assert.deepEqual(await setFields(client, "RM-1", { priority: { id: "1" }, duedate: "2026-12-04" }, comment), ["priority"]);
+  const last = client.calls.at(-1);
+  assert.deepEqual(last.body, { fields: { duedate: "2026-12-04" }, update: comment });
+});
