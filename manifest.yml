@@ -5,6 +5,15 @@ modules:
       resolver:
         function: resolver
       title: Recall Match
+  jiraServiceManagement:portalRequestDetailPanel:
+    - key: ward-warning
+      resource: main
+      resolver:
+        function: portal
+      title: Recall Match
+      unlicensedAccess:
+        - unlicensed
+        - customer
   consumer:
     - key: jobs-consumer
       queue: jobs
@@ -104,6 +113,8 @@ modules:
       handler: index.weekly
     - key: connection
       handler: index.connection
+    - key: portal
+      handler: index.portal
 resources:
   - key: main
     path: ui/dist

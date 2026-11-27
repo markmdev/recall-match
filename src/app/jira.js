@@ -141,3 +141,12 @@ export async function states(client, keys) {
   });
   return out;
 }
+
+const INLINE = new Set(["paragraph", "heading"]);
+const plain = (node) => (node.type === "text" ? node.text : node.type === "hardBreak" ? "\n" : (node.content ?? []).map(plain).join(INLINE.has(node.type) ? "" : "\n"));
+
+export async function requestOf(client, issueKey) {
+  const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=*all`);
+  const objects = Object.values(fields).filter(Array.isArray).flat().filter((v) => v && typeof v === "object" && "objectId" in v).map((v) => String(v.objectId));
+  return { words: [fields.summary, fields.description && plain(fields.description)].filter(Boolean).join("\n"), objects };
+}
