@@ -32,8 +32,8 @@ for (const g of recalled) {
   const about = { recall: g.recall, event: recall.event };
   if (g.look) { for (const where of g.look) add(g, where, shaped(g.format), { ...about, expect: "check", how: "the recall gives no list, only a software version" }); continue; }
   if (g.under) {
-    for (const [where, serial] of Object.entries(g.under)) add(g, where, serial, { ...about, expect: "yes", how: "under the serial number the recall gives as its limit" });
-    for (const [where, serial] of Object.entries(g.over)) add(g, where, serial, { ...about, expect: "no", how: "over the serial number the recall gives as its limit" });
+    for (const [where, serial] of Object.entries(g.under)) add(g, where, serial, { ...about, expect: "check", how: "the recall gives a serial-number limit, not a list, and this serial is below it" });
+    for (const [where, serial] of Object.entries(g.over)) add(g, where, serial, { ...about, expect: "check", how: "the recall gives a serial-number limit, not a list, and this serial is above it" });
     continue;
   }
   // the serials of the recall's list, in the order it writes them

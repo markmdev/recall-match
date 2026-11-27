@@ -23,8 +23,8 @@ const ALL_AFTER_LABEL = new RegExp(String.raw`((?:lots?|serials?|batch)(?:\s*/\s
 export const QUALIFIER = new RegExp(String.raw`${B}(up to|prior|before|after|below|above|between|from|manufactured|released|expir|beginning|starting|ending|through|thru|greater|less|since|within|with${E}|lower|higher|earlier|later|built|shipped|dated)`, "iu");
 export const RANGE = /(?<![A-Za-z0-9])([A-Z0-9][A-Z0-9.\-/]*)\s+(to|through|thru|[-–—])\s+([A-Z0-9][A-Z0-9.\-/]*)(?![A-Za-z0-9])/giu;
 const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december)";
-const DATETOKEN_SOURCE = String.raw`\d{1,2}/\d{1,2}/(?:\d{2}|(?:19|20)\d{2})|(?:19|20)\d{2}-[01]\d-[0-3]\d|\d{1,2}-?${MONTH}-?\d{2,4}|${MONTH}-\d{2,4}|[01]?\d-[0-3]?\d-(?:19|20)\d{2}`;
-const DATETOKEN = new RegExp(DATETOKEN_SOURCE, "giu"), WHOLE_DATETOKEN = new RegExp(`^(?:${DATETOKEN_SOURCE})$`, "iu");
+const DATETOKEN_SOURCE = String.raw`\d{1,2}/\d{1,2}/(?:\d{2}|(?:19|20)\d{2})|(?:19|20)\d{2}-[01]\d-[0-3]\d|\d{1,2}-?${MONTH}-?\d{2,4}|${MONTH}-\d{2,4}|[01]?\d-[0-3]?\d-(?:19|20)\d{2}|[0-3]?\d-[01]?\d-(?:19|20)\d{2}|(?:19|20)\d{2}-?${MONTH}-?\d{1,2}`;
+const DATETOKEN = new RegExp(`(?<![A-Za-z0-9])(?:${DATETOKEN_SOURCE})(?![A-Za-z0-9])`, "giu"), WHOLE_DATETOKEN = new RegExp(`^(?:${DATETOKEN_SOURCE})$`, "iu");
 const FILLER = new Set("each case cs ea box carton pouch unit units individual inner outer shelf pack kit and or the of for a an no n/a na none not applicable is are following products product only us ous u.s. o.u.s. hw sw dsp to be provided usa japan canada".split(" "));
 export const NOTE = new RegExp(String.raw`see\s+attach|attachment|to be provided|not available|unknown|${B}tbd${E}|${B}pending${E}`, "iu");
 export const CONDITION = new RegExp(String.raw`${B}(?:through|thru|prior to|and (?:above|below|earlier|later|lower|higher|prior)|beginning with|starting with|ending (?:in|with)|between|or (?:earlier|later|lower|higher)|(?:greater|less|lower|higher|more|fewer) than|or equal to|intervals?)${E}|[<>≤≥]`, "iu");
@@ -32,6 +32,9 @@ export const CONDITION = new RegExp(String.raw`${B}(?:through|thru|prior to|and 
 export const PART = /(?:serial|lot)\s+(?:numbers?|nos?\.?)\s+of\s+(?:the\s+)?(?:affected\s+)?(?:[a-z\-]+\s+){0,3}(?:components?|parts?|modules?|assembl(?:y|ies)|boards?|batter(?:y|ies)|blenders?|sensors?|cables?)(?![a-z])/iu;
 const PLURAL = /(?:s|\(s\)|nos\.?)\s*[:#]?$/iu;
 export const DASH = /(?<![A-Za-z0-9\-])([A-Z0-9]*\d[A-Z0-9]*)([-–])([A-Z0-9]*\d[A-Z0-9]*)(?![A-Za-z0-9\-])/giu;
+
+const LISTED_LOT = /^\s*(?:in|of|from)\s+(?:the\s+)?(?:affected\s+)?(?:lots?|batch(?:es)?)(?![A-Za-z])[^:\n]{0,40}:/iu;
+const squash = (s) => s.toLowerCase().replace(/\s+/gu, " ").trim();
 
 export const isDate = (t) => WHOLE_DATETOKEN.test(t);
 const digits = (s) => /^[0-9]+$/.test(s);
@@ -63,7 +66,7 @@ export function tokens(text) {
 }
 
 export const shape = (t) => t.replace(/\d+/gu, "9").replace(/[A-Za-z]+/g, "A");
-const each = (t) => t.replace(/\d/gu, "9").replace(/[A-Za-z]/g, "A");
+export const each = (t) => t.replace(/\d/gu, "9").replace(/[A-Za-z]/g, "A");
 
 /** "0003-1533" or "CN63220-CN70093": two ids of one shape, the first below the second, with a dash and no spaces between. */
 export function dashRange(a, z) {
@@ -122,7 +125,8 @@ export function parse(code, desc = "") {
   const knownUdis = new Set((code.slice(0, 200000).match(/\d{12,14}/gu) ?? []).filter(gtinOk));
 
   // "all lots", "all serial numbers": kept as a mark so the words inside aren't read as labels
-  let text = code.replace(ALL, (m, rest) => (QUALIFIER.test(rest ?? "") ? " ⟦ALLCOND⟧ " : " ⟦ALL⟧ ") + (rest ?? ""));
+  let text = code.replace(ALL, (m, rest) => (LISTED_LOT.test(rest ?? "") ? m : (QUALIFIER.test(rest ?? "") ? " ⟦ALLCOND⟧ " : " ⟦ALL⟧ ") + (rest ?? "")));
+  const named = squash(desc);
   text = text.replace(ALL_AFTER_LABEL, (m, label, rest) => label + (QUALIFIER.test(rest) ? " ⟦ALLCOND⟧ " : " ⟦ALL⟧ ") + rest);
 
   const close = () => {
@@ -163,6 +167,7 @@ export function parse(code, desc = "") {
       }
       for (const line of rest.split("\n")) {
         const lineTokens = tokens(line);
+        if (lineTokens.length >= 2 && /[A-Za-z]{3}/u.test(line) && named.includes(squash(line))) continue;
         if (lineTokens.length === 2 && gtinOk(lineTokens[1]) && !gtinOk(lineTokens[0])) {      // "code <tab> GTIN": a product line inside a list
           close(); b.text += " head: " + line; b.codes = true; continue;
         }
@@ -178,6 +183,8 @@ export function parse(code, desc = "") {
           if (knownUdis.has(t) && /(?:udi|gtin|(?<![\p{L}\p{N}_])di|each|case|ean)[^\p{L}\p{N}_]{0,6}$/iu.test(code.slice(Math.max(0, code.indexOf(t) - 30), code.indexOf(t)))) continue;
           const pair = /^([A-Z0-9]+)[-–]([A-Z0-9]+)$/iu.exec(t);
           if (pair && dashRange(pair[1], pair[2])) (PLURAL.test(label.trim()) ? b.ranges : b.maybe).push([pair[1].toUpperCase(), pair[2].toUpperCase()]);
+          const joined = /^([A-Z0-9]{5,})\.([A-Z0-9]{5,})$/iu.exec(t);
+          if (joined && items.length >= 3 && each(joined[1]) === each(joined[2])) { add(joined[1]); add(joined[2]); }
           add(t);
         }
       }
@@ -254,6 +261,8 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 /** The model's name stands in the text as a word of its own. */
 export const has = (text, model) => new RegExp(`(?<![A-Za-z0-9])${escape(model)}(?![A-Za-z0-9])`, "iu").test(text);
 
+export const beside = (desc, model) => desc.split(/\n\s*\n|;|\s+and\s+(?=[A-Z])/u).filter((entry) => has(entry, model)).flatMap(tokens);
+
 /** The product description limits the recall to a software version, so "all serial numbers" means all that run it. */
 export const versioned = (desc) => VERSIONED.test(desc);
 const VERSIONED = /(?:software|firmware)\s+versions?\s*:?\s*(?:v\.?\s*)?\d[\w.\-]*/i;
@@ -279,6 +288,9 @@ function blocksOf(parsed, model) {
   let mine = blocks.filter((x) => has(x.text, model));
   if (!mine.length) {
     if (!has(parsed.desc, model)) return { answer: "no" };
+    const own = new Set(beside(parsed.desc, model).filter((t) => /\d/u.test(t) && t.length > 3).map(norm));
+    mine = blocks.filter((x) => tokens(x.text).some((t) => own.has(norm(t))));
+    if (mine.length) return { mine };
     const named = blocks.filter((x) => x.codes && tokens(x.text).some((t) => /\d/u.test(t) && t.length > 3 && !digits(t) && has(parsed.desc, t)));
     mine = blocks.filter((x) => !named.includes(x));
     if (!mine.length) mine = blocks;
@@ -287,8 +299,10 @@ function blocksOf(parsed, model) {
   return { mine };
 }
 
+export const blocksFor = (parsed, model) => once(parsed, "blocks of " + model, () => blocksOf(parsed, model));
+
 export function match(parsed, model, ident) {
-  const { blocks } = parsed, { mine, answer } = once(parsed, "blocks of " + model, () => blocksOf(parsed, model));
+  const { blocks } = parsed, { mine, answer } = blocksFor(parsed, model);
   if (answer) return answer;
   const i = norm(ident);
   let out = "no";
