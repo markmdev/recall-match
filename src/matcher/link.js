@@ -20,6 +20,7 @@ const OTHER_NAMES = [
   ["draeger", "drager", "draegerwerk", "dragerwerk"],
   ["sysmex", "cellavision"],
   ["fresenius", "fmc"],
+  ["werfen", "instrumentation laboratory"],
 ];
 
 /** A maker's name without its company words: "Welch Allyn UK Ltd." is "welch allyn", "C.R. Bard" is "cr bard". */
@@ -39,6 +40,13 @@ const nameText = (recall) => {
 
 export const namesMaker = (names, recall) => names.some((n) => nameText(recall).includes(` ${n} `));
 
+const firmCore = new WeakMap();
+export const firmWithin = (maker, recall) => {
+  if (!firmCore.has(recall)) firmCore.set(recall, makerCore(recall.firm));
+  const firm = firmCore.get(recall), words = makerCore(maker).split(" ");
+  return firm.length >= 5 && firm.split(" ").every((w) => words.includes(w));
+};
+
 const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
@@ -56,7 +64,9 @@ export function linker(maker, model) {
   // a code of letters and digits ("FM20", "A350"). A word or a code has to stand alone, though a code's letters and
   // digits may be spaced ("FM 20"). A number of three digits or more may sit inside a longer code ("350" in
   // "A350XL"); a two-digit one has to stand alone too, or it is found in every catalog number.
-  const strong = model.toLowerCase().split(/[^a-z0-9]+/).filter((w) => (/^[a-z]+$/.test(w) ? w.length >= 3 : /^\d+$/.test(w) ? w.length >= 2 : w.length >= 3));
+  const words = model.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).flatMap((w, n, all) => (/^[a-z]{1,3}$/.test(w) && /^\d{2,}$/.test(all[n + 1] ?? "") ? [w + all[n + 1]] : /^\d{2,}$/.test(w) && /^[a-z]{1,3}$/.test(all[n - 1] ?? "") ? [] : [w]));
+  const strong = words.filter((w) => (/^[a-z]+$/.test(w) ? w.length >= 3 : /^\d+$/.test(w) ? w.length >= 2 : w.length >= 3));
+  const alone = strong.length === 1 && words.length > 1;
   const hasNumber = strong.some((w) => /\d/.test(w));
   const looseParts = Object.fromEntries(strong.map((w) => [w,
     /^[a-z]+$/.test(w) ? new RegExp(`(?<![a-z])${w}(?![a-z])`)
@@ -65,11 +75,11 @@ export function linker(maker, model) {
 
   /** recall: { firm, product, head }, head being the start of its lot and serial text. */
   return (recall) => {
-    if (!namesMaker(names, recall)) return null;
+    if (!namesMaker(names, recall) && !firmWithin(maker, recall)) return null;
     const text = recall.product + " " + (recall.head ?? "");
     const exact = asWritten.exec(text);
     if (exact) return { kind: "exact", as: exact[0] };
-    if (strong.length < 2) return null;
+    if (strong.length < 2 && !alone) return null;
     const low = text.toLowerCase();
     if (hasNumber ? !strong.every((p) => looseParts[p].test(low)) : !looseParts[strong[0]].test(low)) return null;
     const number = hasNumber ? strong.filter((w) => /\d/.test(w)).sort((a, b) => b.length - a.length)[0] : strong[0];
