@@ -2,7 +2,7 @@ import Lozenge from "@atlaskit/lozenge";
 import React from "react";
 import { ANSWER, where, why } from "../../src/check/words.js";
 
-const LOOK = { yes: "removed", check: "moved", no: "success" };
+const LOOK = { yes: "removed", check: "moved", no: "success", unnamed: "default" };
 
 export const Answer = ({ answer }) => <Lozenge appearance={LOOK[answer]} isBold={answer === "yes"}>{ANSWER[answer]}</Lozenge>;
 

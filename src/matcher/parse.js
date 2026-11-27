@@ -29,6 +29,10 @@ const FILLER = new Set("each case cs ea box carton pouch unit units individual i
 export const NOTE = new RegExp(String.raw`see\s+attach|attachment|to be provided|not available|unknown|${B}tbd${E}|${B}pending${E}`, "iu");
 export const CONDITION = new RegExp(String.raw`${B}(?:through|thru|prior to|and (?:above|below|earlier|later|lower|higher|prior)|beginning with|starting with|ending (?:in|with)|between|or (?:earlier|later|lower|higher)|(?:greater|less|lower|higher|more|fewer) than|or equal to|intervals?)${E}|[<>≤≥]`, "iu");
 
+export const PART = /(?:serial|lot)\s+(?:numbers?|nos?\.?)\s+of\s+(?:the\s+)?(?:affected\s+)?(?:[a-z\-]+\s+){0,3}(?:components?|parts?|modules?|assembl(?:y|ies)|boards?|batter(?:y|ies)|blenders?|sensors?|cables?)(?![a-z])/iu;
+const PLURAL = /(?:s|\(s\)|nos\.?)\s*[:#]?$/iu;
+export const DASH = /(?<![A-Za-z0-9\-])([A-Z0-9]*\d[A-Z0-9]*)([-–])([A-Z0-9]*\d[A-Z0-9]*)(?![A-Za-z0-9\-])/giu;
+
 export const isDate = (t) => WHOLE_DATETOKEN.test(t);
 const digits = (s) => /^[0-9]+$/.test(s);
 const strip = (s, chars) => {
@@ -59,24 +63,33 @@ export function tokens(text) {
 }
 
 export const shape = (t) => t.replace(/\d+/gu, "9").replace(/[A-Za-z]+/g, "A");
+const each = (t) => t.replace(/\d/gu, "9").replace(/[A-Za-z]/g, "A");
+
+/** "0003-1533" or "CN63220-CN70093": two ids of one shape, the first below the second, with a dash and no spaces between. */
+export function dashRange(a, z) {
+  if (each(a) !== each(z) || !computable(a, z)) return false;
+  [a, z] = [norm(a), norm(z)];
+  if (digits(a)) return BigInt(a) < BigInt(z);
+  return BigInt(splitNumber(a)[2]) < BigInt(splitNumber(z)[2]);
+}
 
 /** Cuts the text into [kind, value, joined, at line start] pieces in order: item, head, id, model, udi, date, version. */
 function segments(text) {
   const marks = [...text.matchAll(ITEM)].map((m) => [m.index, m.index + m[0].length, "item", ""]);
   for (const m of text.matchAll(LABEL)) {
     const kind = ["id", "model", "udi", "date", "version"].find((k) => m.groups[k]);
-    marks.push([m.index, m.index + m[0].length, kind, m.groups.more || ""]);
+    marks.push([m.index, m.index + m[0].length, kind, m.groups.more || "", m[0]]);
   }
   marks.sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0));
   const clean = [];
   for (const mark of marks) if (!clean.length || mark[0] >= clean.at(-1)[1]) clean.push(mark);
   const out = [];
   if (!clean.length || clean[0][0] > 0) out.push(["head", clean.length ? text.slice(0, clean[0][0]) : text, "", true]);
-  clean.forEach(([s, e, kind, more], n) => {
+  clean.forEach(([s, e, kind, more, label], n) => {
     const next = n + 1 < clean.length ? clean[n + 1][0] : text.length;
     let at = s;
     while (at > 0 && (text[at - 1] === " " || text[at - 1] === "\t")) at--;
-    out.push([kind, text.slice(e, next), more, at === 0 || text[at - 1] === "\n"]);
+    out.push([kind, text.slice(e, next), more, at === 0 || text[at - 1] === "\n", label ?? ""]);
   });
   // the last line of a list or date, when a product's own label follows it, is that next product's name
   for (let n = 0; n < out.length - 1; n++) {
@@ -96,7 +109,7 @@ function segments(text) {
   return out;
 }
 
-const newBlock = () => ({ text: "", ids: new Set(), ranges: [], all: false, cond: [], note: false, hasScope: false, codes: false });
+const newBlock = () => ({ text: "", ids: new Set(), ranges: [], maybe: [], all: false, cond: [], note: false, hasScope: false, codes: false });
 
 /**
  * A recall's lot and serial text as product blocks: { blocks, flags, desc }. A block has the product's own text, the
@@ -118,7 +131,7 @@ export function parse(code, desc = "") {
   };
   const add = (id) => { b.ids.add(norm(id)); b.hasScope = true; };
 
-  for (let [kind, value, more, atStart] of segments(text)) {
+  for (let [kind, value, more, atStart, label] of segments(text)) {
     if (more.trim()) flags.push("a label joins several fields with slashes");
     if (kind === "item") { close(); kind = "head"; }
     else if (b.hasScope && /[A-Za-z0-9]/.test(value.replaceAll("⟦ALL⟧", ""))) {
@@ -163,6 +176,8 @@ export function parse(code, desc = "") {
             continue;
           }
           if (knownUdis.has(t) && /(?:udi|gtin|(?<![\p{L}\p{N}_])di|each|case|ean)[^\p{L}\p{N}_]{0,6}$/iu.test(code.slice(Math.max(0, code.indexOf(t) - 30), code.indexOf(t)))) continue;
+          const pair = /^([A-Z0-9]+)[-–]([A-Z0-9]+)$/iu.exec(t);
+          if (pair && dashRange(pair[1], pair[2])) (PLURAL.test(label.trim()) ? b.ranges : b.maybe).push([pair[1].toUpperCase(), pair[2].toUpperCase()]);
           add(t);
         }
       }
@@ -170,7 +185,7 @@ export function parse(code, desc = "") {
       if (CONDITION.test(rest) && !b.ranges.length) flags.push("a condition in words");
     } else {
       if (kind === "date" || kind === "version") {
-        b.cond.push(kind + ": " + value.trim().slice(0, 120));
+        b.cond.push((kind === "version" && /software|firmware|sw/iu.test(label) ? "software" : kind) + ": " + value.trim().slice(0, 120));
         const odd = tokens(rest.replace(DATETOKEN, " ")).filter((t) => /\d/u.test(t))
           .some((t) => t.length >= 6 && !isDate(t) && !/[a-z]{3,}/.test(t) && !(kind === "version" && t.includes(".")));
         if (odd) flags.push("codes after a date or version label");
@@ -199,13 +214,21 @@ export function parse(code, desc = "") {
   if (!scoped.length && (CONDITION.test(code) || new RegExp(`${B}range${E}`, "iu").test(code))) flags.push("no ids read and the text has a condition");
   if (!scoped.length && (code.match(/[A-Za-z0-9]*\d[A-Za-z0-9\-]*/gu) ?? []).length - knownUdis.size > 12) flags.push("many codes and no lot or serial label");
   if (merged.some((x) => [...x.ids].some((i) => i.length <= 2))) flags.push("ids of one or two characters");
-  return { blocks: merged, flags: [...new Set(flags)].sort(), desc };
+  return { blocks: merged, flags: [...new Set(flags)].sort(), desc, part: PART.test(code.slice(0, 5000)) || PART.test(desc) };
 }
 
 const splitNumber = (s) => /^(.*?)(\d+)$/u.exec(s);
 
+const tight = (s) => s.replace(/[^A-Z0-9]/g, "");
+
 export function inRange(i, a, z) {
   [i, a, z] = [norm(i), norm(a), norm(z)];
+  if (within(i, a, z)) return true;
+  const [ti, ta, tz] = [tight(i), tight(a), tight(z)];
+  return (ti !== i || ta !== a || tz !== z) && Boolean(ti && ta && tz) && within(ti, ta, tz);
+}
+
+function within(i, a, z) {
   if (i === a || i === z) return true;
   if (digits(i) && digits(a) && digits(z)) return BigInt(a) <= BigInt(i) && BigInt(i) <= BigInt(z);
   const pa = splitNumber(a), pz = splitNumber(z), pi = splitNumber(i);
@@ -217,6 +240,10 @@ export function inRange(i, a, z) {
 /** A range whose two ends code can compare: both numbers, or one prefix and numbers of one length. */
 export function computable(a, z) {
   [a, z] = [norm(a), norm(z)];
+  return comparable(a, z) || comparable(tight(a), tight(z));
+}
+
+function comparable(a, z) {
   if (digits(a) && digits(z)) return true;
   const pa = splitNumber(a), pz = splitNumber(z);
   return Boolean(pa && pz && pa[1] === pz[1] && pa[2].length === pz[2].length);
@@ -267,12 +294,12 @@ export function match(parsed, model, ident) {
   let out = "no";
   for (const x of mine) {
     if (x.ids.has(i) || x.ranges.some(([a, z]) => inRange(i, a, z))) return "yes";
-    if (bare(i).length >= 5 && once(x, "bare ids", () => new Set([...x.ids].map(bare))).has(bare(i))) return "yes";
-    if (x.ranges.some(([a, z]) => !computable(a, z))) out = "check";      // a range whose ends can't be compared by code
+    if (bare(i).length >= 4 && once(x, "bare ids", () => new Set([...x.ids].map(bare))).has(bare(i))) return "yes";
+    if (x.ranges.some(([a, z]) => !computable(a, z)) || x.maybe.some(([a, z]) => inRange(i, a, z))) out = "check";
     if (x.all) {
       if (!x.cond.length && !versioned(parsed.desc)) return "yes";
       out = "check";
-    } else if (!x.hasScope) out = "check";
+    } else if (!x.hasScope || x.cond.some((c) => c.startsWith("software:"))) out = "check";
   }
   if (out === "no" && blocks.some((x) => x.ids.has(i))) out = "check";      // listed, but under another product of this recall
   return out;

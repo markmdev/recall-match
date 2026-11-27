@@ -1,10 +1,11 @@
 // The check: which of a hospital's units do these recalls name?
 //   1. link each maker-and-model on the hospital's list to the recalls about that product
 //   2. for each link that stands (exact wording, or a loose one a person confirmed), ask the matcher about every unit
-import { decide } from "../matcher/decide.js";
+import { decide, listedIn } from "../matcher/decide.js";
 import { linker, makerNames, namesMaker } from "../matcher/link.js";
-import { parse } from "../matcher/parse.js";
+import { has, once, parse } from "../matcher/parse.js";
 import { excerpt, quote } from "../matcher/quote.js";
+import { UNKNOWN } from "./words.js";
 
 export const linkKey = (maker, model, recall) => [maker, model, recall].join("\u0001");
 
@@ -50,23 +51,41 @@ export function unplaced(units, recalls) {
  */
 export function ask(recall, text, as, units, parsed = parse(text.code, recall.product)) {
   const about = { code: text.code, desc: recall.product }, reading = text.reading ?? null;
+  const named = once(parsed, "names " + as, () => has(recall.product, as) || (once(parsed, "upper", () => text.code.toUpperCase()).includes(as.toUpperCase()) && has(text.code, as)));
   return units.map((unit) => {
-    if (!unit.serial) return { unit, answer: "check", by: "no serial on the list", quote: null };
+    if (!named) return { unit, answer: "unnamed", by: "the recall doesn't name this model", quote: null };
+    if (!unit.serial || UNKNOWN.test(String(unit.serial).trim())) return { unit, answer: "check", by: "no serial on the list", quote: null };
     const { answer, by } = decide(about, as, unit.serial, reading, parsed);
     const found = quote(about, as, unit.serial, answer, reading);
     return { unit, answer, by, quote: found && { ...found, ...excerpt(found.in === "product" ? recall.product : text.code, found.start, found.end) } };
   });
 }
 
+/** A unit cleared by its own line whose serial another line of the same notice lists: someone looks at it. */
+export async function elsewhere(said, recall, siblings, text) {
+  for (const other of siblings ?? []) {
+    if (other.number === recall.number) continue;
+    const t = await text(other.number), at = listedIn(t, said.unit.serial);
+    if (at) return { ...said, answer: "check", by: said.by + ", then found on " + other.number, quote: { kind: "sibling", recall: other.number, in: "code", start: at.start, end: at.end, ...excerpt(t.code, at.start, at.end) } };
+  }
+  return said;
+}
+
 /**
  * units: [{ id, maker, model, serial, ... }]. recalls: index lines. text(number): a recall's { code, reading? }, or a
  * promise of it.
  * verdicts: Map of linkKey to "confirmed" or "rejected", a person's answers on loose links.
+ * every: all the index lines, so a unit can be found on another line of the same notice.
  * Returns { links, answers }: every link with its state ("exact", "confirmed", "rejected" or "asked"), and for each
  * link that stands, each unit's answer.
  */
-export async function check(units, recalls, text, verdicts = new Map()) {
+export async function check(units, recalls, text, verdicts = new Map(), every = recalls) {
   const byNumber = new Map(recalls.map((r) => [r.number, r]));
+  const lines = new Map();
+  for (const r of every) {
+    if (!lines.has(r.event)) lines.set(r.event, []);
+    lines.get(r.event).push(r);
+  }
   const links = link(units, recalls).map((l) => ({ ...l, state: l.kind === "exact" ? "exact" : verdicts.get(linkKey(l.maker, l.model, l.recall)) ?? "asked" }));
   const answers = [], parsedBy = new Map();
   for (const l of links) {
@@ -74,7 +93,7 @@ export async function check(units, recalls, text, verdicts = new Map()) {
     const recall = byNumber.get(l.recall), t = await text(l.recall);
     if (!parsedBy.has(l.recall)) parsedBy.set(l.recall, parse(t.code, recall.product));
     const mine = units.filter((u) => u.maker === l.maker && u.model === l.model);
-    for (const a of ask(recall, t, l.as, mine, parsedBy.get(l.recall))) answers.push({ recall: l.recall, ...a });
+    for (const a of ask(recall, t, l.as, mine, parsedBy.get(l.recall))) answers.push({ recall: l.recall, ...(a.answer === "no" ? await elsewhere(a, recall, lines.get(recall.event), text) : a) });
   }
   return { links, answers };
 }

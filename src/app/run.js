@@ -30,7 +30,7 @@ export async function ask(setup, units, lines) {
   const store = recalls();
   const decided = await rows("SELECT maker, model, recall, state, decided_by, decided_at FROM links WHERE state IN ('confirmed', 'rejected')");
   const said = new Map(decided.map((d) => [linkKey(d.maker, d.model, d.recall), d]));
-  const { links, answers } = await check(units, lines, textOf, new Map([...said].map(([key, d]) => [key, d.state])));
+  const { links, answers } = await check(units, lines, textOf, new Map([...said].map(([key, d]) => [key, d.state])), store.recalls);
   await put("links", ["maker", "model", "recall", "event", "kind", "spelled", "state", "decided_by", "decided_at"], links.map((l) => {
     const d = said.get(linkKey(l.maker, l.model, l.recall));
     return [l.maker, l.model, l.recall, store.get(l.recall).event, l.kind, l.as, l.state, d?.decided_by ?? null, d?.decided_at ?? null];
