@@ -3,7 +3,7 @@ import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useEffect, useState } from "react";
 import { ANSWER } from "../../src/check/words.js";
-import fresh from "../../measure/fresh-result.json";
+import { fresh, labelled as of, tally as n } from "./fresh.js";
 import { call, useCall } from "./api.js";
 import { Answer, Quote, RecallClass, Unit, Verdict, count, date } from "./parts.jsx";
 
@@ -164,8 +164,6 @@ const WORST = { yesno: 0, noyes: 1, checkno: 2, checkyes: 3, yescheck: 4, nochec
 
 /** The check's first run on units labelled from recalls it was never tuned on. */
 function Fresh() {
-  const n = (label, answer) => fresh.tally[`${label} ${answer}`] ?? 0;
-  const of = (label) => n(label, "yes") + n(label, "check") + n(label, "no");
   const differ = fresh.wrong.filter((w) => w.answer !== w.expect).sort((a, b) => WORST[a.expect + a.answer] - WORST[b.expect + b.answer]);
   return (
     <>
