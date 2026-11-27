@@ -18,7 +18,7 @@ export function description(unit, recall, answer, quote, action) {
   const content = [paragraph(text(why(answer, quote, unit.serial)))];
   if (quote) {
     content.push({ type: "blockquote", content: [paragraph(text(quote.text.slice(0, quote.from)), text(quote.text.slice(quote.from, quote.to), ...(quote.kind === "list" ? [] : ["strong", "underline"])), text(quote.text.slice(quote.to)))] });
-    content.push(paragraph(text(`The FDA's recall ${recall.number}, ${where(quote)}.`, "em")));
+    content.push(paragraph(text(`The FDA's recall ${quote.recall ?? recall.number}, ${where({ ...quote, recall: undefined })}.`, "em")));
   }
   if (answer === "check") content.push(paragraph(text("Look at the unit itself for what the recall names (its software version, its manufacturing date or its label), then close this task with what you found.")));
   content.push(paragraph(text("The unit: ", "strong"), text([unit.tag, [unit.maker, unit.model].filter(Boolean).join(" "), unit.serial && `serial ${unit.serial}`, unit.where, unit.owner && `owner ${unit.owner}`].filter(Boolean).join(" · "))));
