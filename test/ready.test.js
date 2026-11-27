@@ -166,6 +166,28 @@ test("a unit taken off the list while it was stopped doesn't hold its recall ope
   await call("setup.remove");
 });
 
+test("a model name taken back while its unit was off the list closes that unit's task when it returns", async () => {
+  await forget();
+  await useOwn();
+  const [asked] = (await call("links")).links, link = { maker: asked.maker, model: asked.model, recall: asked.recall.number };
+  await call("links.decide", { link, yes: true });
+  const event = asked.recall.event, page = await call("recall.page", { event });
+  const gone = page.units.find((u) => u.task && !u.task.outcome && u.unit.model === link.model);
+  site.gone = new Set([gone.unit.id]);
+  await call("setup.remove");
+  await useOwn();
+  await call("links.undo", link);
+  site.gone = new Set();
+  await call("setup.remove");
+  await useOwn();
+  assert.equal(site.issues.get(gone.task.key).done, true);
+  const left = (await call("recall.page", { event }))?.units.filter((u) => u.task && !u.task.outcome) ?? [];
+  for (const u of left) await call("task.close", { unit: u.unit.id, event, outcome: "removed" });
+  if (left.length) assert.equal((await call("recall.close", { event })).problem, undefined);
+  assert.equal((await rows("SELECT COUNT(*) AS n FROM tasks WHERE event = ? AND outcome IS NULL", event))[0].n, 0);
+  await call("setup.remove");
+});
+
 test("checking a hospital's own list again keeps the model names a person confirmed", async () => {
   await forget();
   await useOwn();
