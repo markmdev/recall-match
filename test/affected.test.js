@@ -26,3 +26,8 @@ test("all the serials of a lot, followed by the list: the list decides", () => {
 test("a product's heading inside a list of serials is not a serial", () => {
   assert.deepEqual(answers("Z-3120-2026", "SAM 350P", "450P", "SAM", "22D91164357L22"), ["check", "check", "yes"]);
 });
+
+test("a model the product description names takes the catalog numbers written beside it there", () => {
+  assert.deepEqual(answers("Z-2065-2026", "LIFEPAK 15", "43166573", "43166574"), ["yes", "no"]);
+  assert.deepEqual(answers("Z-0286-2027", "Mini C-Arm", "6A0110", "VC0110"), ["yes", "check"]);
+});

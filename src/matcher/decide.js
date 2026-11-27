@@ -4,7 +4,7 @@
 //   "no"     the recall doesn't name it
 // Code reads the recall's text where it can. Where it says it can't (parse's flags), a model's reading of the text
 // is used, and code has already checked that every id in that reading is written in the text.
-import { bare, computable, gtinOk, has, inRange, isDate, match, norm, once, parse, tokens, versioned } from "./parse.js";
+import { bare, beside, computable, gtinOk, has, inRange, isDate, match, norm, once, parse, tokens, versioned } from "./parse.js";
 
 /** The same question asked of a model's reading: { products: [{ models, all, ids, ranges, condition }], short }. */
 function matchReading(reading, recall, model, ident, parsed) {
@@ -12,7 +12,7 @@ function matchReading(reading, recall, model, ident, parsed) {
   let mine = products.filter((p) => (p.models ?? []).some((m) => has(String(m), model) || has(model, String(m))));
   if (!mine.length) {
     if (!has(recall.desc, model) && !has(recall.code, model)) return "no";
-    const codes = once(parsed, "codes beside " + model, () => new Set(parsed.blocks.filter((x) => has(x.text, model)).flatMap((x) => tokens(x.text).map(norm))));
+    const codes = once(parsed, "codes beside " + model, () => new Set(parsed.blocks.filter((x) => has(x.text, model)).flatMap((x) => tokens(x.text)).concat(beside(recall.desc, model)).map(norm)));
     mine = products.filter((p) => (p.models ?? []).some((m) => codes.has(norm(String(m)))));
     if (!mine.length) mine = products.filter((p) => !(p.models ?? []).length);
     if (!mine.length) return products.length === 1 ? matchReading({ ...reading, products: [{ ...products[0], models: [] }] }, recall, model, ident, parsed) : "check";
