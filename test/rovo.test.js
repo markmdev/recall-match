@@ -40,6 +40,8 @@ test("Rovo hears whether one serial is on one recall, from the list or from a mo
   const listed = await app.serialOnRecall({ serial: "ASSH-0234", recall: "Z-2207-2026" });
   assert.equal(listed.units[0].answer, "Affected");
   assert.equal(listed.units[0].ward, "OR 1");
+  assert.ok(listed.units[0].task.key);
+  assert.ok(listed.units[0].task.due);
   assert.equal((await app.serialOnRecall({ serial: "A305BP8847", recall: "Z-3264-2026", model: "PRO+" })).answer, "Affected");
   assert.equal((await app.serialOnRecall({ serial: "A305BP8848", recall: "Z-3264-2026", model: "PRO+" })).answer, "Not affected");
   assert.match((await app.serialOnRecall({ serial: "A305BP8847", recall: "Z-3264-2026" })).said, /Give the model/);

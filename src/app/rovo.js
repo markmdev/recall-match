@@ -52,6 +52,7 @@ export async function serialOnRecall(payload) {
     if (units.length) {
       const answers = (await rows(`SELECT unit_id, recall, event, answer, quote FROM answers WHERE event = ? AND unit_id IN (${units.map(() => "?").join(", ")})`, recall.event, ...units.map((u) => u.id))).map(parsed);
       const linked = await rows("SELECT maker, model, state FROM links WHERE recall = ?", number);
+      const tasks = await rows(`SELECT unit_id, issue_key, due, outcome FROM tasks WHERE event = ? AND unit_id IN (${units.map(() => "?").join(", ")})`, recall.event, ...units.map((u) => u.id));
       return {
         recall: brief(recall),
         units: units.map((u) => {
@@ -60,7 +61,8 @@ export async function serialOnRecall(payload) {
           const answer = a ? ANSWER[a.answer] : state === "asked" ? WAITING : ANSWER.unnamed;
           const says = a ? why(a.answer, a.quote, u.serial) : state === "asked" ? `A person hasn't yet said whether "${u.model}" on your list is the model ${number} names. A Jira admin answers it in Recall Match, under Model names.` : "This recall doesn't name the model your list gives for this unit.";
           const also = other && other.recall !== number && ORDER[other.answer] > (ORDER[a?.answer] ?? -1) ? { recall: other.recall, answer: ANSWER[other.answer], says: why(other.answer, other.quote, u.serial), line: line(other.quote && { ...other.quote, recall: other.quote.recall ?? other.recall }) } : undefined;
-          return { tag: u.tag, type: u.type, maker: u.maker, model: u.model, ward: u.where, answer, says, line: line(a?.quote), ...(also ? { alsoOn: also } : {}) };
+          const t = tasks.find((t) => t.unit_id === u.id);
+          return { tag: u.tag, type: u.type, maker: u.maker, model: u.model, ward: u.where, answer, says, line: line(a?.quote), task: t && { key: t.issue_key, due: t.due, done: Boolean(t.outcome) }, ...(also ? { alsoOn: also } : {}) };
         }),
       };
     }
