@@ -19,8 +19,13 @@ export function Ward() {
           <p>{[u.tag, u.type || u.model, u.where].filter(Boolean).join(" · ")}{u.serial ? `, serial ${u.serial}` : ""}</p>
           {u.recalls.map((r) => (
             <div key={r.number} className="ward-recall">
-              <p><b>{r.number}</b>{r.answer === "check" ? ", which may name this unit" : ""}: {cut(r.product, 120)}</p>
-              {r.action && <p>What the maker asks for: {cut(r.action.replace(/\s+/g, " "), 280)}</p>}
+              <p><b>{r.number}</b>{u.answer === "yes" && r.answer === "check" ? ", which may name this unit" : ""} · {cut(r.product, 70)}</p>
+              {r.action && (
+                <details>
+                  <summary>What the maker asks for</summary>
+                  <p>{cut(r.action.replace(/\s+/g, " "), 280)}</p>
+                </details>
+              )}
             </div>
           ))}
         </SectionMessage>
