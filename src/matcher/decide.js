@@ -72,6 +72,14 @@ export function listedIn(recall, ident) {
   return m ? { start: m.index, end: m.index + m[0].length } : null;
 }
 
+const SUFFIX = /may\s+(?:include|have|end\s+(?:in|with))\s+(?:an?\s+)?["“']?([A-Z])["”']?\s+at\s+the\s+end/iu;
+
+export function withoutSuffix(code, ident) {
+  const letter = SUFFIX.exec(code.slice(0, 5000))?.[1];
+  const id = String(ident ?? "").trim();
+  return letter && id.length > 1 && id.slice(-1).toUpperCase() === letter.toUpperCase() ? id.slice(0, -1) : ident;
+}
+
 const ORDER = { no: 0, check: 1, yes: 2 };
 
 /**

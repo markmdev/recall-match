@@ -20,6 +20,7 @@ export function why(answer, quote, id) {
     if (kind === "sibling") return `${Noun} ${id} is on this recall's list for another model, ${quote.recall}:`;
     if (kind === "part") return "The recall lists the serials of a part, not of the device, so someone has to look at the unit:";
     if (kind === "elsewhere") return `${Noun} ${id} is in the recall's text, under another product:`;
+    if (kind === "maker") return `${Noun} ${id} is on this recall's list, under another product from the same maker:`;
     if (kind === "within") return `${Noun} ${id} is part of a longer number in the recall's text:`;
     if (kind === "text") return `${Noun} ${id} is in the recall's text, but not on this model's list:`;
     if (kind === "model") return "The recall names this model and gives no list for it:";

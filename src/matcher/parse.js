@@ -289,6 +289,8 @@ function blocksOf(parsed, model) {
   if (!mine.length) {
     if (!has(parsed.desc, model)) return { answer: "no" };
     const own = new Set(beside(parsed.desc, model).filter((t) => /\d/u.test(t) && t.length > 3).map(norm));
+    const labelled = [...parsed.desc.matchAll(/([A-Za-z0-9][\w\-.]*\d[\w\-.]*)\s*\(([A-Za-z][A-Za-z0-9 ]{0,11})\)/gu)];
+    if (labelled.some(([, , label]) => !has(model, label))) for (const [, number, label] of labelled) if (has(model, label)) own.add(norm(number));
     mine = blocks.filter((x) => tokens(x.text).some((t) => own.has(norm(t))));
     if (mine.length) return { mine };
     const named = blocks.filter((x) => x.codes && tokens(x.text).some((t) => /\d/u.test(t) && t.length > 3 && !digits(t) && has(parsed.desc, t)));
