@@ -33,6 +33,9 @@ export const PART = /(?:serial|lot)\s+(?:numbers?|nos?\.?)\s+of\s+(?:the\s+)?(?:
 const PLURAL = /(?:s|\(s\)|nos\.?)\s*[:#]?$/iu;
 export const DASH = /(?<![A-Za-z0-9\-])([A-Z0-9]*\d[A-Z0-9]*)([-–])([A-Z0-9]*\d[A-Z0-9]*)(?![A-Za-z0-9\-])/giu;
 
+const LISTED_LOT = /^\s*(?:in|of|from)\s+(?:the\s+)?(?:affected\s+)?(?:lots?|batch(?:es)?)(?![A-Za-z])[^:\n]{0,40}:/iu;
+const squash = (s) => s.toLowerCase().replace(/\s+/gu, " ").trim();
+
 export const isDate = (t) => WHOLE_DATETOKEN.test(t);
 const digits = (s) => /^[0-9]+$/.test(s);
 const strip = (s, chars) => {
@@ -122,7 +125,8 @@ export function parse(code, desc = "") {
   const knownUdis = new Set((code.slice(0, 200000).match(/\d{12,14}/gu) ?? []).filter(gtinOk));
 
   // "all lots", "all serial numbers": kept as a mark so the words inside aren't read as labels
-  let text = code.replace(ALL, (m, rest) => (QUALIFIER.test(rest ?? "") ? " ⟦ALLCOND⟧ " : " ⟦ALL⟧ ") + (rest ?? ""));
+  let text = code.replace(ALL, (m, rest) => (LISTED_LOT.test(rest ?? "") ? m : (QUALIFIER.test(rest ?? "") ? " ⟦ALLCOND⟧ " : " ⟦ALL⟧ ") + (rest ?? "")));
+  const named = squash(desc);
   text = text.replace(ALL_AFTER_LABEL, (m, label, rest) => label + (QUALIFIER.test(rest) ? " ⟦ALLCOND⟧ " : " ⟦ALL⟧ ") + rest);
 
   const close = () => {
@@ -163,6 +167,7 @@ export function parse(code, desc = "") {
       }
       for (const line of rest.split("\n")) {
         const lineTokens = tokens(line);
+        if (lineTokens.length >= 2 && /[A-Za-z]{3}/u.test(line) && named.includes(squash(line))) continue;
         if (lineTokens.length === 2 && gtinOk(lineTokens[1]) && !gtinOk(lineTokens[0])) {      // "code <tab> GTIN": a product line inside a list
           close(); b.text += " head: " + line; b.codes = true; continue;
         }
@@ -254,6 +259,8 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 /** The model's name stands in the text as a word of its own. */
 export const has = (text, model) => new RegExp(`(?<![A-Za-z0-9])${escape(model)}(?![A-Za-z0-9])`, "iu").test(text);
 
+export const beside = (desc, model) => desc.split(/\n\s*\n|;|\s+and\s+(?=[A-Z])/u).filter((entry) => has(entry, model)).flatMap(tokens);
+
 /** The product description limits the recall to a software version, so "all serial numbers" means all that run it. */
 export const versioned = (desc) => VERSIONED.test(desc);
 const VERSIONED = /(?:software|firmware)\s+versions?\s*:?\s*(?:v\.?\s*)?\d[\w.\-]*/i;
@@ -279,6 +286,9 @@ function blocksOf(parsed, model) {
   let mine = blocks.filter((x) => has(x.text, model));
   if (!mine.length) {
     if (!has(parsed.desc, model)) return { answer: "no" };
+    const own = new Set(beside(parsed.desc, model).filter((t) => /\d/u.test(t) && t.length > 3).map(norm));
+    mine = blocks.filter((x) => tokens(x.text).some((t) => own.has(norm(t))));
+    if (mine.length) return { mine };
     const named = blocks.filter((x) => x.codes && tokens(x.text).some((t) => /\d/u.test(t) && t.length > 3 && !digits(t) && has(parsed.desc, t)));
     mine = blocks.filter((x) => !named.includes(x));
     if (!mine.length) mine = blocks;
