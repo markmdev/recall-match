@@ -41,6 +41,6 @@ test("no arithmetic on a limit the recall negates", () => {
   assert.equal(made("Example Pump", "Model: Example Pump\nSerial numbers not greater than 5000", "Example Pump", "1234"), undefined);
 });
 
-test("no arithmetic from another product's limit when the model is named only beside its catalog number", () => {
-  assert.equal(made("Example Pump, catalog 1002; Other Pump, catalog 1001", "Model: 1001\nSerial numbers < 100\nModel: 1002\nSerial numbers < 200", "Example Pump", "150"), undefined);
+test("a model named only beside its catalog number is held to its own limit, not another product's", () => {
+  assert.deepEqual(made("Example Pump, catalog 1002; Other Pump, catalog 1001", "Model: 1001\nSerial numbers < 100\nModel: 1002\nSerial numbers < 200", "Example Pump", "150"), { op: "<", value: "200", side: "below", covers: true });
 });

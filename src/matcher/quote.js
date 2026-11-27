@@ -2,7 +2,7 @@
 // leave it undecided, or the list it falls outside. A span of the text, so the screen can show the line and
 // highlight the unit in it.
 import { productsFor } from "./decide.js";
-import { ALL, CONDITION, DASH, LABEL, NOTE, PART, QUALIFIER, RANGE, bare, blocksFor, computable, dashRange, each, has, inRange, norm, once, versionWords } from "./parse.js";
+import { ALL, CONDITION, DASH, LABEL, NOTE, PART, QUALIFIER, RANGE, bare, beside, blocksFor, computable, dashRange, each, has, inRange, norm, once, versionWords } from "./parse.js";
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 const span = (kind, start, end) => ({ kind, start, end });
@@ -10,9 +10,12 @@ const span = (kind, start, end) => ({ kind, start, end });
 const rangeSpan = (kind, code, m) => span(kind, m.index, m.index + m[0].replace(/[.,;]+$/, "").length);
 
 /** Where the model's own part of the text starts: its first mention, or the top when the text never names it. */
-function modelStart(code, model) {
-  const m = new RegExp(`(?<![A-Za-z0-9])${escape(model)}(?![A-Za-z0-9])`, "iu").exec(code);
-  return m ? m.index : 0;
+function modelStart(code, desc, model) {
+  const word = (w) => new RegExp(`(?<![A-Za-z0-9])${escape(w)}(?![A-Za-z0-9])`, "iu");
+  const m = word(model).exec(code);
+  if (m) return m.index;
+  const at = beside(desc, model).filter((t) => /\d/u.test(t) && t.length > 3).map((t) => code.search(word(t))).filter((k) => k >= 0);
+  return at.length ? Math.min(...at) : 0;
 }
 
 /** The first match at or after `from`, else the first match anywhere. */
@@ -90,7 +93,7 @@ export function quote(recall, model, ident, answer, reading, parsed) {
 }
 
 function answered(recall, model, ident, answer, reading, parsed) {
-  const { code } = recall, from = once(recall, "start of " + model, () => modelStart(code, model)), i = norm(ident);
+  const { code } = recall, from = once(recall, "start of " + model, () => modelStart(code, recall.desc, model)), i = norm(ident);
   const written = () => once(recall, "ranges", () => ranges(code));
   const mine = () => (reading ? productsFor(reading, recall, model, parsed) : []);
   if (answer === "yes") {

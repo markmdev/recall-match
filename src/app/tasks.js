@@ -17,7 +17,7 @@ export const summary = (unit, answer) => `${answer === "yes" ? "Recalled" : "Loo
 export function description(unit, recall, answer, quote, action) {
   const content = [paragraph(text(why(answer, quote, unit.serial)))];
   if (quote) {
-    content.push({ type: "blockquote", content: [paragraph(text(quote.text.slice(0, quote.from)), text(quote.text.slice(quote.from, quote.to), "strong", "underline"), text(quote.text.slice(quote.to)))] });
+    content.push({ type: "blockquote", content: [paragraph(text(quote.text.slice(0, quote.from)), text(quote.text.slice(quote.from, quote.to), ...(quote.kind === "list" ? [] : ["strong", "underline"])), text(quote.text.slice(quote.to)))] });
     content.push(paragraph(text(`The FDA's recall ${recall.number}, ${where(quote)}.`, "em")));
   }
   if (answer === "check") content.push(paragraph(text("Look at the unit itself for what the recall names (its software version, its manufacturing date or its label), then close this task with what you found.")));

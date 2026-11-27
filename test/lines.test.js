@@ -40,3 +40,8 @@ test("a lot is called a lot", () => {
     "Serial 32067505739001 is on the recall's list:",
   ]);
 });
+
+test("a model named only beside its catalog number is quoted from its own list", () => {
+  const [a] = ask({ product: "Pump Alpha (1001); Pump Beta (2002)" }, { code: "Model: 1001\nSerials: 10000\nModel: 2002\nSerials: 10000, 10002" }, "Pump Beta", [{ serial: "10001" }]);
+  assert.deepEqual([a.answer, a.quote.kind, a.quote.line], ["no", "nearest", 4]);
+});
