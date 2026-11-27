@@ -5,11 +5,11 @@ import { readFileSync } from "node:fs";
 const pause = (ms) => new Promise((done) => setTimeout(done, process.env.NODE_TEST_CONTEXT ? 0 : ms));
 const OWN = { id: "own", name: "Clinical engineering", units: 60 };
 const OWN_FIELDS = [["serial", "Serial No."], ["model", "Model name"], ["maker", "Manufacturer"], ["where", "Ward"], ["owner", "Department"], ["tag", "Asset number"]];
-export const site = { sample: [], issues: new Map(), next: 1, removed: [], stuck: new Set(), down: new Set() };
+export const site = { sample: [], issues: new Map(), next: 1, removed: [], stuck: new Set(), down: new Set(), admin: true };
 const own = () => JSON.parse(readFileSync("./sample/hospital.json", "utf8")).units.slice(0, OWN.units).map((u, n) => ({ ...u, id: "own" + n, key: "CE-" + (n + 1) }));
 
 export const asApp = () => "app", asUser = () => "user";
-export const rest = async (client, method, path) => (path.endsWith("/myself") ? { displayName: "Dana Whitfield" } : path.includes("/mypermissions") ? { permissions: { ADMINISTER: { havePermission: true } } } : null);
+export const rest = async (client, method, path) => (path.endsWith("/myself") ? { displayName: "Dana Whitfield" } : path.includes("/mypermissions") ? { permissions: { ADMINISTER: { havePermission: site.admin } } } : null);
 export async function each(items, most, make) { const out = []; for (const [n, item] of items.entries()) out.push(await make(item, n)); return out; }
 
 export const FIELDS = { tag: "Asset tag", type: "Device type", maker: "Maker", model: "Model", serial: "Serial number", where: "Location", owner: "Owner" };

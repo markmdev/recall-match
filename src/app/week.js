@@ -57,13 +57,14 @@ async function keep(made, text) {
  * asked again: the same text would cost the same again. Returns how many there were, how many of them an earlier
  * check brought, and how many it read.
  */
-async function readUnread(store, until, justCame) {
+async function readUnread(store, until, justCame, report) {
   const unread = store.recalls.filter((r) => r.shard === undefined && r.hard && !r.read && !r.asked).sort((a, b) => (a.posted < b.posted ? 1 : -1));
   let read = 0;
   await kvs.set("ai", { ...(await used()), ledger: null });
-  for (const made of unread) {
+  for (const [n, made] of unread.entries()) {
     const ai = await used();
     if (Date.now() > until || ai.stopped || ai.ledger) break;
+    await report(`Atlassian's AI is reading the lots and serials of ${made.number}: ${n + 1} of ${unread.length}`);
     const text = await textOf(made.number), { asked, reading } = await readHard({ number: made.number, code: text.code, desc: made.product });
     if (!asked) continue;
     if (reading) { made.read = true; read++; } else made.asked = true;
@@ -76,9 +77,10 @@ async function readUnread(store, until, justCame) {
 
 /**
  * Brings in what the FDA published since. until: when the reading has to stop, so the rest of the check has time.
+ * report(step) tells the page.
  * Returns { summary: { from, to, lines, events, classed, moved, hard, earlier, read }, lines }.
  */
-export async function bringNew(until, today = new Date()) {
+export async function bringNew(until, report, today = new Date()) {
   const store = await fresh();
   const last = new Date(((await kvs.get("week"))?.to ?? store.to) + "T00:00:00Z").getTime() - DAYS_LATE * DAY;
   const to = today.toISOString().slice(0, 10), from = new Date(Math.min(today.getTime() - DAYS_AGAIN * DAY, last)).toISOString().slice(0, 10);
@@ -86,6 +88,7 @@ export async function bringNew(until, today = new Date()) {
   const classes = new Map(enforcement.map((e) => [e.recall_number, classOf(e)]));
 
   const news = records.filter((r) => r.product_res_number && !store.get(r.product_res_number));
+  if (news.length) await report(`Saving ${news.length === 1 ? "the recall line" : `the ${news.length.toLocaleString("en-US")} recall lines`} the FDA posted since the last check`);
   const lines = [];
   for (const r of news) {
     const code = r.code_info ?? "", made = line(r, classes.get(r.product_res_number), { hard: parse(code, r.product_description ?? "").flags.length > 0, read: false });
@@ -97,5 +100,5 @@ export async function bringNew(until, today = new Date()) {
   const classed = store.recalls.filter((r) => !r.class && classes.get(r.number)).map((r) => { r.class = classes.get(r.number); return r; });
   await put("classes", ["number", "class"], classed.map((r) => [r.number, r.class]));
   const moved = await tighten(classed.filter((r) => r.class === "I").map((r) => r.number));
-  return { summary: { from, to, lines: lines.length, events: new Set(lines.map((l) => l.event)).size, classed: classed.length, moved, ...(await readUnread(store, until, new Set(lines.map((l) => l.number)))) }, lines };
+  return { summary: { from, to, lines: lines.length, events: new Set(lines.map((l) => l.event)).size, classed: classed.length, moved, ...(await readUnread(store, until, new Set(lines.map((l) => l.number)), report)) }, lines };
 }

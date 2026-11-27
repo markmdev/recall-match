@@ -4,7 +4,7 @@
 import { kvs } from "@forge/kvs";
 import sql, { migrationRunner } from "@forge/sql";
 
-const SCHEMA = "2";
+const SCHEMA = "3";
 const TABLES = {
   units: "CREATE TABLE IF NOT EXISTS units (id VARCHAR(64) PRIMARY KEY, object_key VARCHAR(64), tag VARCHAR(64), kind VARCHAR(190), maker VARCHAR(190), model VARCHAR(190), serial VARCHAR(190), place VARCHAR(190), owner VARCHAR(190))",
   links: "CREATE TABLE IF NOT EXISTS links (maker VARCHAR(150) NOT NULL, model VARCHAR(150) NOT NULL, recall VARCHAR(20) NOT NULL, event VARCHAR(16), kind VARCHAR(8), spelled VARCHAR(190), state VARCHAR(12), decided_by VARCHAR(190), decided_at VARCHAR(32), PRIMARY KEY (maker, model, recall))",
@@ -14,6 +14,7 @@ const TABLES = {
   added: "CREATE TABLE IF NOT EXISTS added (number VARCHAR(20) PRIMARY KEY, event VARCHAR(16), line MEDIUMTEXT)",
   added_text: "CREATE TABLE IF NOT EXISTS added_text (number VARCHAR(20) NOT NULL, part INT NOT NULL, body MEDIUMTEXT, PRIMARY KEY (number, part))",
   classes: "CREATE TABLE IF NOT EXISTS classes (number VARCHAR(20) PRIMARY KEY, class VARCHAR(4))",
+  records: "CREATE TABLE IF NOT EXISTS records (event VARCHAR(16) NOT NULL, closed_at VARCHAR(32) NOT NULL, closed_by VARCHAR(190), list VARCHAR(190), sample TINYINT, body MEDIUMTEXT, PRIMARY KEY (event, closed_at))",
 };
 
 /** Makes the tables on first use. */
@@ -39,7 +40,7 @@ export async function put(table, columns, list, each = 50) {
   }
 }
 
-/** Forgets a hospital: its units and everything said about them. What came from the FDA stays. */
+/** Forgets a hospital: its units and everything said about them. What came from the FDA, and each closed recall's record, stay. */
 export async function empty() {
   for (const table of ["units", "links", "answers", "tasks", "closed"]) await run(`DELETE FROM ${table}`);
 }
