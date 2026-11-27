@@ -48,7 +48,7 @@ test("units whose model name waits for a person on a recall of the class asked a
   const panda = waiting.filter((u) => u.model === "Panda iRes");
   assert.ok(panda.length > 0);
   assert.ok(panda.every((u) => u.recall === "Z-2358-2026" && u.answer === "Waiting for a person to confirm the model name"));
-  assert.match(said, new RegExp(`${waiting.length} more units? waits? for a person`));
+  assert.match(said, new RegExp(`${waiting.length} more units? waits? for a Jira admin`));
 });
 
 test("Rovo hears the answer of the recall number it asked about, and another line of the same notice apart", async () => {
