@@ -11,7 +11,7 @@ import { put, rows } from "./db.js";
 import { asApp, rest } from "./http.js";
 import { setFields } from "./jira.js";
 import { readHard, used } from "./reader.js";
-import { fresh, textOf } from "./recalls.js";
+import { fresh, recalls, textOf } from "./recalls.js";
 import { daysFor, dueOn, priorityOf } from "./tasks.js";
 
 const DAYS_AGAIN = 45, DAYS_LATE = 21, PART = 200_000, DAY = 86400000;
@@ -52,6 +52,8 @@ async function reclass(classed) {
   }
   return moved;
 }
+
+export const reclassKept = (numbers) => reclass(numbers.map((n) => recalls().get(n)).filter((r) => r?.class));
 
 /** Keeps a later recall: its line, and its texts in parts a statement can carry. */
 async function keep(made, text) {

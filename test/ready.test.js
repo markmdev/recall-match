@@ -8,6 +8,7 @@ const { kvs } = await import("../ui/dev/forge/kvs.js");
 const { put, ready, rows, run } = await import("../src/app/db.js");
 const forget = async () => { await ready(); for (const table of ["kept_tasks", "kept_closed", "kept_links"]) await run(`DELETE FROM ${table}`); };
 const { line } = await import("../src/recalls/line.js");
+const { recalls } = await import("../src/app/recalls.js");
 const call = (name, payload = {}) => handler[name]({ payload, context: { accountId: "dev" } });
 const settled = async () => {
   for (;;) {
@@ -225,6 +226,27 @@ test("a unit with an open task whose serial is now clear of the recall is still 
   site.gone = new Set();
   site.added = [];
   await call("setup.remove");
+});
+
+test("a recall classed Class I while its list was stopped moves that list's open tasks when it is checked again", async () => {
+  await forget();
+  await useOwn();
+  const recall = (await call("recalls.mine")).find((r) => r.open > 0 && r.class !== "I");
+  const [task] = await rows("SELECT recall, due FROM tasks WHERE event = ? AND outcome IS NULL", recall.event);
+  await call("setup.remove");
+  const was = recalls().get(task.recall).class;
+  await put("classes", ["number", "class"], [[task.recall, "I"]]);
+  try {
+    await useOwn();
+    const week = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+    const [now] = await rows("SELECT due FROM tasks WHERE event = ? AND recall = ? AND outcome IS NULL", recall.event, task.recall);
+    assert.ok(task.due > week);
+    assert.equal(now.due, week);
+  } finally {
+    await run("DELETE FROM classes WHERE number = ?", task.recall);
+    recalls().get(task.recall).class = was;
+    await call("setup.remove");
+  }
 });
 
 test("checking a hospital's own list again keeps the model names a person confirmed", async () => {

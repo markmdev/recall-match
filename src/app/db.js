@@ -59,8 +59,10 @@ export async function keep(list) {
 export const listKey = (list) => `${list.schemaId}:${list.typeId}`;
 
 export async function restore(list) {
+  const open = (await rows("SELECT DISTINCT recall FROM kept_tasks WHERE list = ? AND outcome IS NULL", list)).map((t) => t.recall);
   await run(`REPLACE INTO tasks (${TASK}) SELECT ${TASK} FROM kept_tasks WHERE list = ?`, list);
   await run(`REPLACE INTO closed (${CLOSED}) SELECT ${CLOSED} FROM kept_closed WHERE list = ?`, list);
   await run(`REPLACE INTO links (${LINK}) SELECT ${LINK} FROM kept_links WHERE list = ?`, list);
   for (const table of ["kept_tasks", "kept_closed", "kept_links"]) await run(`DELETE FROM ${table} WHERE list = ?`, list);
+  return open;
 }

@@ -15,6 +15,7 @@ import { OUTCOMES } from "./app/outcomes.js";
 import { done } from "./app/tasks.js";
 import { looseLinks, myRecalls, recallPage, results } from "./app/views.js";
 import { ward } from "./app/ward.js";
+import { reclassKept } from "./app/week.js";
 
 const resolver = new Resolver();
 const queue = new Queue({ key: "jobs" });
@@ -99,11 +100,12 @@ resolver.define("own.use", guarded(admin("say which list the app checks", async 
   const chosen = { id: String(project.id), key: project.key, name: project.name }, desk = await deskOf(asUser(), chosen);
   if (desk.lacks.length) return { problem: `${project.name}'s work type "Task" requires ${desk.lacks.join(", ")}, which the app can't fill in. Pick another project, or make ${desk.lacks.length > 1 ? "those fields" : "that field"} optional for "Task".` };
   const list = { workspaceId: await workspace(asApp()), schemaId: String(schema.id), typeId: String(type.id), typeName: type.key, attributes: fields };
+  let kept = [];
   if (await kvs.get("schema")) {
     await ready();
-    await restore(listKey(list));
+    kept = await restore(listKey(list));
   }
-  await kvs.set("setup", { sample: false, name: schema.name, project: { ...chosen, desk }, list });
+  await kvs.set("setup", { sample: false, name: schema.name, project: { ...chosen, desk }, list, ...(kept.length ? { kept } : {}) });
   await start("check");
   return { done: true };
 })));
@@ -208,7 +210,8 @@ export async function jobs(event) {
     }
     const result = kind === "week" ? await runWeek(report) : await runCheck(report);
     if (kind === "week") await kvs.set("week", { at: now(), ...result.week, opened: result.opened });
-    await kvs.set("setup", { ...setup, units: result.units, ready: true });
+    if (setup.kept) await reclassKept(setup.kept);
+    await kvs.set("setup", { ...setup, kept: undefined, units: result.units, ready: true });
     await report("Putting the recalls into the Teamwork Graph");
     await sendRecalls();
     await kvs.set("run", { kind, started, done: now(), result });
