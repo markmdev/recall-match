@@ -58,10 +58,11 @@ for (const g of recalled) {
     add(g, where, serial, sibling ? { ...about, expect: "check", how: `not on the list, but on ${sibling.number}, another line of the same notice` } : { ...about, expect: "no", how: "not on the list" });
   });
 }
-for (const [type, maker, model, owner, count, shape, where] of others) {
+for (const [type, maker, model, owner, count, shape, where, placed] of others) {
   const find = linker(maker, model), named = find && store.recalls.find((r) => find(r));
-  if (named) throw new Error(`${maker} ${model} is named by ${named.number}: the rest of the list has to be models no recall names`);
-  for (let n = 0; n < count; n++) add({ type, maker, model, owner }, place(where), shaped(shape));
+  if (named && !placed) throw new Error(`${maker} ${model} is named by ${named.number}: the rest of the list has to be models no recall names`);
+  const about = placed && { recall: placed.recall, event: store.get(placed.recall).event, expect: placed.expect, how: placed.how };
+  for (let n = 0; n < count; n++) add({ type, maker, model, owner }, place(where), shaped(shape), about);
 }
 
 units.sort((a, b) => (a.type + a.where < b.type + b.where ? -1 : 1));
