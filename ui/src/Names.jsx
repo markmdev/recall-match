@@ -7,6 +7,8 @@ import { RecallClass, count, date } from "./parts.jsx";
 
 const key = (l) => [l.maker, l.model, l.recall.number].join("|");
 
+const Keys = ({ list }) => [...list].sort((a, b) => a.localeCompare(b, "en", { numeric: true })).map((k, i) => <React.Fragment key={k}>{i > 0 && ", "}<span className="key">{k}</span></React.Fragment>);
+
 /** One FDA recall that may name the list's model: its own spelling, and what the person said of it. */
 function Candidate({ l, busy, decide, undo, result, go }) {
   const [sure, setSure] = useState(false);
@@ -41,8 +43,8 @@ function Candidate({ l, busy, decide, undo, result, go }) {
       {result?.closed && (
         <p className="note">
           Answer taken back.
-          {result.closed.length > 0 && <> {count(result.closed.length, "task")} closed: {result.closed.join(", ")}.</>}
-          {result.left?.length > 0 && <> Jira's workflow kept {result.left.join(", ")} open: close {result.left.length === 1 ? "it" : "them"} in Jira yourself.</>}
+          {result.closed.length > 0 && <> {count(result.closed.length, "task")} closed: <Keys list={result.closed} />.</>}
+          {result.left?.length > 0 && <> Jira's workflow kept <Keys list={result.left} /> open: close {result.left.length === 1 ? "it" : "them"} in Jira yourself.</>}
         </p>
       )}
       {result?.answers?.length > 0 && (

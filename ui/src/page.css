@@ -49,6 +49,7 @@ button.way { font: inherit; font-weight: 600; padding: 12px 18px; border-radius:
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .small, .note { font-size: 13px; color: var(--ds-text-subtle, #44546f); }
 .note { background: var(--ds-background-information, #e9f2ff); padding: 8px 12px; border-radius: 6px; }
+.note .key { white-space: nowrap; }
 h4.plain { font-family: inherit; margin-top: 16px; }
 code { font-family: var(--ds-font-family-code, ui-monospace, monospace); }
 .unit small { color: var(--ds-text-subtlest, #626f86); margin-left: 6px; }
