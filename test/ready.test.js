@@ -262,6 +262,19 @@ test("a recall classed Class I while its list was stopped moves that list's open
   }
 });
 
+test("a service project where the admin can't add the app's request type says so, and nothing starts", async () => {
+  const [list] = await call("own.lists"), [type] = await call("own.types", { schemaId: list.id }), fields = await call("own.fields", { typeId: type.id });
+  const field = (name) => fields.find((f) => f.name === name).id, [project] = await call("own.projects");
+  site.locked = new Set([project.key]);
+  try {
+    const said = await call("own.use", { schema: list, type, fields: { serial: field("Serial No."), model: field("Model name"), maker: field("Manufacturer") }, project });
+    assert.ok(said.problem && !/Only a Jira admin/.test(said.problem));
+    assert.equal(await kvs.get("setup"), undefined);
+  } finally {
+    site.locked = new Set();
+  }
+});
+
 test("checking a hospital's own list again keeps the model names a person confirmed", async () => {
   await forget();
   await useOwn();
