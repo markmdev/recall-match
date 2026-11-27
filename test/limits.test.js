@@ -29,3 +29,18 @@ test("a serial set against the recall's lower limit", () => {
 test("no arithmetic when the products the model names each have their own limit", () => {
   assert.deepEqual(limits("Z-0151-2027", "LIKORALL 242 ES", "8104547"), [["check", undefined]]);
 });
+
+const made = (product, code, model, serial) => ask({ product }, { code }, model, [{ serial }])[0].quote?.limit;
+
+test("no arithmetic on a limit that isn't on the serial number", () => {
+  assert.equal(made("Example Pump", "Software Version: less than 5", "Example Pump", "123456"), undefined);
+  assert.equal(made("Example Pump", "Model: Example Pump\nCharacters 2 8 < 2707658", "Example Pump", "123456"), undefined);
+});
+
+test("no arithmetic on a limit the recall negates", () => {
+  assert.equal(made("Example Pump", "Model: Example Pump\nSerial numbers not greater than 5000", "Example Pump", "1234"), undefined);
+});
+
+test("no arithmetic from another product's limit when the model is named only beside its catalog number", () => {
+  assert.equal(made("Example Pump, catalog 1002; Other Pump, catalog 1001", "Model: 1001\nSerial numbers < 100\nModel: 1002\nSerial numbers < 200", "Example Pump", "150"), undefined);
+});

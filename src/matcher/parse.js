@@ -297,8 +297,10 @@ function blocksOf(parsed, model) {
   return { mine };
 }
 
+export const blocksFor = (parsed, model) => once(parsed, "blocks of " + model, () => blocksOf(parsed, model));
+
 export function match(parsed, model, ident) {
-  const { blocks } = parsed, { mine, answer } = once(parsed, "blocks of " + model, () => blocksOf(parsed, model));
+  const { blocks } = parsed, { mine, answer } = blocksFor(parsed, model);
   if (answer) return answer;
   const i = norm(ident);
   let out = "no";
