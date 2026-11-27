@@ -17,7 +17,6 @@ export function App() {
   return (
     <div className="app">
       <header>
-        <h1>Recall Match</h1>
         <nav>{pages.map(([key, title]) => <button key={key} className={page.split(":")[0] === key || (key === "recalls" && page.startsWith("recall:")) || (key === "records" && page.startsWith("record:")) ? "on" : ""} onClick={() => go(key)}>{title}</button>)}</nav>
       </header>
       <main>

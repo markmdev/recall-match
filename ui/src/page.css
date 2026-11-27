@@ -1,7 +1,6 @@
 body { background: var(--ds-surface, #fff); color: var(--ds-text, #172b4d); }
-.app { max-width: 1040px; margin: 0 auto; padding: 24px 32px 64px; }
-.app header { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 32px; border-bottom: 2px solid var(--ds-border, #dcdfe4); margin-bottom: 24px; }
-.app header h1 { font-size: 22px; margin: 0 0 12px; }
+.app { max-width: 1040px; padding-bottom: 64px; }
+.app header { border-bottom: 2px solid var(--ds-border, #dcdfe4); margin-bottom: 24px; }
 .app nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .app nav button { border: 0; background: none; padding: 8px 12px 12px; font: inherit; font-weight: 500; color: var(--ds-text-subtle, #44546f); border-bottom: 2px solid transparent; margin-bottom: -2px; cursor: pointer; white-space: nowrap; }
 .app nav button.on { color: var(--ds-text-selected, #0c66e4); border-bottom-color: var(--ds-border-selected, #0c66e4); }
@@ -164,7 +163,7 @@ td { padding: 10px; border-bottom: 1px solid var(--ds-border, #dcdfe4); vertical
 .closing { margin-top: 24px; padding-top: 16px; border-top: 2px solid var(--ds-border, #dcdfe4); }
 .record td.line { font: 12px/1.5 var(--ds-font-family-code, ui-monospace, monospace); max-width: 38ch; word-break: break-word; }
 .record mark { background: var(--ds-background-warning-bold, #e2b203); font-weight: 700; }
-@media print { .noprint, .app header { display: none !important; } .app { padding: 0; max-width: none; } }
+@media print { .noprint, .app header { display: none !important; } .app { max-width: none; } }
 
 .own-way { margin-top: 16px; color: var(--ds-text-subtle, #44546f); }
 .own { margin-top: 24px; padding: 20px; border: 1px solid var(--ds-border, #dcdfe4); border-radius: 8px; max-width: 720px; }
@@ -176,7 +175,6 @@ td { padding: 10px; border-bottom: 1px solid var(--ds-border, #dcdfe4); vertical
 .ward-recall { margin-top: 8px; }
 .ward-recall summary { cursor: pointer; color: var(--ds-link, #0c66e4); margin-top: 2px; }
 @media (max-width: 600px) {
-  .app { padding: 16px 16px 48px; }
   th, td { padding-left: 6px; padding-right: 6px; }
   .name { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
