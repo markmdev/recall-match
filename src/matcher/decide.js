@@ -20,7 +20,7 @@ function matchReading(reading, recall, model, ident) {
   let out = "no";
   for (const p of mine) {
     if (listed(p)) return "yes";
-    if (bare(i).length >= 5 && (p.ids ?? []).some((x) => bare(x) === bare(i))) return "yes";
+    if (bare(i).length >= 4 && (p.ids ?? []).some((x) => bare(x) === bare(i))) return "yes";
     const ranges = (p.ranges ?? []).filter((r) => r && typeof r === "object" && !Array.isArray(r)).map((r) => [String(r.from ?? ""), String(r.to ?? "")]);
     if (ranges.some(([a, z]) => inRange(i, a, z))) return "yes";
     if (ranges.some(([a, z]) => !computable(a, z))) out = "check";
@@ -35,14 +35,21 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
 /** The id is in the recall's own text, and the recall names the model: never answer "no" to that. */
 function written(recall, model, ident) {
-  if (gtinOk(ident) || isDate(ident) || !once(recall, "names " + model, () => has(recall.code + " " + recall.desc, model))) return false;
+  if (!once(recall, "names " + model, () => has(recall.code + " " + recall.desc, model))) return false;
+  return Boolean(listedIn(recall, ident));
+}
+
+/** Where an id stands in a recall's lot and serial text (recall.code) as a word of its own, whatever its leading zeros: { start, end } or null. */
+export function listedIn(recall, ident) {
+  if (gtinOk(ident) || isDate(ident)) return null;
   const core = ident.replace(/^0+/, "") || ident;
   // A plain search first: it is many times faster than the pattern on a long text. It can only be trusted to say
   // "not there" when no letter of the text matches an ASCII letter by case alone without being one (ſ and the
   // Kelvin sign do).
   const upper = once(recall, "upper", () => (/[\u017f\u212a]/u.test(recall.code) ? null : recall.code.toUpperCase()));
-  if (upper !== null && /^[\x20-\x7e]+$/.test(core) && !upper.includes(core.toUpperCase())) return false;
-  return new RegExp(`(?<![A-Za-z0-9])0*${escape(core)}(?![A-Za-z0-9])`, "iu").test(recall.code);
+  if (upper !== null && /^[\x20-\x7e]+$/.test(core) && !upper.includes(core.toUpperCase())) return null;
+  const m = new RegExp(`(?<![A-Za-z0-9])0*${escape(core)}(?![A-Za-z0-9])`, "iu").exec(recall.code);
+  return m ? { start: m.index, end: m.index + m[0].length } : null;
 }
 
 const ORDER = { no: 0, check: 1, yes: 2 };
@@ -67,6 +74,7 @@ export function decide(recall, model, ident, reading = null, parsed = parse(reca
       else { answer = ORDER[theirs] > ORDER[answer] ? theirs : answer; by = "model and code"; }
     }
   }
+  if (parsed.part) return { answer: "check", by: by + ": the list is a part's serials" };
   if (answer === "no" && written(recall, model, ident)) return { answer: "check", by: by + ", then found in the text" };
   return { answer, by };
 }

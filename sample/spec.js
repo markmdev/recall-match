@@ -6,7 +6,8 @@
 // in it, picked without running the matcher), and `off` units get serials that are nowhere in it. `expect` is what a
 // person reading the recall would say of each unit; the app's answers are compared with it on the first screen.
 //
-// `others` are the rest of the list: models that none of the shipped recalls names, which sample/make.js checks.
+// `others` are the rest of the list: models that none of the shipped recalls names, which sample/make.js checks, or
+// that one names under another name, given with that recall and what a person would say of each unit.
 
 export const recalled = [
   {
@@ -68,7 +69,7 @@ export const others = [
   ["Mobile C-arm", "GE Healthcare", "OEC 9900 Elite", "Imaging", 2, "E{L}-{4d}", "imaging"],
   ["Ultrasound system", "Fujifilm Sonosite", "X-Porte", "Emergency", 3, "{6L}", "emergency"],
   ["Bladder scanner", "Verathon", "BladderScan Prime Plus", "Nursing", 6, "B{7d}", "beds"],
-  ["Infant radiant warmer", "GE Healthcare", "Panda iRes", "NICU", 4, "HDJ{L}{5d}", "nicu"],
+  ["Infant radiant warmer", "GE Healthcare", "Panda iRes", "NICU", 4, "HDJ{L}{5d}", "nicu", { recall: "Z-2358-2026", expect: "check", how: "the recall lists the serials of a part fitted to it, not its own" }],
   ["Phototherapy light", "Natus", "neoBLUE", "NICU", 4, "{6d}", "nicu"],
   ["Suction regulator", "Ohio Medical", "Push-To-Set", "Respiratory Therapy", 12, "{2L}{6d}", "beds"],
 ];

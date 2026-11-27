@@ -98,7 +98,6 @@ export function CatchOut() {
       {result?.error && <p className="problem">{result.error}</p>}
       {result?.answers && (
         <div className="answers">
-          {!result.named && <p className="problem">This recall doesn't name a model "{model}", so nothing of that model is on its list.</p>}
           {result.answers.map((a) => (
             <article key={a.serial}>
               <h4>{a.serial}</h4>
