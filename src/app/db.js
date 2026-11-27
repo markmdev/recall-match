@@ -14,7 +14,7 @@ const TABLES = {
   added: "CREATE TABLE IF NOT EXISTS added (number VARCHAR(20) PRIMARY KEY, event VARCHAR(16), line MEDIUMTEXT)",
   added_text: "CREATE TABLE IF NOT EXISTS added_text (number VARCHAR(20) NOT NULL, part INT NOT NULL, body MEDIUMTEXT, PRIMARY KEY (number, part))",
   classes: "CREATE TABLE IF NOT EXISTS classes (number VARCHAR(20) PRIMARY KEY, class VARCHAR(4))",
-  kept_tasks: "CREATE TABLE IF NOT EXISTS kept_tasks (list VARCHAR(140) NOT NULL, unit_id VARCHAR(64) NOT NULL, event VARCHAR(16) NOT NULL, recall VARCHAR(20), answer VARCHAR(6), issue_key VARCHAR(32), issue_id VARCHAR(32), opened_at VARCHAR(32), due VARCHAR(10), outcome VARCHAR(24), note TEXT, closed_by VARCHAR(190), closed_at VARCHAR(32), maker VARCHAR(150), model VARCHAR(150), PRIMARY KEY (list, unit_id, event))",
+  kept_tasks: "CREATE TABLE IF NOT EXISTS kept_tasks (list VARCHAR(140) NOT NULL, unit_id VARCHAR(64) NOT NULL, event VARCHAR(16) NOT NULL, recall VARCHAR(20), answer VARCHAR(6), issue_key VARCHAR(32), issue_id VARCHAR(32), opened_at VARCHAR(32), due VARCHAR(10), outcome VARCHAR(24), note TEXT, closed_by VARCHAR(190), closed_at VARCHAR(32), PRIMARY KEY (list, unit_id, event))",
   kept_closed: "CREATE TABLE IF NOT EXISTS kept_closed (list VARCHAR(140) NOT NULL, event VARCHAR(16) NOT NULL, closed_at VARCHAR(32), closed_by VARCHAR(190), PRIMARY KEY (list, event))",
   kept_links: "CREATE TABLE IF NOT EXISTS kept_links (list VARCHAR(140) NOT NULL, maker VARCHAR(150) NOT NULL, model VARCHAR(150) NOT NULL, recall VARCHAR(20) NOT NULL, event VARCHAR(16), kind VARCHAR(8), spelled VARCHAR(190), state VARCHAR(12), decided_by VARCHAR(190), decided_at VARCHAR(32), PRIMARY KEY (list, maker, model, recall))",
   records: "CREATE TABLE IF NOT EXISTS records (event VARCHAR(16) NOT NULL, closed_at VARCHAR(32) NOT NULL, closed_by VARCHAR(190), list VARCHAR(190), sample TINYINT, body MEDIUMTEXT, PRIMARY KEY (event, closed_at))",
@@ -50,12 +50,8 @@ export async function empty() {
 
 const TASK = "unit_id, event, recall, answer, issue_key, issue_id, opened_at, due, outcome, note, closed_by, closed_at", CLOSED = "event, closed_at, closed_by", LINK = "maker, model, recall, event, kind, spelled, state, decided_by, decided_at";
 
-const OF_TASKS = TASK.split(", ").map((column) => "t." + column).join(", ");
-const setAsideWhere = (list, where = "", ...values) =>
-  run(`REPLACE INTO kept_tasks (list, ${TASK}, maker, model) SELECT ?, ${OF_TASKS}, u.maker, u.model FROM tasks t LEFT JOIN units u ON u.id = t.unit_id ${where}`, list, ...values);
-
 export async function keep(list) {
-  await setAsideWhere(list);
+  await run(`REPLACE INTO kept_tasks (list, ${TASK}) SELECT ?, ${TASK} FROM tasks`, list);
   await run(`REPLACE INTO kept_closed (list, ${CLOSED}) SELECT ?, ${CLOSED} FROM closed`, list);
   await run(`REPLACE INTO kept_links (list, ${LINK}) SELECT ?, ${LINK} FROM links WHERE state IN ('confirmed', 'rejected')`, list);
 }
@@ -63,20 +59,8 @@ export async function keep(list) {
 export const listKey = (list) => `${list.schemaId}:${list.typeId}`;
 
 export async function restore(list) {
+  await run(`REPLACE INTO tasks (${TASK}) SELECT ${TASK} FROM kept_tasks WHERE list = ?`, list);
   await run(`REPLACE INTO closed (${CLOSED}) SELECT ${CLOSED} FROM kept_closed WHERE list = ?`, list);
   await run(`REPLACE INTO links (${LINK}) SELECT ${LINK} FROM kept_links WHERE list = ?`, list);
-  for (const table of ["kept_closed", "kept_links"]) await run(`DELETE FROM ${table} WHERE list = ?`, list);
-}
-
-export async function setAside(list, onList) {
-  const on = new Set(onList), gone = [...new Set((await rows("SELECT unit_id FROM tasks")).map((t) => t.unit_id))].filter((id) => !on.has(id));
-  if (!gone.length) return;
-  const some = gone.map(() => "?").join(", ");
-  await setAsideWhere(list, `WHERE t.unit_id IN (${some})`, ...gone);
-  await run(`DELETE FROM tasks WHERE unit_id IN (${some})`, ...gone);
-}
-
-export async function bringBack(list) {
-  await run(`REPLACE INTO tasks (${TASK}) SELECT ${TASK} FROM kept_tasks WHERE list = ? AND unit_id IN (SELECT id FROM units)`, list);
-  await run("DELETE FROM kept_tasks WHERE list = ? AND unit_id IN (SELECT id FROM units)", list);
+  for (const table of ["kept_tasks", "kept_closed", "kept_links"]) await run(`DELETE FROM ${table} WHERE list = ?`, list);
 }

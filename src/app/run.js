@@ -2,7 +2,7 @@
 import { kvs } from "@forge/kvs";
 import { check, linkKey } from "../check/check.js";
 import { readUnits } from "./assets.js";
-import { bringBack, listKey, put, rows, run, setAside } from "./db.js";
+import { put, rows, run } from "./db.js";
 import { asApp, asUser } from "./http.js";
 import { closeTask, openTasks } from "./jira.js";
 import { fresh, recalls, textOf } from "./recalls.js";
@@ -15,11 +15,9 @@ export const unitOf = (row) => ({ id: row.id, key: row.object_key, tag: row.tag,
 
 /** Reads the equipment list from Assets again and keeps it. Returns its units. */
 export async function readList(setup) {
-  const units = await readUnits(asApp(), setup.list), list = listKey(setup.list);
-  await setAside(list, units.map((u) => u.id));
+  const units = await readUnits(asApp(), setup.list);
   await run("DELETE FROM units");
   await put("units", UNIT, units.map((u) => [u.id, u.key, u.tag, u.type, u.maker, u.model, u.serial, u.where, u.owner]));
-  await bringBack(list);
   return units;
 }
 
@@ -97,19 +95,17 @@ export async function undo({ maker, model, recall }, by, zone) {
   if (!link || (link.state !== "confirmed" && link.state !== "rejected")) return { closed: [], left: [] };
   const ids = (await rows("SELECT id FROM units WHERE maker = ? AND model = ?", maker, model)).map((u) => u.id);
   const closed = [], left = [];
-  if (link.state === "confirmed") {
-    const some = ids.map(() => "?").join(", "), event = recalls().get(recall).event, setup = await kvs.get("setup");
-    const still = ids.length ? new Set((await rows(`SELECT unit_id FROM answers WHERE event = ? AND recall <> ? AND answer <> 'no' AND unit_id IN (${some})`, event, recall, ...ids)).map((a) => a.unit_id)) : new Set();
-    const open = ids.length ? (await rows(`SELECT unit_id, issue_key FROM tasks WHERE event = ? AND outcome IS NULL AND unit_id IN (${some})`, event, ...ids)).filter((t) => !still.has(t.unit_id)) : [];
-    const aside = setup?.list ? await rows("SELECT unit_id, issue_key FROM kept_tasks WHERE list = ? AND maker = ? AND model = ? AND event = ? AND recall = ? AND outcome IS NULL", listKey(setup.list), maker, model, event, recall) : [];
+  if (link.state === "confirmed" && ids.length) {
+    const some = ids.map(() => "?").join(", "), event = recalls().get(recall).event;
+    const still = new Set((await rows(`SELECT unit_id FROM answers WHERE event = ? AND recall <> ? AND answer <> 'no' AND unit_id IN (${some})`, event, recall, ...ids)).map((a) => a.unit_id));
+    const open = (await rows(`SELECT unit_id, issue_key FROM tasks WHERE event = ? AND outcome IS NULL AND unit_id IN (${some})`, event, ...ids)).filter((t) => !still.has(t.unit_id));
     const at = new Date().toISOString(), why = `Opened by mistake: ${recall} doesn't name the model ${model}, as was first answered.`;
-    for (const t of [...open, ...aside.map((t) => ({ ...t, aside: true }))]) {
+    for (const t of open) {
       if (t.issue_key && !(await closeTask(asUser(), t.issue_key, done(why, by, at, zone)))) { left.push(t.issue_key); continue; }
       if (t.issue_key) closed.push(t.issue_key);
-      if (t.aside) await run("DELETE FROM kept_tasks WHERE list = ? AND unit_id = ? AND event = ?", listKey(setup.list), t.unit_id, event);
-      else await run("DELETE FROM tasks WHERE unit_id = ? AND event = ?", t.unit_id, event);
+      await run("DELETE FROM tasks WHERE unit_id = ? AND event = ?", t.unit_id, event);
     }
-    if (ids.length) await run(`DELETE FROM answers WHERE recall = ? AND unit_id IN (${some})`, recall, ...ids);
+    await run(`DELETE FROM answers WHERE recall = ? AND unit_id IN (${some})`, recall, ...ids);
   }
   await run("UPDATE links SET state = 'asked', decided_by = NULL, decided_at = NULL WHERE maker = ? AND model = ? AND recall = ?", maker, model, recall);
   return { closed, left };

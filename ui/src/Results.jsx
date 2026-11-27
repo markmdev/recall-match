@@ -95,7 +95,7 @@ function Work({ recall, go }) {
       <p className="small">{first.unit.maker} {first.unit.model} · {recall.firm}</p>
       <ul className="units">
         {shown.map((u) => (
-          <li key={u.unit.id}><b>{u.unit.where}</b><span>SN <code>{u.unit.serial}</code></span><span className="owner">{u.unit.owner}</span><Answer answer={u.answer} />{u.task?.key && <span className="key">{u.task.key}</span>}</li>
+          <li key={u.unit.id}>{u.unit.gone ? <b>No longer on your list</b> : <><b>{u.unit.where}</b><span>SN <code>{u.unit.serial}</code></span><span className="owner">{u.unit.owner}</span></>}<Answer answer={u.answer} />{u.task?.key && <span className="key">{u.task.key}</span>}</li>
         ))}
       </ul>
       {recall.units.length > shown.length && <p><Button appearance="subtle" spacing="compact" onClick={() => setAll(true)}>Show all {recall.units.length}</Button></p>}

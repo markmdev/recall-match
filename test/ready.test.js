@@ -145,16 +145,22 @@ test("a unit added to the list while it was stopped opens its closed recall agai
   await call("setup.remove");
 });
 
-test("a unit taken off the list while it was stopped doesn't hold its recall open, and gets its task back when it returns", async () => {
+const closeAll = async (event) => {
+  for (const u of (await call("recall.page", { event })).units.filter((u) => u.task && !u.task.outcome)) assert.equal((await call("task.close", { unit: u.unit.id, event, outcome: "removed" })).problem, undefined);
+  return call("recall.close", { event });
+};
+
+test("a unit taken off the list keeps its task on the recall's page, so the recall can still be closed, and has it again when it returns", async () => {
   await forget();
   await useOwn();
   const recall = (await call("recalls.mine")).find((r) => r.open > 1);
-  const [gone, ...rest] = (await call("recall.page", { event: recall.event })).units.filter((u) => u.task && !u.task.outcome);
+  const [gone] = (await call("recall.page", { event: recall.event })).units.filter((u) => u.task && !u.task.outcome);
   await call("setup.remove");
   site.gone = new Set([gone.unit.id]);
   await useOwn();
-  for (const u of rest) assert.equal((await call("task.close", { unit: u.unit.id, event: recall.event, outcome: "removed" })).problem, undefined);
-  assert.equal((await call("recall.close", { event: recall.event })).problem, undefined);
+  const shown = (await call("recall.page", { event: recall.event })).units.find((u) => u.unit.id === gone.unit.id);
+  assert.deepEqual([shown.answer, shown.task.key], ["gone", gone.task.key]);
+  assert.equal((await closeAll(recall.event)).problem, undefined);
   const opened = site.issues.size;
   await call("setup.remove");
   site.gone = new Set();
@@ -162,29 +168,30 @@ test("a unit taken off the list while it was stopped doesn't hold its recall ope
   const back = (await call("recall.page", { event: recall.event })).units.find((u) => u.unit.id === gone.unit.id);
   assert.equal(back.task.key, gone.task.key);
   assert.equal(site.issues.size, opened);
-  assert.equal((await call("recall.page", { event: recall.event })).closed, null);
   await call("setup.remove");
 });
 
-test("a model name taken back while its unit was off the list closes that unit's task when it returns", async () => {
+test("a unit whose model changed in Assets, or whose model name was taken back, keeps its task on the recall's page", async () => {
   await forget();
   await useOwn();
   const [asked] = (await call("links")).links, link = { maker: asked.maker, model: asked.model, recall: asked.recall.number };
   await call("links.decide", { link, yes: true });
-  const event = asked.recall.event, page = await call("recall.page", { event });
-  const gone = page.units.find((u) => u.task && !u.task.outcome && u.unit.model === link.model);
-  site.gone = new Set([gone.unit.id]);
+  const event = asked.recall.event, open = (await call("recall.page", { event })).units.filter((u) => u.task && !u.task.outcome);
+  const exact = (await call("recalls.mine")).find((r) => r.open > 0 && r.event !== event);
+  const [moved] = (await call("recall.page", { event: exact.event })).units.filter((u) => u.task && !u.task.outcome);
   await call("setup.remove");
+  site.gone = new Set([moved.unit.id]);
+  site.added = [{ ...ownUnits().find((u) => u.id === moved.unit.id), maker: "Another maker", model: "Another model" }];
   await useOwn();
   await call("links.undo", link);
-  site.gone = new Set();
-  await call("setup.remove");
-  await useOwn();
-  assert.equal(site.issues.get(gone.task.key).done, true);
+  const shown = (await call("recall.page", { event: exact.event })).units.find((u) => u.unit.id === moved.unit.id);
+  assert.deepEqual([shown.answer, shown.task.key], ["none", moved.task.key]);
+  assert.equal((await closeAll(exact.event)).problem, undefined);
   const left = (await call("recall.page", { event }))?.units.filter((u) => u.task && !u.task.outcome) ?? [];
-  for (const u of left) await call("task.close", { unit: u.unit.id, event, outcome: "removed" });
-  if (left.length) assert.equal((await call("recall.close", { event })).problem, undefined);
-  assert.equal((await rows("SELECT COUNT(*) AS n FROM tasks WHERE event = ? AND outcome IS NULL", event))[0].n, 0);
+  assert.ok(left.every((u) => open.some((o) => o.task.key === u.task.key)));
+  if (left.length) assert.equal((await closeAll(event)).problem, undefined);
+  site.gone = new Set();
+  site.added = [];
   await call("setup.remove");
 });
 

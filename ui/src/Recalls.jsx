@@ -18,7 +18,7 @@ export function Recalls({ go }) {
             <tr key={r.event} onClick={() => go("recall:" + r.event)}>
               <td><RecallClass value={r.class} /><b>{r.numbers[0]}</b>{r.numbers.length > 1 && <small> and {r.numbers.length - 1} more</small>}<small>posted {date(r.posted)}</small></td>
               <td><b>{r.firm}</b><small>{r.product}</small></td>
-              <td>{[[r.yes, "affected"], [r.check, "to look at"], [r.no, "clear"]].filter(([n]) => n).map(([n, word]) => <span key={word} className={"n " + word.split(" ")[0]}>{n} {word}</span>)}</td>
+              <td>{[[r.yes, "affected"], [r.check, "to look at"], [r.none, "no answer now"], [r.no, "clear"]].filter(([n]) => n).map(([n, word]) => <span key={word} className={"n " + word.split(" ")[0]}>{n} {word}</span>)}</td>
               <td>{r.closed ? <span className="n closed">Closed {date(r.closed.closed_at)}</span> : r.open + r.done === 0 ? <span className="n">None needed</span> : <span className="n">{r.done} of {r.open + r.done} done</span>}</td>
             </tr>
           ))}
