@@ -79,5 +79,5 @@ For the Teamwork Graph, an organisation admin adds the connector once: Atlassian
 
 - It reads the FDA's recalls, so it is for hospitals in the United States.
 - It answers for equipment with a serial or lot number on the list. Supplies tracked only by lot on a shelf are not in an equipment list.
-- A rule such as "serial numbers below 22241440282" goes to a person. Serials are not always in order, so the app does not decide it.
+- A rule such as "serial numbers below 22241440282" goes to a person, with the arithmetic done: the answer says whether the unit's serial is below or above the limit. Serials are not always in order, so the app does not decide it.
 - The due dates on tasks are the app's own (7 days for a Class I recall, 30 for the others). The FDA sets none.

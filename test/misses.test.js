@@ -54,3 +54,7 @@ test("the form offers a model wherever the recall names one", () => {
   assert.ok(offered("Z-3090-2026").includes("FGS-0635"));
   assert.ok(offered("Z-0936-2026").includes("M204441"));
 });
+
+test("a date pattern inside a serial doesn't cut a range's end short", () => {
+  assert.deepEqual(answers("Z-2968-2026", "Blanketrol II", "200-1-12345", "131-2-00580", "300-1-12345"), ["yes", "yes", "no"]);
+});
