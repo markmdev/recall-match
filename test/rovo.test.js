@@ -75,3 +75,12 @@ test("Rovo hears each unit's own recall number and where its line comes from", a
   assert.equal(unit.recall, "Z-2208-2026");
   assert.match(unit.line.where, /Z-2208-2026/);
 });
+
+test("a unit on two lines of one notice, classed differently, shows under each line's class", async () => {
+  const { put } = await import("../src/app/db.js");
+  await put("units", ["id", "object_key", "tag", "kind", "maker", "model", "serial", "place", "owner"], [["lago", "RMDEV-LAGO", "LAB-0001", "Imaging system", "Spectral Instruments", "Lago X", "LX0231", "Imaging core", "Research"]]);
+  await put("answers", ["unit_id", "recall", "event", "answer", "read_by", "quote"], [["lago", "Z-0120-2027", "99631", "yes", "code", null], ["lago", "Z-2939-2026", "99631", "yes", "code", null]]);
+  const tagged = async (recallClass) => (await app.underRecall({ recallClass })).recalls.flatMap((r) => r.units).filter((u) => u.tag === "LAB-0001").map((u) => u.recall);
+  assert.deepEqual(await tagged("II"), ["Z-2939-2026"]);
+  assert.deepEqual(await tagged("NONE"), ["Z-0120-2027"]);
+});

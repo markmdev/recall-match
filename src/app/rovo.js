@@ -19,9 +19,9 @@ export async function underRecall(payload) {
   const [answers, tasks, units] = await Promise.all([rows("SELECT unit_id, recall, event, answer, quote FROM answers WHERE answer <> 'no'"), rows("SELECT unit_id, event, issue_key, due, outcome FROM tasks"), rows("SELECT * FROM units")]);
   const unit = new Map(units.map((u) => [u.id, unitOf(u)])), task = new Map(tasks.map((t) => [t.unit_id + " " + t.event, t]));
   const events = new Map();
-  for (const a of [...strongest(answers).values()].map(parsed)) {
+  const classed = answers.filter((a) => (store.get(a.recall)?.class ?? "NONE") === wanted);
+  for (const a of [...strongest(classed).values()].map(parsed)) {
     const recall = store.get(a.recall);
-    if ((recall.class ?? "NONE") !== wanted) continue;
     const e = events.get(a.event) ?? { ...brief(recall), numbers: [], units: [] };
     if (!e.numbers.includes(a.recall)) e.numbers.push(a.recall);
     const t = task.get(a.unit_id + " " + a.event), u = unit.get(a.unit_id) ?? {};
