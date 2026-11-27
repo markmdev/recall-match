@@ -1,6 +1,6 @@
 # Recall Match
 
-Every week the FDA posts about 19 medical device recalls, about 60 product lines in all. Recall Match holds each one against a hospital's equipment list in Jira Service Management's Assets, down to the serial number, and opens a service desk request of type "Device recall" for every unit a recall names, with the recall's own line quoted and a priority from the recall's class.
+Every week the FDA posts about 19 medical device recalls, about 60 product lines in all. Recall Match holds each one against a hospital's equipment list in Jira Service Management's Assets, down to the serial number, and opens a service desk request of type "Device recall" for every unit a recall names, with the recall's own line quoted, a priority from the recall's class, a link to the unit in Assets and the unit's department as its component where the project has one by that name.
 
 It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it is installed on.
 

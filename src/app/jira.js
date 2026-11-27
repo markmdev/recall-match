@@ -61,12 +61,14 @@ export async function deskOf(client, project) {
 }
 
 /**
- * Opens a request of type "Device recall" for each task, then gives it its description, due date, labels and
- * priority, which a new request type doesn't take on the way in, and a link to its unit in Assets. tasks: [{ summary,
- * description (ADF), due, labels, recallClass, unit: { id, title } }]. Returns [{ id, key } or null], in their order.
+ * Opens a request of type "Device recall" for each task, then gives it its description, due date, labels, priority
+ * and its unit's department where the project has a component of that name, which a new request type doesn't take
+ * on the way in, and a link to its unit in Assets. tasks: [{ summary, description (ADF), due, labels, recallClass,
+ * owner, unit: { id, title } }]. Returns [{ id, key } or null], in their order.
  */
 export async function openTasks(client, project, tasks) {
   const { baseUrl } = await rest(client, "GET", "/rest/api/3/serverInfo");
+  const departments = new Set((await rest(client, "GET", `/rest/api/3/project/${project.key}/components`)).map((c) => c.name));
   return each(tasks, 4, async (t) => {
     let made;
     try {
@@ -75,12 +77,29 @@ export async function openTasks(client, project, tasks) {
       console.error("request not opened", String(error.message ?? error).slice(0, 600));
       return null;
     }
-    await rest(client, "PUT", `/rest/api/3/issue/${made.issueKey}`, { fields: { description: t.description, duedate: t.due, labels: t.labels, ...priorityOf(project, t.recallClass) } })
-      .catch((error) => console.error("request", made.issueKey, "opened without its details", String(error.message ?? error).slice(0, 600)));
+    const fields = { description: t.description, duedate: t.due, labels: t.labels, ...priorityOf(project, t.recallClass), ...(departments.has(t.owner) ? { components: [{ name: t.owner }] } : {}) };
+    await setFields(client, made.issueKey, fields).catch((error) => console.error("request", made.issueKey, "opened without its details", String(error.message ?? error).slice(0, 600)));
     await rest(client, "POST", `/rest/api/3/issue/${made.issueKey}/remotelink`, { globalId: `recall-match-unit-${t.unit.id}`, object: { url: `${baseUrl}/jira/assets/object/${t.unit.id}`, title: t.unit.title, summary: "The unit in Assets" } })
       .catch((error) => console.error("request", made.issueKey, "opened without its unit's link", String(error.message ?? error).slice(0, 600)));
     return { id: String(made.issueId), key: made.issueKey };
   });
+}
+
+async function setFields(client, issueKey, fields) {
+  try {
+    await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields });
+  } catch (error) {
+    const refused = error.status === 400 ? Object.keys(JSON.parse(error.body || "{}").errors ?? {}).filter((name) => name in fields) : [];
+    if (!refused.length) throw error;
+    console.error("request", issueKey, "opened without", refused.join(", "), "which its project's screens don't take");
+    const left = Object.fromEntries(Object.entries(fields).filter(([name]) => !refused.includes(name)));
+    if (Object.keys(left).length) await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: left });
+  }
+}
+
+export async function addDepartments(client, project, names) {
+  const have = new Set((await rest(client, "GET", `/rest/api/3/project/${project.key}/components`)).map((c) => c.name));
+  await each(names.filter((name) => !have.has(name)), 4, (name) => rest(client, "POST", "/rest/api/3/component", { name, project: project.key, description: "The department that owns the unit, from the equipment list." }));
 }
 
 /**

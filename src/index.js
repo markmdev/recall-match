@@ -8,7 +8,7 @@ import { EXAMPLES, catchOut, recallForForm } from "./app/catch.js";
 import { empty, ready, rows, run } from "./app/db.js";
 import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
 import { asApp, asUser, rest } from "./app/http.js";
-import { closeTask, deskOf, hasTask, makeProject, removeProject, serviceProjects } from "./app/jira.js";
+import { addDepartments, closeTask, deskOf, hasTask, makeProject, removeProject, serviceProjects } from "./app/jira.js";
 import { fresh, recalls, search } from "./app/recalls.js";
 import { decide, runCheck, runWeek, undo } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
@@ -65,7 +65,15 @@ resolver.define("sample.step", guarded(async ({ payload, context }) => {
     setup.project = await makeProject(asUser(), "Device recalls (sample hospital)", context.accountId);
     await kvs.set("setup", setup);
   }
-  if (payload.step === "project" && !setup.project.desk) setup.project.desk = await deskOf(asUser(), setup.project);
+  if (payload.step === "project" && !setup.project.desk) {
+    setup.project.desk = await deskOf(asUser(), setup.project);
+    await kvs.set("setup", setup);
+  }
+  if (payload.step === "project" && !setup.project.departments) {
+    const { units } = JSON.parse(readFileSync("./sample/hospital.json", "utf8"));
+    await addDepartments(asUser(), setup.project, [...new Set(units.map((u) => u.owner).filter(Boolean))]);
+    setup.project.departments = true;
+  }
   await kvs.set("setup", setup);
   if (payload.step === "start" && !setup.ready) await start("load");
   return { done: true };

@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+const { rest } = await import("../src/app/http.js");
+const { openTasks } = await import("../src/app/jira.js");
+
+const answer = (status, body = "", headers = {}) => ({ status, text: async () => (typeof body === "string" ? body : JSON.stringify(body)), headers: { get: (name) => headers[name.toLowerCase()] ?? null } });
+const jira = (respond) => {
+  const calls = [];
+  return { calls, requestJira: async (route, options) => { const call = { method: options.method, path: route.value, body: options.body && JSON.parse(options.body) }; calls.push(call); return respond(call, calls); } };
+};
+
+test("a call Jira turns away for its rate limit is made again after the wait Jira gives", async () => {
+  const client = jira((call, calls) => (calls.length === 1 ? answer(429, "", { "retry-after": "0" }) : answer(200, { ok: true })));
+  assert.deepEqual(await rest(client, "PUT", "/rest/api/3/issue/RM-1", { fields: {} }), { ok: true });
+  assert.equal(client.calls.length, 2);
+});
+
+test("a call Jira keeps turning away for its rate limit fails in the end", async () => {
+  const client = jira(() => answer(429, "", { "retry-after": "0" }));
+  await assert.rejects(rest(client, "GET", "/rest/api/3/myself"), (error) => error.status === 429);
+});
+
+const project = { id: "10002", key: "RM", desk: { serviceDeskId: "4", requestTypeId: "51", priorities: { I: "1", II: "2", III: "3", none: "2" } } };
+const task = (owner) => ({ summary: "Affected: infant warmer HDJL12345", description: { type: "doc", version: 1, content: [] }, due: "2026-12-04", labels: ["recall-match"], recallClass: "I", owner, unit: { id: "77", title: "NICU-04 · Infant warmer · NICU" } });
+const site = (fields) => jira((call, calls) => {
+  if (call.path === "/rest/api/3/serverInfo") return answer(200, { baseUrl: "https://example.atlassian.net" });
+  if (call.path === "/rest/api/3/project/RM/components") return answer(200, [{ id: "1", name: "NICU" }]);
+  if (call.path === "/rest/servicedeskapi/request") return answer(201, { issueId: "10001", issueKey: "RM-1" });
+  if (call.method === "PUT") {
+    const refused = Object.keys(call.body.fields).filter((f) => !fields.includes(f));
+    return refused.length ? answer(400, { errorMessages: [], errors: Object.fromEntries(refused.map((f) => [f, `Field '${f}' cannot be set. It is not on the appropriate screen, or unknown.`])) }) : answer(204);
+  }
+  return answer(201, { id: 1 });
+});
+const puts = (client) => client.calls.filter((c) => c.method === "PUT").map((c) => c.body.fields);
+
+test("a request whose project's screens leave out the due date still gets its description, labels, priority and department", async () => {
+  const client = site(["description", "labels", "priority", "components"]);
+  assert.deepEqual(await openTasks(client, project, [task("NICU")]), [{ id: "10001", key: "RM-1" }]);
+  const last = puts(client).at(-1);
+  assert.deepEqual(Object.keys(last).sort(), ["components", "description", "labels", "priority"]);
+  assert.deepEqual(last.components, [{ name: "NICU" }]);
+  assert.deepEqual(last.priority, { id: "1" });
+});
+
+test("a unit's owner that isn't one of the project's components goes on no request", async () => {
+  const client = site(["description", "labels", "priority", "components", "duedate"]);
+  await openTasks(client, project, [task("Facilities")]);
+  assert.deepEqual(puts(client).map((f) => f.components), [undefined]);
+});
