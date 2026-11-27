@@ -115,3 +115,16 @@ test("a recall whose units all went back to waiting can't be closed into an empt
   assert.ok(Array.isArray(await call("records")));
   await call("setup.remove");
 });
+
+test("checking a hospital's own list again after stopping it opens no task twice, and keeps what was done", async () => {
+  await useOwn();
+  const opened = site.issues.size;
+  const closed = await closeOne();
+  await call("setup.remove");
+  await useOwn();
+  assert.equal(site.issues.size, opened);
+  const page = await call("recall.page", { event: closed.event });
+  assert.ok(page.units.some((u) => u.task));
+  assert.ok(page.units.filter((u) => u.task).every((u) => u.task.outcome === "removed"));
+  await call("setup.remove");
+});

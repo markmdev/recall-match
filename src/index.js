@@ -5,7 +5,7 @@ import Resolver from "@forge/resolver";
 import { readFileSync } from "node:fs";
 import { addUnits, fieldsOf, lists, makeList, removeList, typesOf, workspace } from "./app/assets.js";
 import { EXAMPLES, catchOut, recallForForm } from "./app/catch.js";
-import { empty, ready, rows, run } from "./app/db.js";
+import { empty, keep, ready, restore, rows, run } from "./app/db.js";
 import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
 import { asApp, asUser, rest } from "./app/http.js";
 import { addDepartments, closeTask, deskOf, hasTask, makeProject, removeProject, requestOf, serviceProjects } from "./app/jira.js";
@@ -90,6 +90,8 @@ resolver.define("own.lists", () => lists(asApp()));
 resolver.define("own.types", ({ payload }) => typesOf(asApp(), String(payload.schemaId)));
 resolver.define("own.fields", ({ payload }) => fieldsOf(asApp(), String(payload.typeId)));
 resolver.define("own.projects", guarded(() => serviceProjects(asUser())));
+const listKey = (list) => `${list.schemaId}:${list.typeId}`;
+
 resolver.define("own.use", guarded(admin("say which list the app checks", async ({ payload }) => {
   const { schema, type, fields, project } = payload;
   if (await kvs.get("setup")) return { problem: "A list is being checked already. Remove it first." };
@@ -97,10 +99,12 @@ resolver.define("own.use", guarded(admin("say which list the app checks", async 
   if (!(await hasTask(asUser(), project))) return { problem: `${project.name} has no work type called "Task", which the app opens. Pick another project, or add that type to it.` };
   const chosen = { id: String(project.id), key: project.key, name: project.name }, desk = await deskOf(asUser(), chosen);
   if (desk.lacks.length) return { problem: `${project.name}'s work type "Task" requires ${desk.lacks.join(", ")}, which the app can't fill in. Pick another project, or make ${desk.lacks.length > 1 ? "those fields" : "that field"} optional for "Task".` };
-  await kvs.set("setup", {
-    sample: false, name: schema.name, project: { ...chosen, desk },
-    list: { workspaceId: await workspace(asApp()), schemaId: String(schema.id), typeId: String(type.id), typeName: type.key, attributes: fields },
-  });
+  const list = { workspaceId: await workspace(asApp()), schemaId: String(schema.id), typeId: String(type.id), typeName: type.key, attributes: fields };
+  if (await kvs.get("schema")) {
+    await ready();
+    await restore(listKey(list));
+  }
+  await kvs.set("setup", { sample: false, name: schema.name, project: { ...chosen, desk }, list });
   await start("check");
   return { done: true };
 })));
@@ -113,6 +117,8 @@ resolver.define("setup.remove", guarded(async () => {
   }
   if (setup?.ready) await removeRecalls();
   if (await kvs.get("schema")) {
+    await ready();
+    if (setup?.list && !setup.sample) await keep(listKey(setup.list));
     await empty();
     if (setup?.sample) await run("DELETE FROM records WHERE sample = 1");
   }
