@@ -39,5 +39,5 @@ export function where(quote) {
 
 function limitWords(id, { value, side, covers }) {
   const where = side === "at" ? `is the recall's limit itself` : `is ${side} the recall's limit of ${value}`;
-  return `Serial ${id} ${where}, so the rule ${covers ? "takes it in" : "leaves it out"} if the maker's serials run in order:`;
+  return `Serial ${id} ${where}, so the recall ${covers ? "covers it" : "doesn't cover it"} if the maker numbers its serials in order:`;
 }
