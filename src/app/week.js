@@ -8,7 +8,7 @@ import { kvs } from "@forge/kvs";
 import { parse } from "../matcher/parse.js";
 import { classOf, line } from "../recalls/line.js";
 import { put, rows } from "./db.js";
-import { asApp } from "./http.js";
+import { asApp, rest } from "./http.js";
 import { setFields } from "./jira.js";
 import { readHard, used } from "./reader.js";
 import { fresh, textOf } from "./recalls.js";
@@ -43,9 +43,9 @@ async function reclass(classed) {
     const recallClass = classes.get(t.recall), sooner = recallClass === "I" && t.due > due;
     const fields = { ...(project ? priorityOf(project, recallClass) : {}), ...(sooner ? { duedate: due } : {}) };
     if (!Object.keys(fields).length) continue;
-    const why = sooner ? { comment: [{ add: { body: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text: `The FDA has now classed this recall as Class I. Recall Match moved the due date to ${due}: ${daysFor("I")} days from today.` }] }] } } }] } : undefined;
-    const refused = await setFields(asApp(), t.issue_key, fields, why);
+    const refused = await setFields(asApp(), t.issue_key, fields);
     if (sooner && !refused.includes("duedate")) {
+      await rest(asApp(), "POST", `/rest/api/3/issue/${t.issue_key}/comment`, { body: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text: `The FDA has now classed this recall as Class I. Recall Match moved the due date to ${due}: ${daysFor("I")} days from today.` }] }] } });
       await rows("UPDATE tasks SET due = ? WHERE unit_id = ? AND event = ?", due, t.unit_id, t.event);
       moved++;
     }
