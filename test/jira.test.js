@@ -66,8 +66,6 @@ test("a wait Jira asks for is waited out in full, however long", async (t) => {
 test("a recall now classed I moves its request's due date even where the project's screens refuse its priority", async () => {
   const { setFields } = await import("../src/app/jira.js");
   const client = site(["description", "labels", "duedate", "components"]);
-  const comment = { comment: [{ add: { body: { type: "doc", version: 1, content: [] } } }] };
-  assert.deepEqual(await setFields(client, "RM-1", { priority: { id: "1" }, duedate: "2026-12-04" }, comment), ["priority"]);
-  const last = client.calls.at(-1);
-  assert.deepEqual(last.body, { fields: { duedate: "2026-12-04" }, update: comment });
+  assert.deepEqual(await setFields(client, "RM-1", { priority: { id: "1" }, duedate: "2026-12-04" }), ["priority"]);
+  assert.deepEqual(client.calls.at(-1).body, { fields: { duedate: "2026-12-04" } });
 });

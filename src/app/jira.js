@@ -85,17 +85,16 @@ export async function openTasks(client, project, tasks) {
   });
 }
 
-export async function setFields(client, issueKey, fields, update) {
-  const body = (f) => ({ fields: f, ...(update ? { update } : {}) });
+export async function setFields(client, issueKey, fields) {
   try {
-    await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, body(fields));
+    await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields });
     return [];
   } catch (error) {
     const refused = error.status === 400 ? Object.keys(JSON.parse(error.body || "{}").errors ?? {}).filter((name) => name in fields) : [];
     if (!refused.length) throw error;
     console.error("request", issueKey, "set without", refused.join(", "), "which its project's screens don't take");
     const left = Object.fromEntries(Object.entries(fields).filter(([name]) => !refused.includes(name)));
-    if (Object.keys(left).length || update) await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, body(left));
+    if (Object.keys(left).length) await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: left });
     return refused;
   }
 }
