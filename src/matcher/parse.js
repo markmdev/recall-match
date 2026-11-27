@@ -30,6 +30,7 @@ export const NOTE = new RegExp(String.raw`see\s+attach|attachment|to be provided
 export const CONDITION = new RegExp(String.raw`${B}(?:through|thru|prior to|and (?:above|below|earlier|later|lower|higher|prior)|beginning with|starting with|ending (?:in|with)|between|or (?:earlier|later|lower|higher)|(?:greater|less|lower|higher|more|fewer) than|or equal to|intervals?)${E}|[<>≤≥]`, "iu");
 
 export const PART = /(?:serial|lot)\s+(?:numbers?|nos?\.?)\s+of\s+(?:the\s+)?(?:affected\s+)?(?:[a-z\-]+\s+){0,3}(?:components?|parts?|modules?|assembl(?:y|ies)|boards?|batter(?:y|ies)|blenders?|sensors?|cables?)(?![a-z])/iu;
+const PLURAL = /(?:s|\(s\)|nos\.?)\s*[:#]?$/iu;
 export const DASH = /(?<![A-Za-z0-9\-])([A-Z0-9]*\d[A-Z0-9]*)([-–])([A-Z0-9]*\d[A-Z0-9]*)(?![A-Za-z0-9\-])/giu;
 
 export const isDate = (t) => WHOLE_DATETOKEN.test(t);
@@ -108,7 +109,7 @@ function segments(text) {
   return out;
 }
 
-const newBlock = () => ({ text: "", ids: new Set(), ranges: [], all: false, cond: [], note: false, hasScope: false, codes: false });
+const newBlock = () => ({ text: "", ids: new Set(), ranges: [], maybe: [], all: false, cond: [], note: false, hasScope: false, codes: false });
 
 /**
  * A recall's lot and serial text as product blocks: { blocks, flags, desc }. A block has the product's own text, the
@@ -176,7 +177,7 @@ export function parse(code, desc = "") {
           }
           if (knownUdis.has(t) && /(?:udi|gtin|(?<![\p{L}\p{N}_])di|each|case|ean)[^\p{L}\p{N}_]{0,6}$/iu.test(code.slice(Math.max(0, code.indexOf(t) - 30), code.indexOf(t)))) continue;
           const pair = /^([A-Z0-9]+)[-–]([A-Z0-9]+)$/iu.exec(t);
-          if (pair && dashRange(pair[1], pair[2])) b.ranges.push([pair[1].toUpperCase(), pair[2].toUpperCase()]);
+          if (pair && dashRange(pair[1], pair[2])) (PLURAL.test(label.trim()) ? b.ranges : b.maybe).push([pair[1].toUpperCase(), pair[2].toUpperCase()]);
           add(t);
         }
       }
@@ -294,7 +295,7 @@ export function match(parsed, model, ident) {
   for (const x of mine) {
     if (x.ids.has(i) || x.ranges.some(([a, z]) => inRange(i, a, z))) return "yes";
     if (bare(i).length >= 4 && once(x, "bare ids", () => new Set([...x.ids].map(bare))).has(bare(i))) return "yes";
-    if (x.ranges.some(([a, z]) => !computable(a, z))) out = "check";      // a range whose ends can't be compared by code
+    if (x.ranges.some(([a, z]) => !computable(a, z)) || x.maybe.some(([a, z]) => inRange(i, a, z))) out = "check";
     if (x.all) {
       if (!x.cond.length && !versioned(parsed.desc)) return "yes";
       out = "check";

@@ -13,6 +13,10 @@ test("a dash with no spaces between two numbers of one shape is a range", () => 
   assert.deepEqual(answers("Z-0542-2026", "DI-60", "65000", "CN65000", "60500", "59999"), ["yes", "yes", "yes", "no"]);
 });
 
+test("under a label for one number, two numbers with a dash may be one lot, so a number between them goes to a person", () => {
+  assert.deepEqual(answers("Z-1006-2026", "76339", "30", "25-45", "46"), ["check", "yes", "no"]);
+});
+
 test("a range is matched without its hyphens and spaces, as a list is", () => {
   assert.deepEqual(answers("Z-3264-2026", "PRO+", "A305-BP8846", "A305BP 8845", "A305BP8848"), ["yes", "yes", "no"]);
 });

@@ -106,6 +106,8 @@ export function quote(recall, model, ident, answer, reading = null) {
   if (answer === "check") {
     const part = once(recall, "part", () => PART.exec(code.slice(0, 5000)));
     if (part) return span("part", part.index, toSentenceEnd(code, part.index, part.index + part[0].length));
+    const between = firstFrom(written().filter((m) => m[2] !== "to" && inRange(i, m[1], m[3])), from);
+    if (between) return rangeSpan("condition", code, between);
     for (const p of mine(reading, model)) if (p.condition) {
       const at = find(code, p.condition, from) ?? find(code, p.condition.slice(0, 60), from);
       if (at) return span("condition", ...at);
