@@ -16,7 +16,7 @@ export async function underRecall(payload) {
   if (!(await kvs.get("setup"))?.ready) return { said: NO_LIST };
   const wanted = String(payload?.recallClass ?? "I").toUpperCase().replace(/^CLASS\s*/, "");
   const store = await known();
-  const [answers, tasks, units] = await Promise.all([rows("SELECT unit_id, recall, event, answer, quote FROM answers WHERE answer <> 'no'"), rows("SELECT unit_id, event, issue_key, due, outcome FROM tasks"), rows("SELECT * FROM units")]);
+  const [answers, tasks, units, asked] = await Promise.all([rows("SELECT unit_id, recall, event, answer, quote FROM answers WHERE answer <> 'no'"), rows("SELECT unit_id, event, issue_key, due, outcome FROM tasks"), rows("SELECT * FROM units"), rows("SELECT maker, model, recall FROM links WHERE state = 'asked'")]);
   const unit = new Map(units.map((u) => [u.id, unitOf(u)])), task = new Map(tasks.map((t) => [t.unit_id + " " + t.event, t]));
   const events = new Map();
   const classed = answers.filter((a) => (store.get(a.recall)?.class ?? "NONE") === wanted);
@@ -29,11 +29,17 @@ export async function underRecall(payload) {
     events.set(a.event, e);
   }
   const recalls = [...events.values()], on = recalls.reduce((n, r) => n + r.units.length, 0);
+  const answered = new Set(classed.map((a) => a.unit_id)), pending = new Map();
+  for (const l of asked.filter((l) => (store.get(l.recall)?.class ?? "NONE") === wanted).sort((a, b) => a.recall.localeCompare(b.recall))) {
+    for (const u of units.filter((u) => u.maker === l.maker && u.model === l.model && !answered.has(u.id) && !pending.has(u.id)).map(unitOf)) {
+      pending.set(u.id, { tag: u.tag, type: u.type, maker: u.maker, model: u.model, serial: u.serial, ward: u.where, owner: u.owner, recall: l.recall, answer: WAITING });
+    }
+  }
+  const waiting = [...pending.values()], w = waiting.length;
   const [one, many] = wanted === "NONE" ? ["recall the FDA hasn't classed yet", "recalls the FDA hasn't classed yet"] : [`Class ${wanted} recall`, `Class ${wanted} recalls`];
-  return {
-    said: on === 0 ? `None of your units is on a ${one}.` : `${on === 1 ? "1 of your units is" : `${on} of your units are`} on ${recalls.length === 1 ? `a ${one}` : `${recalls.length} ${many}`}.`,
-    recalls,
-  };
+  const found = on === 0 ? (w ? `No unit of yours is known to be on a ${one}.` : `None of your units is on a ${one}.`) : `${on === 1 ? "1 of your units is" : `${on} of your units are`} on ${recalls.length === 1 ? `a ${one}` : `${recalls.length} ${many}`}.`;
+  const open = w ? ` ${w === 1 ? "1 more unit waits" : `${w} more units wait`} for a person to confirm that ${w === 1 ? "its" : "their"} model is the one a ${one} names.` : "";
+  return { said: found + open, recalls, waiting };
 }
 
 export async function serialOnRecall(payload) {

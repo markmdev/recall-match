@@ -43,6 +43,14 @@ test("Rovo hears that a model name waits for a person, not that the recall doesn
   assert.equal(units[0].answer, "Waiting for a person to confirm the model name");
 });
 
+test("units whose model name waits for a person on a recall of the class asked about are named, not left out", async () => {
+  const { said, waiting } = await app.underRecall({});
+  const panda = waiting.filter((u) => u.model === "Panda iRes");
+  assert.ok(panda.length > 0);
+  assert.ok(panda.every((u) => u.recall === "Z-2358-2026" && u.answer === "Waiting for a person to confirm the model name"));
+  assert.match(said, new RegExp(`${waiting.length} more units? waits? for a person`));
+});
+
 test("Rovo hears the answer of the recall number it asked about, and another line of the same notice apart", async () => {
   const [unit] = (await app.serialOnRecall({ serial: "ASSH-0234", recall: "Z-2208-2026" })).units;
   assert.notEqual(unit.answer, "Affected");
