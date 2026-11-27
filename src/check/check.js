@@ -4,7 +4,7 @@
 //   3. a unit whose serial a recall of its maker lists for another product goes to a person
 import { decide, listedIn, withoutSuffix } from "../matcher/decide.js";
 import { firmWithin, linker, makerNames, namesMaker } from "../matcher/link.js";
-import { has, once, parse } from "../matcher/parse.js";
+import { has, norm, once, parse } from "../matcher/parse.js";
 import { excerpt, quote } from "../matcher/quote.js";
 import { UNKNOWN } from "./words.js";
 
@@ -97,25 +97,31 @@ export async function check(units, recalls, text, verdicts = new Map(), every = 
     const mine = units.filter((u) => u.maker === l.maker && u.model === l.model);
     for (const a of ask(recall, t, l.as, mine, parsedBy.get(l.recall))) answers.push({ recall: l.recall, ...(a.answer === "no" ? await elsewhere(a, recall, lines.get(recall.event), text) : a) });
   }
-  answers.push(...(await onOtherProducts(units, recalls, text, links, answers)));
+  answers.push(...(await onOtherProducts(units, recalls, text, links, answers, parsedBy)));
   return { links, answers };
 }
 
-async function onOtherProducts(units, recalls, text, links, answers) {
+async function onOtherProducts(units, recalls, text, links, answers, parsedBy) {
   const event = new Map(recalls.map((r) => [r.number, r.event]));
   const had = new Set([...links.map((l) => l.maker + "\u0001" + l.model + "\u0001" + l.recall), ...answers.map((a) => a.unit.id + "\u0001" + event.get(a.recall))]);
-  const heads = new Map(), byMaker = new Map(), out = [];
+  const listed = new Map(), byMaker = new Map(), out = [];
+  const idsOf = async (r) => {
+    if (!listed.has(r.number)) {
+      if (!parsedBy.has(r.number)) parsedBy.set(r.number, parse((await text(r.number)).code, r.product));
+      listed.set(r.number, new Set(parsedBy.get(r.number).blocks.flatMap((b) => [...b.ids])));
+    }
+    return listed.get(r.number);
+  };
   for (const unit of units) {
     const serial = String(unit.serial ?? "").trim();
     if (serial.replace(/[^A-Za-z0-9]/g, "").length < 5 || UNKNOWN.test(serial)) continue;
     if (!byMaker.has(unit.maker)) {
       const names = makerNames(unit.maker);
-      byMaker.set(unit.maker, recalls.filter((r) => r.head && (namesMaker(names, r) || firmWithin(unit.maker, r))));
+      byMaker.set(unit.maker, recalls.filter((r) => namesMaker(names, r) || firmWithin(unit.maker, r)));
     }
     for (const r of byMaker.get(unit.maker)) {
       if (had.has(unit.maker + "\u0001" + unit.model + "\u0001" + r.number) || had.has(unit.id + "\u0001" + r.event)) continue;
-      if (!heads.has(r.number)) heads.set(r.number, { code: r.head });
-      if (!listedIn(heads.get(r.number), serial)) continue;
+      if (!(await idsOf(r)).has(norm(serial))) continue;
       const t = await text(r.number), at = listedIn(t, serial);
       if (!at) continue;
       had.add(unit.id + "\u0001" + r.event);

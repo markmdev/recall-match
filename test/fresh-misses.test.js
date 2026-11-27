@@ -57,3 +57,11 @@ test("a serial that is only the start of one the recall lists, cut where the rec
 test("a model the list shortens to a short brand word and its number still links to the recall that spells it out", () => {
   assert.equal(linkTo("Instrumentation Laboratory", "GEM 7000", "Z-2822-2026")?.kind, "loose");
 });
+
+test("a unit's serial that a recall of the same maker gives as a model number is not taken for a listed serial", async () => {
+  assert.deepEqual(await checked({ maker: "Philips", model: "Achieva 3.0T", serial: "782113" }, "Z-1967-2026"), []);
+});
+
+test("a serial a recall of the same maker lists far down its list goes to a person too", async () => {
+  assert.deepEqual(await checked({ maker: "Philips", model: "Achieva 3.0T", serial: "74033" }, "Z-3314-2026"), ["check"]);
+});
