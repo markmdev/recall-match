@@ -195,6 +195,38 @@ test("a unit whose model changed in Assets, or whose model name was taken back, 
   await call("setup.remove");
 });
 
+test("a recall left with only tasks the check no longer answers for still shows under what to do first", async () => {
+  await forget();
+  await useOwn();
+  const recall = (await call("recalls.mine")).find((r) => r.open > 0);
+  const units = (await call("recall.page", { event: recall.event })).units.filter((u) => u.task);
+  await call("setup.remove");
+  site.gone = new Set(units.map((u) => u.unit.id));
+  await useOwn();
+  const { first } = await call("results");
+  assert.ok(first.list.some((e) => e.event === recall.event && e.units.length === units.filter((u) => !u.task.outcome).length));
+  site.gone = new Set();
+  await call("setup.remove");
+});
+
+test("a unit with an open task whose serial is now clear of the recall is still one to deal with", async () => {
+  await forget();
+  await useOwn();
+  const recall = (await call("recalls.mine")).find((r) => r.open > 0);
+  const [one] = (await call("recall.page", { event: recall.event })).units.filter((u) => u.task && !u.task.outcome && u.answer === "yes");
+  await call("setup.remove");
+  site.gone = new Set([one.unit.id]);
+  site.added = [{ ...ownUnits().find((u) => u.id === one.unit.id), serial: "NOT-ON-ANY-LIST-1" }];
+  await useOwn();
+  const row = (await call("recall.page", { event: recall.event })).units.find((u) => u.unit.id === one.unit.id);
+  assert.deepEqual([row.answer, row.task.key, row.task.outcome], ["no", one.task.key, null]);
+  const { first } = await call("results");
+  assert.ok(first.list.find((e) => e.event === recall.event).units.some((u) => u.unit.id === one.unit.id));
+  site.gone = new Set();
+  site.added = [];
+  await call("setup.remove");
+});
+
 test("checking a hospital's own list again keeps the model names a person confirmed", async () => {
   await forget();
   await useOwn();

@@ -60,12 +60,12 @@ async function firstThings(units, answers, tasks) {
     e[a.answer]++;
     e.numbers.add(a.recall);
     const t = task.get(a.unit_id + " " + a.event);
-    if (a.answer !== "no" && !t?.outcome) e.units.push({ unit: unit.get(a.unit_id) ?? { id: a.unit_id, gone: true }, answer: unit.has(a.unit_id) ? a.answer : "gone", recall: a.recall, quote: a.quote, task: t ? { key: t.issue_key, due: t.due } : null });
+    if ((a.answer !== "no" || t) && !t?.outcome) e.units.push({ unit: unit.get(a.unit_id) ?? { id: a.unit_id, gone: true }, answer: unit.has(a.unit_id) ? a.answer : "gone", recall: a.recall, quote: a.quote, task: t ? { key: t.issue_key, due: t.due } : null });
     events.set(a.event, e);
   }
   const rank = { yes: 0, check: 1 };
   const all = [...events.values()];
-  const done = all.filter((e) => !e.units.length && e.yes + e.check + e.none > 0).length, clear = all.filter((e) => e.yes + e.check + e.none === 0).length;
+  const done = all.filter((e) => !e.units.length && e.yes + e.check + e.none > 0).length, clear = all.filter((e) => !e.units.length && e.yes + e.check + e.none === 0).length;
   const list = all.filter((e) => e.units.length).map((e) => {
     e.units.sort((a, b) => (rank[a.answer] ?? 2) - (rank[b.answer] ?? 2) || (a.unit.where < b.unit.where ? -1 : 1));
     const due = e.units.map((u) => u.task?.due).filter(Boolean).sort()[0] ?? null;
@@ -85,7 +85,7 @@ export async function results() {
   const setup = await kvs.get("setup");
   if (!setup?.list) return { setup: null };
   const [units, answers, links, tasks] = await Promise.all([
-    rows("SELECT * FROM units"), rows("SELECT unit_id, recall, event, answer, quote FROM answers"), rows("SELECT maker, model, recall, kind, state FROM links"), rows("SELECT unit_id, event, issue_key, due, outcome FROM tasks"),
+    rows("SELECT * FROM units"), rows("SELECT unit_id, recall, event, answer, quote FROM answers"), rows("SELECT maker, model, recall, kind, state FROM links"), rows("SELECT unit_id, event, recall, issue_key, due, outcome FROM tasks"),
   ]);
   const best = new Map();
   for (const a of answers) if (!best.has(a.unit_id) || ORDER[a.answer] > ORDER[best.get(a.unit_id)]) best.set(a.unit_id, a.answer);

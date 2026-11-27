@@ -68,7 +68,7 @@ export function RecallPage({ event, go }) {
   if (error) return <p className="problem">{error}</p>;
   if (r === undefined) return <Spinner />;
   if (!r) return <p>None of your units is of a model this recall names.</p>;
-  const mine = r.units.filter((u) => u.answer !== "no"), clear = r.units.filter((u) => u.answer === "no");
+  const mine = r.units.filter((u) => u.answer !== "no" || u.task), clear = r.units.filter((u) => u.answer === "no" && !u.task);
   const done = mine.filter((u) => u.task?.outcome), tally = Object.keys(SHORT).map((o) => [done.filter((u) => u.task.outcome === o).length, SHORT[o]]).filter(([n]) => n);
   const close = async () => {
     setBusy(true);
