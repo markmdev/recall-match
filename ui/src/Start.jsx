@@ -56,8 +56,8 @@ export function Start({ home, reload, go }) {
       {ready ? (
         <div className="loaded">
           {sample
-            ? <p><b>The sample hospital is loaded.</b> {count(home.setup.units, "unit")} are in Assets, and the tasks are in the service space {home.setup.project.name} ({home.setup.project.key}).</p>
-            : <p><b>Your list "{home.setup.name}" is checked.</b> It has {count(home.setup.units, "unit")}, and the tasks go to the service space {home.setup.project.name} ({home.setup.project.key}).</p>}
+            ? <p><b>The sample hospital is loaded.</b> {count(home.setup.units, "unit")} are in Assets, and the tasks are in the service space {home.setup.project.name}.</p>
+            : <p><b>Your list "{home.setup.name}" is checked.</b> It has {count(home.setup.units, "unit")}, and the tasks go to the service space {home.setup.project.name}.</p>}
           <p className="row"><Button appearance="primary" onClick={() => go("results")}>See the result</Button> {swap
             ? <><span className="small">Your own list takes the sample hospital's place, so the sample's list in Assets and its service space are deleted first.</span> <Button appearance="danger" onClick={async () => { await remove(); setSwap(false); setOwn(true); }} isLoading={removing}>Delete the sample and go on</Button> <Button onClick={() => setSwap(false)}>Keep the sample</Button></>
             : sure
