@@ -92,20 +92,21 @@ export async function runWeek(report) {
 export async function undo({ maker, model, recall }, by, zone) {
   const [link] = await rows("SELECT state FROM links WHERE maker = ? AND model = ? AND recall = ? AND kind = 'loose'", maker, model, recall);
   if (!link || (link.state !== "confirmed" && link.state !== "rejected")) return { closed: [], left: [] };
-  await run("UPDATE links SET state = 'asked', decided_by = NULL, decided_at = NULL WHERE maker = ? AND model = ? AND recall = ?", maker, model, recall);
   const ids = (await rows("SELECT id FROM units WHERE maker = ? AND model = ?", maker, model)).map((u) => u.id);
-  if (link.state === "rejected" || !ids.length) return { closed: [], left: [] };
-  const some = ids.map(() => "?").join(", "), event = recalls().get(recall).event;
-  await run(`DELETE FROM answers WHERE recall = ? AND unit_id IN (${some})`, recall, ...ids);
-  const still = new Set((await rows(`SELECT unit_id FROM answers WHERE event = ? AND answer <> 'no' AND unit_id IN (${some})`, event, ...ids)).map((a) => a.unit_id));
-  const open = (await rows(`SELECT unit_id, issue_key FROM tasks WHERE event = ? AND outcome IS NULL AND unit_id IN (${some})`, event, ...ids)).filter((t) => !still.has(t.unit_id));
-  const at = new Date().toISOString(), why = `Opened by mistake: ${recall} doesn't name the model ${model}, as was first answered.`;
   const closed = [], left = [];
-  for (const t of open) {
-    if (t.issue_key && !(await closeTask(asUser(), t.issue_key, done(why, by, at, zone)))) { left.push(t.issue_key); continue; }
-    if (t.issue_key) closed.push(t.issue_key);
-    await run("DELETE FROM tasks WHERE unit_id = ? AND event = ?", t.unit_id, event);
+  if (link.state === "confirmed" && ids.length) {
+    const some = ids.map(() => "?").join(", "), event = recalls().get(recall).event;
+    const still = new Set((await rows(`SELECT unit_id FROM answers WHERE event = ? AND recall <> ? AND answer <> 'no' AND unit_id IN (${some})`, event, recall, ...ids)).map((a) => a.unit_id));
+    const open = (await rows(`SELECT unit_id, issue_key FROM tasks WHERE event = ? AND outcome IS NULL AND unit_id IN (${some})`, event, ...ids)).filter((t) => !still.has(t.unit_id));
+    const at = new Date().toISOString(), why = `Opened by mistake: ${recall} doesn't name the model ${model}, as was first answered.`;
+    for (const t of open) {
+      if (t.issue_key && !(await closeTask(asUser(), t.issue_key, done(why, by, at, zone)))) { left.push(t.issue_key); continue; }
+      if (t.issue_key) closed.push(t.issue_key);
+      await run("DELETE FROM tasks WHERE unit_id = ? AND event = ?", t.unit_id, event);
+    }
+    await run(`DELETE FROM answers WHERE recall = ? AND unit_id IN (${some})`, recall, ...ids);
   }
+  await run("UPDATE links SET state = 'asked', decided_by = NULL, decided_at = NULL WHERE maker = ? AND model = ? AND recall = ?", maker, model, recall);
   return { closed, left };
 }
 

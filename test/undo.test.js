@@ -35,3 +35,19 @@ test("taking back a confirmed model name closes only the tasks it opened, and ne
   const page = await call("recall.page", { event: "99036" });
   assert.equal(page, null);
 });
+
+test("a take-back cut short by Jira can be run again and finishes", async () => {
+  site.stuck.clear();
+  const other = { maker: "GE Healthcare", model: "Panda iRes", recall: "Z-2359-2026" };
+  const { opened } = await call("links.decide", { link: other, yes: true });
+  assert.ok(opened.length >= 2);
+  site.down.add(opened[1].key);
+  const failed = await call("links.undo", other);
+  assert.ok(failed.problem);
+  site.down.clear();
+  const again = await call("links.undo", other);
+  assert.deepEqual(again.left, []);
+  assert.ok(opened.every((t) => site.issues.get(t.key).done));
+  const { links } = await call("links");
+  assert.equal(links.find((l) => l.model === "Panda iRes" && l.recall.number === "Z-2359-2026").state, "asked");
+});
