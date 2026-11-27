@@ -96,8 +96,8 @@ resolver.define("own.use", guarded(admin("say which list the app checks", async 
   const { schema, type, fields, project } = payload;
   if (await kvs.get("setup")) return { problem: "A list is being checked already. Remove it first." };
   if (!fields?.serial || !fields.model || !fields.maker) return { problem: "Say which fields hold the serial number, the model and the maker." };
-  const can = await canOpenTasks(asUser(), project);
-  if (can === "not allowed") return { problem: `You can't create requests in ${project.name}, so the app won't open its requests there. Pick another project, or give yourself the "Create work items" permission in ${project.name}.` };
+  const can = await canOpenTasks(asApp(), project);
+  if (can === "not allowed") return { problem: `Recall Match can't create requests in ${project.name}, so it won't open its requests there. Pick another project, or give the app's role, atlassian-addons-project-access, the "Create work items" permission in ${project.name}.` };
   if (can === "no task type") return { problem: `${project.name} has no work type called "Task", which the app opens. Pick another project, or add that type to it.` };
   const chosen = { id: String(project.id), key: project.key, name: project.name }, desk = await deskOf(asUser(), chosen);
   if (desk.lacks.length) return { problem: `${project.name}'s work type "Task" requires ${desk.lacks.join(", ")}, which the app can't fill in. Pick another project, or make ${desk.lacks.length > 1 ? "those fields" : "that field"} optional for "Task".` };
