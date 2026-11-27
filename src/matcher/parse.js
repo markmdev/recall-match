@@ -23,8 +23,8 @@ const ALL_AFTER_LABEL = new RegExp(String.raw`((?:lots?|serials?|batch)(?:\s*/\s
 export const QUALIFIER = new RegExp(String.raw`${B}(up to|prior|before|after|below|above|between|from|manufactured|released|expir|beginning|starting|ending|through|thru|greater|less|since|within|with${E}|lower|higher|earlier|later|built|shipped|dated)`, "iu");
 export const RANGE = /(?<![A-Za-z0-9])([A-Z0-9][A-Z0-9.\-/]*)\s+(to|through|thru|[-–—])\s+([A-Z0-9][A-Z0-9.\-/]*)(?![A-Za-z0-9])/giu;
 const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december)";
-const DATETOKEN_SOURCE = String.raw`\d{1,2}/\d{1,2}/(?:\d{2}|(?:19|20)\d{2})|(?:19|20)\d{2}-[01]\d-[0-3]\d|\d{1,2}-?${MONTH}-?\d{2,4}|${MONTH}-\d{2,4}|[01]?\d-[0-3]?\d-(?:19|20)\d{2}`;
-const DATETOKEN = new RegExp(DATETOKEN_SOURCE, "giu"), WHOLE_DATETOKEN = new RegExp(`^(?:${DATETOKEN_SOURCE})$`, "iu");
+const DATETOKEN_SOURCE = String.raw`\d{1,2}/\d{1,2}/(?:\d{2}|(?:19|20)\d{2})|(?:19|20)\d{2}-[01]\d-[0-3]\d|\d{1,2}-?${MONTH}-?\d{2,4}|${MONTH}-\d{2,4}|[01]?\d-[0-3]?\d-(?:19|20)\d{2}|[0-3]?\d-[01]?\d-(?:19|20)\d{2}|(?:19|20)\d{2}-?${MONTH}-?\d{1,2}`;
+const DATETOKEN = new RegExp(`(?<![A-Za-z0-9])(?:${DATETOKEN_SOURCE})(?![A-Za-z0-9])`, "giu"), WHOLE_DATETOKEN = new RegExp(`^(?:${DATETOKEN_SOURCE})$`, "iu");
 const FILLER = new Set("each case cs ea box carton pouch unit units individual inner outer shelf pack kit and or the of for a an no n/a na none not applicable is are following products product only us ous u.s. o.u.s. hw sw dsp to be provided usa japan canada".split(" "));
 export const NOTE = new RegExp(String.raw`see\s+attach|attachment|to be provided|not available|unknown|${B}tbd${E}|${B}pending${E}`, "iu");
 export const CONDITION = new RegExp(String.raw`${B}(?:through|thru|prior to|and (?:above|below|earlier|later|lower|higher|prior)|beginning with|starting with|ending (?:in|with)|between|or (?:earlier|later|lower|higher)|(?:greater|less|lower|higher|more|fewer) than|or equal to|intervals?)${E}|[<>≤≥]`, "iu");

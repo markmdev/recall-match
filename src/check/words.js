@@ -21,7 +21,7 @@ export function why(answer, quote, id) {
     if (kind === "part") return "The recall lists the serials of a part, not of the device, so someone has to look at the unit:";
     if (kind === "elsewhere") return `Serial ${id} is in the recall's text, under another product:`;
     if (kind === "model") return "The recall names this model and gives no list for it:";
-    if (quote.limit) return limitWords(id, quote.limit);
+    if (quote?.limit) return limitWords(id, quote.limit);
     if (kind) return "The recall names this model, but its list can't decide the unit:";
     return "The recall names this model, but its text can't decide the unit.";
   }
