@@ -29,7 +29,7 @@ export function why(answer, quote, id) {
   }
   if (kind === "outside") return `${Noun} ${id} is outside the recall's list:`;
   if (kind === "nearest") return `The recall's list doesn't name ${noun} ${id}. The nearest it lists:`;
-  if (kind === "list") return `The recall's list doesn't name ${noun} ${id}:`;
+  if (kind === "list") return `The recall's list doesn't name ${noun} ${id}. The list starts:`;
   return `The recall's list doesn't name ${noun} ${id}.`;
 }
 
@@ -43,5 +43,5 @@ export function where(quote) {
 
 function limitWords(Noun, id, { value, side, covers }) {
   const where = side === "at" ? `is the recall's limit itself` : `is ${side} the recall's limit of ${value}`;
-  return `${Noun} ${id} ${where}, so the recall ${covers ? "covers it" : "doesn't cover it"} if the maker numbers its serials in order:`;
+  return `${Noun} ${id} ${where}, so the recall ${covers ? "covers it" : "doesn't cover it"} if the maker numbers its ${Noun.toLowerCase()}s in order:`;
 }
