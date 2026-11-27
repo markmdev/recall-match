@@ -17,7 +17,7 @@ export function why(answer, quote, id) {
   if (answer === "check") {
     if (!id) return "The equipment list has no serial for this unit, and the recall names its model.";
     if (UNKNOWN.test(id.trim())) return `The equipment list gives "${id}" as this unit's serial, and the recall names its model.`;
-    if (kind === "sibling") return `Serial ${id} is on another line of this recall, ${quote.recall}, about another model:`;
+    if (kind === "sibling") return `Serial ${id} is on this recall's list for another model, ${quote.recall}:`;
     if (kind === "part") return "The recall lists the serials of a part, not of the device, so someone has to look at the unit:";
     if (kind === "elsewhere") return `Serial ${id} is in the recall's text, under another product:`;
     if (kind === "model") return "The recall names this model and gives no list for it:";
@@ -29,4 +29,9 @@ export function why(answer, quote, id) {
 }
 
 /** Where the quoted line is in the recall's text. */
-export const where = (quote) => (quote.in === "product" ? "from the recall's product description" : (quote.lines > 1 ? `line ${quote.line.toLocaleString("en-US")} of ${quote.lines.toLocaleString("en-US")}` : "the recall's list") + (quote.recall ? ` of ${quote.recall}` : ""));
+export function where(quote) {
+  const whose = quote.recall ? `${quote.recall}'s` : "the recall's";
+  if (quote.in === "product") return `from ${whose} product description`;
+  if (quote.lines > 1) return `line ${quote.line.toLocaleString("en-US")} of ${quote.lines.toLocaleString("en-US")}${quote.recall ? ` in ${quote.recall}` : ""}`;
+  return `${whose} list`;
+}
