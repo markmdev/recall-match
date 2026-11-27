@@ -29,6 +29,13 @@ test("Rovo hears which units Class I recalls name, with the recall's line and th
   assert.ok(recalls.every((r) => r.class === "I"));
 });
 
+test("a unit on two Class I recalls counts once in the sentence", async () => {
+  const { said, recalls } = await app.underRecall({});
+  const tags = new Set(recalls.flatMap((r) => r.units.map((u) => u.tag)));
+  assert.ok(tags.size < recalls.reduce((n, r) => n + r.units.length, 0));
+  assert.match(said, new RegExp(`^${tags.size} of your units are on ${recalls.length} Class I recalls\\.`));
+});
+
 test("Rovo hears whether one serial is on one recall, from the list or from a model it is given", async () => {
   const listed = await app.serialOnRecall({ serial: "ASSH-0234", recall: "Z-2207-2026" });
   assert.equal(listed.units[0].answer, "Affected");

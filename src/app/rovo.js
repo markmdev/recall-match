@@ -28,8 +28,7 @@ export async function underRecall(payload) {
     e.units.push({ tag: u.tag, type: u.type, maker: u.maker, model: u.model, serial: u.serial, ward: u.where, owner: u.owner, recall: a.recall, answer: ANSWER[a.answer], says: why(a.answer, a.quote, u.serial), line: line(a.quote && { ...a.quote, recall: a.quote.recall ?? a.recall }), task: t && { key: t.issue_key, due: t.due, done: Boolean(t.outcome) } });
     events.set(a.event, e);
   }
-  const recalls = [...events.values()], on = recalls.reduce((n, r) => n + r.units.length, 0);
-  const answered = new Set(classed.map((a) => a.unit_id)), pending = new Map();
+  const recalls = [...events.values()], answered = new Set(classed.map((a) => a.unit_id)), on = answered.size, pending = new Map();
   for (const l of asked.filter((l) => (store.get(l.recall)?.class ?? "NONE") === wanted).sort((a, b) => a.recall.localeCompare(b.recall))) {
     for (const u of units.filter((u) => u.maker === l.maker && u.model === l.model && !answered.has(u.id) && !pending.has(u.id)).map(unitOf)) {
       pending.set(u.id, { tag: u.tag, type: u.type, maker: u.maker, model: u.model, serial: u.serial, ward: u.where, owner: u.owner, recall: l.recall, answer: WAITING });
