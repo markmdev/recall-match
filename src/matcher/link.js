@@ -3,14 +3,41 @@
 //   "exact"  the maker is named and the model stands in the recall as the list writes it, give or take spaces and
 //            hyphens. Good enough to open a task without asking.
 //   "loose"  the maker is named and every strong part of the model is somewhere in the recall's product text or the
-//            start of its lot and serial text, where a catalog number often stands alone. Half of these are wrong,
-//            so a person confirms each once.
+//            start of its lot and serial text, where a catalog number often stands alone; for a model with no
+//            number, its first word ("Panda" of "Panda iRes"). Half of these are wrong, so a person confirms each once.
+//   A maker is named under any of its names: the FDA files GE's Panda warmers under Datex-Ohmeda.
 // Each link carries `as`: the model as the recall spells it, which is what the unit matcher has to be asked about.
 
 const COMPANY_WORDS = /(?<![a-z0-9])(?:ltd|limited|plc|inc|llc|corp|corporation|co|uk|usa|us|gmbh|ag|sa|bv|group|medical|healthcare|health|care|systems?|international|technology|technologies|europe|the|and|of|company|products|instruments?|scientific|diagnostics?|electronic|laboratories|labs)(?![a-z0-9])/g;
 
-/** A maker's name without its company words: "Welch Allyn UK Ltd." is "welch allyn". */
-export const makerCore = (maker) => maker.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(COMPANY_WORDS, " ").split(/\s+/).filter(Boolean).join(" ");
+const OTHER_NAMES = [
+  ["ge", "general electric", "datex ohmeda", "ohmeda"],
+  ["stryker", "physio control"],
+  ["getinge", "maquet", "datascope"],
+  ["bd", "becton dickinson", "carefusion"],
+  ["baxter", "hill rom", "hillrom", "liko"],
+  ["medtronic", "covidien"],
+  ["draeger", "drager", "draegerwerk", "dragerwerk"],
+  ["sysmex", "cellavision"],
+  ["fresenius", "fmc"],
+];
+
+/** A maker's name without its company words: "Welch Allyn UK Ltd." is "welch allyn", "C.R. Bard" is "cr bard". */
+export const makerCore = (maker) => maker.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ")
+  .replace(/(?<![a-z0-9])([a-z0-9]) (?=[a-z0-9](?![a-z0-9]))/g, "$1").replace(COMPANY_WORDS, " ").split(/\s+/).filter(Boolean).join(" ");
+
+export const makerNames = (maker) => {
+  const core = makerCore(maker);
+  return OTHER_NAMES.find((names) => names.includes(core)) ?? [core];
+};
+
+const named = new WeakMap();
+const nameText = (recall) => {
+  if (!named.has(recall)) named.set(recall, ` ${makerCore(recall.firm + " " + recall.product)} `);
+  return named.get(recall);
+};
+
+export const namesMaker = (names, recall) => names.some((n) => nameText(recall).includes(` ${n} `));
 
 const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
@@ -20,9 +47,8 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
  * model of fewer than three letters and digits.
  */
 export function linker(maker, model) {
-  const core = makerCore(maker);
-  if (core.length < 2 || squash(model).length < 3) return null;
-  const makerNamed = new RegExp(`(?<![a-z0-9])${escape(core).replaceAll(" ", "\\s+")}(?![a-z0-9])`);
+  const names = makerNames(maker);
+  if (names[0].length < 2 || squash(model).length < 3) return null;
   // the model as written, letting spaces and hyphens between its letters and digits differ
   const parts = model.match(/[A-Za-z]+|\d+/g);
   const asWritten = new RegExp(`(?<![A-Za-z0-9])${parts.map(escape).join("[\\s\\-]*")}(?![A-Za-z0-9])`, "i");
@@ -39,15 +65,14 @@ export function linker(maker, model) {
 
   /** recall: { firm, product, head }, head being the start of its lot and serial text. */
   return (recall) => {
-    if (!makerNamed.test((recall.firm + " " + recall.product).toLowerCase())) return null;
+    if (!namesMaker(names, recall)) return null;
     const text = recall.product + " " + (recall.head ?? "");
     const exact = asWritten.exec(text);
     if (exact) return { kind: "exact", as: exact[0] };
-    if (!hasNumber || strong.length < 2) return null;      // a loose link needs a number and one more part to stand on
+    if (strong.length < 2) return null;
     const low = text.toLowerCase();
-    if (!strong.every((p) => looseParts[p].test(low))) return null;
-    // the recall's own spelling: where its text holds the model's longest word with a number, out to the spaces around it
-    const number = strong.filter((w) => /\d/.test(w)).sort((a, b) => b.length - a.length)[0];
+    if (hasNumber ? !strong.every((p) => looseParts[p].test(low)) : !looseParts[strong[0]].test(low)) return null;
+    const number = hasNumber ? strong.filter((w) => /\d/.test(w)).sort((a, b) => b.length - a.length)[0] : strong[0];
     const at = looseParts[number].exec(low);
     const from = low.slice(0, at.index).search(/[^\s,;:()]*$/), to = at.index + at[0].length + low.slice(at.index + at[0].length).search(/[\s,;:()]|$/);
     return { kind: "loose", as: text.slice(from, to).replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "") };

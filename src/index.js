@@ -10,7 +10,7 @@ import { connectionChanged, removeRecalls, sendRecalls } from "./app/graph.js";
 import { asApp, asUser, rest } from "./app/http.js";
 import { closeTask, hasTask, makeProject, removeProject, serviceProjects } from "./app/jira.js";
 import { fresh, recalls, search } from "./app/recalls.js";
-import { decide, runCheck, runWeek } from "./app/run.js";
+import { decide, runCheck, runWeek, undo } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
 import { done } from "./app/tasks.js";
 import { looseLinks, myRecalls, recallPage, results } from "./app/views.js";
@@ -109,6 +109,12 @@ resolver.define("links", withRecalls(() => looseLinks()));
 resolver.define("links.decide", withRecalls(guarded(async ({ payload }) => {
   const said = await decide(payload.link, Boolean(payload.yes), await me());
   if (said.opened.length) await sendRecalls();
+  return said;
+})));
+resolver.define("links.undo", withRecalls(guarded(async ({ payload }) => {
+  const person = await rest(asUser(), "GET", "/rest/api/3/myself");
+  const said = await undo({ maker: String(payload.maker), model: String(payload.model), recall: String(payload.recall) }, person.displayName, person.timeZone);
+  await sendRecalls();
   return said;
 })));
 resolver.define("recalls.mine", withRecalls(() => myRecalls()));

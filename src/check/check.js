@@ -2,7 +2,7 @@
 //   1. link each maker-and-model on the hospital's list to the recalls about that product
 //   2. for each link that stands (exact wording, or a loose one a person confirmed), ask the matcher about every unit
 import { decide } from "../matcher/decide.js";
-import { linker } from "../matcher/link.js";
+import { linker, makerNames, namesMaker } from "../matcher/link.js";
 import { parse } from "../matcher/parse.js";
 import { excerpt, quote } from "../matcher/quote.js";
 
@@ -22,6 +22,25 @@ export function link(units, recalls) {
     }
   }
   return out;
+}
+
+/** The list's makers and models that no recall can reach. why: "maker", named in none of these recalls; "short", a maker or model too short to look for. */
+export function unplaced(units, recalls) {
+  const pairs = new Map();
+  for (const u of units) {
+    const key = u.maker + "\u0001" + u.model;
+    if (!pairs.has(key)) pairs.set(key, { maker: u.maker, model: u.model, units: 0 });
+    pairs.get(key).units++;
+  }
+  const known = new Map();
+  const named = (maker) => {
+    if (!known.has(maker)) {
+      const names = makerNames(maker);
+      known.set(maker, recalls.some((r) => namesMaker(names, r)));
+    }
+    return known.get(maker);
+  };
+  return [...pairs.values()].map((p) => ({ ...p, why: !linker(p.maker, p.model) ? "short" : named(p.maker) ? null : "maker" })).filter((p) => p.why);
 }
 
 /**
