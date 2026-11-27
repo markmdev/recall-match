@@ -35,3 +35,7 @@ test("a model the product description names takes the catalog numbers written be
 test("a range the text writes as between one number and another", () => {
   assert.deepEqual(answers("Z-2463-2026", "260127", "202714", "205051"), ["yes", "no"]);
 });
+
+test("a range the model read whose ends code can't compare leaves the unit to a person", () => {
+  assert.deepEqual(answers("Z-0357-2027", "IntelePACS", "PACS-4-14-1-R100"), ["check"]);
+});
