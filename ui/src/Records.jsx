@@ -5,7 +5,6 @@ import { useCall } from "./api.js";
 import { RecallClass, count, date } from "./parts.jsx";
 import { Record } from "./RecallPage.jsx";
 
-/** Every closed recall's record, kept as it stood when the recall was closed, whichever list it came from. */
 export function Records({ go }) {
   const [records, error] = useCall("records");
   if (error) return <p className="problem">{error}</p>;
@@ -33,7 +32,6 @@ export function Records({ go }) {
   );
 }
 
-/** One kept record. */
 export function KeptRecord({ event, at, go }) {
   const [r, error] = useCall("record", { event, at });
   if (error) return <p className="problem">{error}</p>;
