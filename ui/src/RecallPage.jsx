@@ -91,6 +91,7 @@ export function RecallPage({ event, go }) {
           <article key={u.unit.id} className="unit-row">
             <p><Unit unit={u.unit} /></p>
             <Verdict answer={u.answer} quote={u.quote} id={u.unit.serial} />
+            {u.answer === "no" && u.task && !u.task.outcome && <p className="small later">Its task was opened on an earlier answer and stays open until someone says what was done.</p>}
             {u.task && (
               <div className="task">
                 <a href={"/browse/" + u.task.key} onClick={(e) => { e.preventDefault(); router.open("/browse/" + u.task.key); }}>{u.task.key}</a>

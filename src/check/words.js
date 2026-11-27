@@ -1,6 +1,6 @@
 // The words an answer is given in, on the page and on a task alike.
 
-export const ANSWER = { yes: "Affected", check: "Look at this unit", no: "Not affected", unnamed: "Not this recall's model", none: "No answer now", gone: "Off your list now" };
+export const ANSWER = { yes: "Affected", check: "Look at this unit", no: "Not affected", unnamed: "Not this recall's model", none: "No answer now", gone: "No answer now" };
 
 /** A serial an equipment list writes where nobody knew it: "N/A", "unknown", "see tag". */
 export const UNKNOWN = /^(?:n\/?a|none|unknown|unk|tbd|0+|-+|\?+|see\s+(?:tag|label|unit)|not\s+(?:known|available|listed)|no\s+serial|missing)$/iu;
@@ -14,8 +14,8 @@ export function why(answer, quote, id) {
     return `${Noun} ${id} is on the recall's list:`;
   }
   if (answer === "unnamed") return "The recall doesn't name this model, so its list says nothing about the unit.";
-  if (answer === "none") return "The check no longer finds this unit on the recall: its model or serial changed in Assets, or its model name was taken back. Its task stays open until someone says what was done.";
-  if (answer === "gone") return "This unit is no longer on your equipment list in Assets. Its task stays open until someone says what was done.";
+  if (answer === "none") return "The recall doesn't name this unit's model now: its model changed in Assets, or someone answered under Model names that it isn't the recall's model. Its task stays open until someone says what was done.";
+  if (answer === "gone") return "It left your equipment list in Assets after its task was opened, so the check no longer looks at it. Its task stays open until someone says what was done.";
   if (answer === "check") {
     if (!id) return "The equipment list has no serial for this unit, and the recall names its model.";
     if (UNKNOWN.test(id.trim())) return `The equipment list gives "${id}" as this unit's serial, and the recall names its model.`;

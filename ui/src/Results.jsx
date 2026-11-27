@@ -100,7 +100,7 @@ function Work({ recall, go }) {
       </ul>
       {recall.units.length > shown.length && <p><Button appearance="subtle" spacing="compact" onClick={() => setAll(true)}>Show all {recall.units.length}</Button></p>}
       <Quote quote={first.quote} />
-      <p className="counts">{[[recall.yes, "on the list"], [recall.check, "to look at"], [recall.no, "clear"]].filter(([n]) => n).map(([n, words]) => `${n} ${words}`).join(" · ")}</p>
+      <p className="counts">{[[recall.yes, "on the list"], [recall.check, "to look at"], [recall.none, "no answer now"], [recall.no, "clear"]].filter(([n]) => n).map(([n, words]) => `${n} ${words}`).join(" · ")}</p>
     </article>
   );
 }

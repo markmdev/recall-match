@@ -75,7 +75,7 @@ async function firstThings(units, answers, tasks) {
   const list = all.filter((e) => e.units.length).map((e) => {
     e.units.sort((a, b) => (rank[a.answer] ?? 2) - (rank[b.answer] ?? 2) || (a.unit.where < b.unit.where ? -1 : 1));
     const due = e.units.map((u) => u.task?.due).filter(Boolean).sort()[0] ?? null;
-    return { ...brief(store.get([...e.numbers].sort()[0])), event: e.event, yes: e.yes, check: e.check, no: e.no, due, units: e.units };
+    return { ...brief(store.get([...e.numbers].sort()[0])), event: e.event, yes: e.yes, check: e.check, no: e.no, none: e.none, due, units: e.units };
   }).sort((a, b) => (CLASS_RANK[a.class] ?? 3) - (CLASS_RANK[b.class] ?? 3) || String(a.due ?? "9").localeCompare(String(b.due ?? "9")));
   const top = list.flatMap((e) => e.units).find((u) => u.answer === "yes" && u.quote?.in !== "product" && u.quote?.lines > 1);
   let around = null;
