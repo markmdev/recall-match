@@ -3,6 +3,7 @@ import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useEffect, useState } from "react";
 import { ANSWER } from "../../src/check/words.js";
+import fresh from "../../measure/fresh-result.json";
 import { call, useCall } from "./api.js";
 import { Answer, Quote, RecallClass, Unit, Verdict, count, date } from "./parts.jsx";
 
@@ -120,12 +121,23 @@ function TheLine({ around }) {
   );
 }
 
-/** The sample hospital: what was placed on recalls' lists, and what the check made of it. */
+/** How the check was tested: on the sample hospital when it's loaded, and on recalls nobody tuned it on. */
 function Tested({ s }) {
   return (
     <div className="tested">
       <h3>How it was tested</h3>
-      <p>We placed <b>{sum(s.tally.yes)}</b> of the sample's units on recalls' lists. The check found <b>{s.tally.yes.yes}</b>{s.tally.yes.check ? <>, sent <b>{s.tally.yes.check}</b> to a person</> : null}{s.tally.yes.waiting ? <>, and <b>{s.tally.yes.waiting}</b> wait for a model's name</> : null}, and called <b>{s.tally.yes.no}</b> clear.</p>
+      {s && <Sample s={s} />}
+      <Fresh />
+    </div>
+  );
+}
+
+/** The sample hospital: what was placed on recalls' lists, and what the check made of it. */
+function Sample({ s }) {
+  return (
+    <>
+      <h4>On this sample hospital</h4>
+      <p>We placed <b>{sum(s.tally.yes)}</b> of the sample's units on recalls' lists. The check found <b>{s.tally.yes.yes}</b>{s.tally.yes.check ? <>, sent <b>{s.tally.yes.check}</b> to a person</> : null} and called <b>{s.tally.yes.no}</b> clear{s.tally.yes.waiting ? <>; <b>{s.tally.yes.waiting}</b> wait for a model's name</> : null}.</p>
       <p>We placed {sum(s.tally.no)} just off a list: {s.tally.no.no} came back clear{s.tally.no.check ? `, ${s.tally.no.check} went to a person` : ""}{s.tally.no.yes ? `, ${s.tally.no.yes} came back affected` : ""}{s.tally.no.waiting ? `, ${s.tally.no.waiting} wait for a model's name` : ""}.</p>
       <p>We placed {sum(s.tally.check)} where the recall's text can't decide a unit: {s.tally.check.check} went to a person{s.tally.check.yes ? `, ${s.tally.check.yes} came back affected` : ""}{s.tally.check.no ? `, ${s.tally.check.no} came back clear` : ""}{s.tally.check.waiting ? `, ${s.tally.check.waiting} wait for a model's name` : ""}.</p>
       {s.differ.length > 0 && (
@@ -140,7 +152,37 @@ function Tested({ s }) {
           ))}
         </details>
       )}
-    </div>
+    </>
+  );
+}
+
+const WORST = { yesno: 0, noyes: 1, checkno: 2, checkyes: 3, yescheck: 4, nocheck: 5 };
+
+/** The check's first run on units labelled from recalls it was never tuned on. */
+function Fresh() {
+  const n = (label, answer) => fresh.tally[`${label} ${answer}`] ?? 0;
+  const of = (label) => n(label, "yes") + n(label, "check") + n(label, "no");
+  const differ = fresh.wrong.filter((w) => w.answer !== w.expect).sort((a, b) => WORST[a.expect + a.answer] - WORST[b.expect + b.answer]);
+  return (
+    <>
+      <h4>On recalls nobody tuned it on</h4>
+      <p className="small">{count(fresh.recalls, "recall")} of the year, drawn at random, and {count(fresh.devices, "unit")} written the way a hospital's list writes them, each labelled from the recall's own words before the check ever ran on them. This is its first run on them, and the check wasn't changed for it.</p>
+      <p>Of <b>{of("yes")}</b> units a recall names, it found <b>{n("yes", "yes")}</b>, sent <b>{n("yes", "check")}</b> to a person and missed <b>{n("yes", "no")}</b>.</p>
+      <p>Of {of("no")} units no recall names, it left {n("no", "no")} alone and sent {n("no", "check")} to a person.{n("no", "yes") ? ` It called ${n("no", "yes")} affected.` : " No false alarm."}</p>
+      <p>Of {of("check")} the recall's words leave to a person, it sent {n("check", "check")} to a person, called {n("check", "yes")} affected and cleared {n("check", "no")}.</p>
+      {differ.length > 0 && (
+        <details>
+          <summary>Where the check and the labels differ ({differ.length})</summary>
+          {differ.map((w) => (
+            <article key={w.recall + w.id} className="differ">
+              <p><b>{w.maker} {w.model}</b> · <code>{w.id}</code> <small className="nowrap">{w.recall}</small></p>
+              <p className="small">Labelled <Answer answer={w.expect} />, the check said <Answer answer={w.answer} /></p>
+              <p className="small">{w.why}</p>
+            </article>
+          ))}
+        </details>
+      )}
+    </>
   );
 }
 
@@ -173,7 +215,7 @@ export function Results({ go }) {
         </div>
         <div className="column side">
           {r.first.around && <TheLine around={r.first.around} />}
-          {r.sample && <Tested s={r.sample} />}
+          <Tested s={r.sample} />
           <Week week={r.week} ai={r.ai} onDone={reload} />
           <Graph graph={r.graph} />
         </div>

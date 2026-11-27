@@ -71,6 +71,9 @@ code { font-family: var(--ds-font-family-code, ui-monospace, monospace); }
 .side > div { background: var(--ds-surface-sunken, #f7f8f9); }
 .differ { border-top: 1px solid var(--ds-border, #dcdfe4); padding-top: 12px; margin-top: 12px; }
 .tested details summary { cursor: pointer; color: var(--ds-link, #0c66e4); font-size: 13px; }
+.tested h4 { margin-top: 16px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--ds-text-subtle, #44546f); }
+.tested .nowrap { white-space: nowrap; }
+.tested h4:first-of-type { margin-top: 8px; }
 
 .work { padding: 16px 20px 14px 18px; border: 1px solid var(--ds-border, #dcdfe4); border-left: 4px solid var(--ds-border-bold, #758195); border-radius: 8px; display: grid; gap: 8px; }
 .work.class-I { border-left-color: var(--ds-border-danger, #e2483d); }
