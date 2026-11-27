@@ -39,7 +39,16 @@ Where code can't read a recall's text (about 1 in 4 of the lines), a language mo
 npm run measure
 ```
 
-runs the matcher on three hand-labelled sets of devices placed on real 2025 recalls and prints, for each set, how many named units it found, sent to a person or missed, and how many unnamed units it left alone, sent to a person or flagged wrongly.
+runs the matcher on three hand-labelled sets of devices placed on real 2025 recalls and prints, for each set, how many named units it found, sent to a person or missed, and how many unnamed units it left alone, sent to a person or flagged wrongly. The matcher was changed after its first run on each of those three.
+
+It also runs the whole check, linking included, on a fresh set (`measure/fresh.json`): 126 units on 40 equipment recalls of the shipped year, drawn at random, each written as a hospital's equipment list holds it (the maker's brand name, the model as its label shows it), and labelled from the recalls' own words before the matcher ever ran on them. Its first run, which is the one these numbers come from, and the matcher was not changed for it:
+
+- Of 59 units a recall names, it found 52, sent 3 to a person and missed 4: two because the list's maker is not the name the FDA files (Werfen for Instrumentation Laboratory; Spectral Instruments Imaging for Spectral Instruments), one because the list's model is not the FDA's (a rotor the list calls SW 40 Ti and the FDA ROTOR ASSY-SW40), and one serial typed with the package's P the recall says may be there.
+- Of 56 units no recall names, it left 50 alone and sent 6 to a person. No false alarm.
+- Of 11 units the recall's words leave to a person, it sent 3 to a person, called 5 affected and cleared 3 it never linked.
+- Of the 100 list rows that should reach their recall, 79 did by name, 14 once a person confirmed the name and 7 never did. Of the 26 that shouldn't, 22 never did and 4 were offered to a person to confirm.
+
+The run writes `measure/fresh-result.json`, which the result page shows.
 
 ```
 npm test
