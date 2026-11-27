@@ -44,3 +44,52 @@ test("an answer that isn't a reading costs what it cost and gives none", async (
   assert.deepEqual(await readHard(recall(1)), { asked: true, reading: null });
   assert.ok((await used()).usd > 0);
 });
+
+const { ledger } = await import("../ui/dev/forge/api.js");
+const LEDGER = "https://recall-match-ledger.markmorgan-dev.workers.dev";
+const mac = (path, body) => ledger.fetch(LEDGER + path, { method: body ? "POST" : "GET", headers: { authorization: "Bearer this Mac's key, stood in" }, body: body && JSON.stringify(body) }).then((r) => r.json());
+
+test("every site's readings together stop before $19, though each site is under its own limit", async () => {
+  const { usd, start } = await mac("/total");
+  await mac("/start", { usd: 18.7 - (usd - start) });
+  fake.calls = 0;
+  fake.answer = answers();
+  await kvs.delete("ai");
+  assert.equal((await readHard(recall(1))).asked, true);
+  await kvs.delete("ai");
+  assert.deepEqual(await readHard(recall(2)), { asked: false, reading: null });
+  assert.equal(fake.calls, 1, "the second site makes no call");
+  assert.equal((await used()).ledger, "budget");
+  assert.ok((await mac("/total")).usd <= 19);
+  await mac("/start", { usd: 0 });
+});
+
+test("a ledger that can't be reached means no call", async () => {
+  const standing = ledger.fetch;
+  ledger.fetch = () => Promise.reject(new Error("no network"));
+  fake.calls = 0;
+  fake.answer = answers();
+  await kvs.delete("ai");
+  assert.deepEqual(await readHard(recall(3)), { asked: false, reading: null });
+  assert.equal(fake.calls, 0);
+  assert.equal((await used()).ledger, "unreachable");
+  ledger.fetch = standing;
+});
+
+test("switched off from this Mac, no site calls the model", async () => {
+  await mac("/off", {});
+  fake.calls = 0;
+  await kvs.delete("ai");
+  assert.deepEqual(await readHard(recall(4)), { asked: false, reading: null });
+  assert.equal(fake.calls, 0);
+  assert.equal((await used()).ledger, "off");
+  await mac("/on", {});
+});
+
+test("a reading is booked on the ledger at what it cost", async () => {
+  const before = (await mac("/total")).usd;
+  await kvs.delete("ai");
+  fake.answer = answers(6000, 200);
+  await readHard(recall(5));
+  assert.ok(Math.abs((await mac("/total")).usd - before - (6000 * 2 + 200 * 10) / 1e6) < 1e-9);
+});

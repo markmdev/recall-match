@@ -30,8 +30,9 @@ It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it i
 | `data/` | How `recalls/` was made from the FDA's public data (openFDA). |
 | `measure/` | Hand-labelled devices on real recalls, and the script that counts what the matcher gets right. |
 | `walk/` | A script that walks the whole path on a real site. |
+| `ledger/` | The ledger that keeps every site's AI spending under $19 together. |
 
-Where code can't read a recall's text (about 1 in 4 of the lines), a language model read it ahead of time and code checked every serial it returned against the text. Those readings ship in `recalls/`. A recall that arrives later with such a text is read by the model Atlassian hosts for Forge apps (Forge LLMs), and code checks its serials the same way. The app's maker pays for those readings, so the app counts what it has used on a site and stops at $2: from then on such a recall sends its model's units to a person, as does any the model could not read.
+Where code can't read a recall's text (about 1 in 4 of the lines), a language model read it ahead of time and code checked every serial it returned against the text. Those readings ship in `recalls/`. A recall that arrives later with such a text is read by the model Atlassian hosts for Forge apps (Forge LLMs), and code checks its serials the same way. The app's maker pays for those readings, so the app counts what it has used on a site and stops at $2, and every site together stops before $19: before each reading the app holds the most it could cost on a ledger of the maker's own (`ledger/`, a Cloudflare Worker at recall-match-ledger.markmorgan-dev.workers.dev), and settles what it did cost after. When the ledger says no, or can't be reached, the app doesn't call the model. From then on such a recall sends its model's units to a person, as does any the model could not read.
 
 ## The numbers
 
@@ -65,6 +66,8 @@ cd ui && npx vite build && cd ..
 forge deploy -e production
 forge install --site <your site>.atlassian.net --product jira -e production
 ```
+
+The app calls Atlassian's model only through the ledger, once per app, not per site. To run your own copy, deploy `ledger/` to your own Cloudflare account (`npx wrangler deploy`, then `npx wrangler secret put APP_KEY` and `ADMIN_KEY`), point `LEDGER` in `src/app/reader.js` and the `external.fetch` address in `manifest.yml` at it, and give the app its key with `forge variables set --encrypt -e production LEDGER_KEY <APP_KEY>`. The ledger holds only recall numbers and dollar amounts. `GET /total` with the admin key gives the total, `POST /off` stops every site, `POST /on` starts them again, and `POST /start` with `{"usd": n}` sets what was spent before the ledger.
 
 The person who presses "Load a sample hospital" must be a Jira admin: the app makes the Assets list and the service project as that person.
 

@@ -76,6 +76,7 @@ permissions:
     fetch:
       backend:
         - address: api.fda.gov
+        - address: recall-match-ledger.markmorgan-dev.workers.dev
 app:
   runtime:
     name: nodejs24.x

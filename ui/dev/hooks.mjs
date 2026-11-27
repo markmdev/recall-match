@@ -7,6 +7,7 @@ const PACKAGES = { "@forge/api": "api", "@forge/kvs": "kvs", "@forge/llm": "llm"
 registerHooks({
   resolve(specifier, context, next) {
     if (PACKAGES[specifier]) return { url: standIn(PACKAGES[specifier]), shortCircuit: true };
+    if (specifier === "cloudflare:workers") return { url: standIn("cloudflare"), shortCircuit: true };
     if (/^\.\/(app\/)?(http|assets|jira)\.js$/.test(specifier) && context.parentURL?.includes("/src/")) return { url: standIn("site"), shortCircuit: true };
     return next(specifier, context);
   },
