@@ -26,6 +26,9 @@ export const makeProject = async (client, name) => { await pause(900); return { 
 export const removeProject = async (client, project) => { site.removed.push("project " + project.key); site.issues.clear(); site.next = 1; };
 export const serviceProjects = async () => [{ id: "7", key: "CE", name: "Clinical Engineering desk" }, { id: "8", key: "ITS", name: "IT Support" }];
 export const hasTask = async () => true;
+export const addDepartments = async (client, project, names) => { site.departments = names; };
+export const setFields = async () => [];
+export const deskOf = async () => ({ serviceDeskId: "1", requestTypeId: "1", priorities: { I: "10000", II: "2", III: "3", none: "2" }, needs: [], lacks: [] });
 export const openTasks = async (client, project, tasks) => tasks.map((t) => { const key = project.key + "-" + site.next++; site.issues.set(key, { ...t, done: false }); return { id: key, key }; });
 export const closeTask = async (client, key) => { if (site.down.has(key)) throw new Error("Jira didn't answer"); if (site.stuck.has(key)) return false; site.issues.get(key).done = true; return true; };
 export const states = async (client, keys) => Object.fromEntries(keys.map((key) => [key, { done: site.issues.get(key)?.done ?? false, status: "" }]));

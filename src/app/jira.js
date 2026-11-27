@@ -1,5 +1,6 @@
 // The service desk side: the project the tasks live in, the tasks, and closing one with what was done.
 import { each, rest } from "./http.js";
+import { PRIORITY, priorityOf } from "./tasks.js";
 
 /**
  * Makes a service project for the tasks. Only a Jira admin can, so `client` is the person who pressed the button.
@@ -42,22 +43,73 @@ export async function hasTask(client, project) {
   return (types.issueTypes ?? types.values ?? []).some((t) => t.name === "Task");
 }
 
+const REQUEST_TYPE = "Device recall";
+
+export async function deskOf(client, project) {
+  const { id: serviceDeskId } = await rest(client, "GET", `/rest/servicedeskapi/servicedesk/projectId:${project.id}`);
+  const types = await rest(client, "GET", `/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype?searchQuery=${encodeURIComponent(REQUEST_TYPE)}`);
+  let type = types.values.find((t) => t.name === REQUEST_TYPE);
+  if (!type) {
+    const task = (await rest(client, "GET", `/rest/api/3/issuetype/project?projectId=${project.id}`)).find((t) => t.name === "Task");
+    type = await rest(client, "POST", `/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype`, {
+      issueTypeId: task.id, name: REQUEST_TYPE, description: "A unit on your equipment list that an FDA recall names, opened by Recall Match.", helpText: "Recall Match opens these. Close each with what was done with the unit.",
+    }, { "X-ExperimentalApi": "opt-in" });
+  }
+  const { requestTypeFields } = await rest(client, "GET", `/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype/${type.id}/field`);
+  const required = requestTypeFields.filter((f) => f.required && f.fieldId !== "summary");
+  const { values } = await rest(client, "GET", `/rest/api/3/priority/search?projectId=${project.id}&maxResults=100`);
+  const named = new Map(values.map((p) => [p.name, p.id]));
+  return {
+    serviceDeskId: String(serviceDeskId), requestTypeId: String(type.id), priorities: Object.fromEntries(Object.entries(PRIORITY).filter(([, name]) => named.has(name)).map(([c, name]) => [c, named.get(name)])),
+    needs: required.filter((f) => FILLED.includes(f.fieldId)).map((f) => f.fieldId), lacks: required.filter((f) => !FILLED.includes(f.fieldId)).map((f) => f.name),
+  };
+}
+
+const FILLED = ["description", "duedate", "labels", "priority", "components"];
+
 /**
- * Opens tasks. tasks: [{ summary, description (ADF), due, labels }]. Returns [{ id, key } or null], in their order.
- * Jira makes the tasks of one call one after another, so they go 10 to a call, 4 calls at a time.
+ * Opens a request of type "Device recall" for each task, with the fields its project requires, then gives it its
+ * description, due date, labels, priority and its unit's department where the project has a component of that name,
+ * which a new request type doesn't take on the way in, and a link to its unit in Assets. tasks: [{ summary, description (ADF), due, labels, recallClass,
+ * owner, unit: { id, title } }]. Returns [{ id, key } or null], in their order.
  */
 export async function openTasks(client, project, tasks) {
-  const parts = Array.from({ length: Math.ceil(tasks.length / 10) }, (_, n) => tasks.slice(n * 10, n * 10 + 10));
-  const made = await each(parts, 4, async (part) => {
-    const answer = await rest(client, "POST", "/rest/api/3/issue/bulk", {
-      issueUpdates: part.map((t) => ({ fields: { project: { id: project.id }, issuetype: { name: "Task" }, summary: t.summary.slice(0, 250), description: t.description, duedate: t.due, labels: t.labels } })),
-    });
-    const failed = new Set((answer.errors ?? []).map((e) => e.failedElementNumber));
-    if (answer.errors?.length) console.error("tasks not opened", JSON.stringify(answer.errors).slice(0, 600));
-    let k = 0;
-    return part.map((_, i) => (failed.has(i) ? null : { id: String(answer.issues[k].id), key: answer.issues[k++].key }));
+  const { baseUrl } = await rest(client, "GET", "/rest/api/3/serverInfo");
+  const departments = new Set((await rest(client, "GET", `/rest/api/3/project/${project.key}/components`)).map((c) => c.name));
+  return each(tasks, 4, async (t) => {
+    const fields = { description: t.description, duedate: t.due, labels: t.labels, ...priorityOf(project, t.recallClass), ...(departments.has(t.owner) ? { components: [{ name: t.owner }] } : {}) };
+    const needed = Object.fromEntries((project.desk.needs ?? []).filter((name) => name in fields).map((name) => [name, fields[name]]));
+    let made;
+    try {
+      made = await rest(client, "POST", "/rest/servicedeskapi/request", { serviceDeskId: project.desk.serviceDeskId, requestTypeId: project.desk.requestTypeId, requestFieldValues: { summary: t.summary.slice(0, 250), ...needed }, ...("description" in needed ? { isAdfRequest: true } : {}) });
+    } catch (error) {
+      console.error("request not opened", String(error.message ?? error).slice(0, 600));
+      return null;
+    }
+    await setFields(client, made.issueKey, fields).catch((error) => console.error("request", made.issueKey, "opened without its details", String(error.message ?? error).slice(0, 600)));
+    await rest(client, "POST", `/rest/api/3/issue/${made.issueKey}/remotelink`, { globalId: `recall-match-unit-${t.unit.id}`, object: { url: `${baseUrl}/jira/assets/object/${t.unit.id}`, title: t.unit.title, summary: "The unit in Assets" } })
+      .catch((error) => console.error("request", made.issueKey, "opened without its unit's link", String(error.message ?? error).slice(0, 600)));
+    return { id: String(made.issueId), key: made.issueKey };
   });
-  return made.flat();
+}
+
+export async function setFields(client, issueKey, fields) {
+  try {
+    await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields });
+    return [];
+  } catch (error) {
+    const refused = error.status === 400 ? Object.keys(JSON.parse(error.body || "{}").errors ?? {}).filter((name) => name in fields) : [];
+    if (!refused.length) throw error;
+    console.error("request", issueKey, "set without", refused.join(", "), "which its project's screens don't take");
+    const left = Object.fromEntries(Object.entries(fields).filter(([name]) => !refused.includes(name)));
+    if (Object.keys(left).length) await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: left });
+    return refused;
+  }
+}
+
+export async function addDepartments(client, project, names) {
+  const have = new Set((await rest(client, "GET", `/rest/api/3/project/${project.key}/components`)).map((c) => c.name));
+  await each(names.filter((name) => !have.has(name)), 4, (name) => rest(client, "POST", "/rest/api/3/component", { name, project: project.key, description: "The department that owns the unit, from the equipment list." }));
 }
 
 /**

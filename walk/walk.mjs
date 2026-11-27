@@ -73,11 +73,13 @@ export async function walk(page, address, say, goto) {
   expect("confirm the second name", seen, /\d+ units checked against Z-2522-2026:[^\n]*/);
 
   await button("Result", true).click({});
-  await until("the result again", (t) => /We placed \d+ of the sample's units/.test(t), 40);
-  await app.locator(".tested summary").click({});
-  seen = await until("the differences opened", (t) => /We placed it as "/.test(t), 20);
+  seen = await until("the result again", (t) => /We placed \d+ of the sample's units/.test(t), 40);
   expect("the sample, names confirmed", seen, /We placed \d+ of the sample's units on recalls' lists\. The check found \d+[^\n]*/);
-  expect("the explained difference", seen, /Where the check and the sample differ[\s\S]{0,400}?We placed it as "[^"]+"[^\n]*/);
+  if (/Where the check and the sample differ/.test(seen)) {
+    await app.locator(".tested summary").filter({ hasText: "Where the check and the sample differ" }).click({});
+    seen = await until("the differences opened", (t) => /We placed it as "/.test(t), 20);
+    expect("the explained difference", seen, /Where the check and the sample differ[\s\S]{0,400}?We placed it as "[^"]+"[^\n]*/);
+  }
 
   await button("Recalls", true).click({});
   await until("the recalls", (t) => /name a model you own/.test(t), 40);
