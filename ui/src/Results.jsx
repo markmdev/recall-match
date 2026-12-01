@@ -213,7 +213,7 @@ function Fresh() {
       <p>Of <b>{fresh.named.all}</b> units a recall names, it found <b>{fresh.named.yes}</b>, sent <b>{fresh.named.check}</b> to a person and missed <b>{fresh.named.no}</b>.</p>
       <table className="measures">
         <thead>
-          <tr><th></th><th>{date(fresh.on)}<small>{count(fresh.units, "unit")}, current</small></th><th>{date(first.on)}<small>{count(first.units, "unit")}, first run</small></th></tr>
+          <tr><th></th><th>{date(fresh.on)}<small>{count(fresh.units, "unit")}, current</small></th><th>{date(first.on)}<small>{count(first.units, "unit")}, earlier</small></th></tr>
         </thead>
         <tbody>
           {ROWS.map(([words, group, key, bad]) => (
@@ -225,7 +225,7 @@ function Fresh() {
         </tbody>
       </table>
       <Differ m={fresh} title={`Where the check and the labels differ, ${date(fresh.on)}`} />
-      <Differ m={first} title={`Where they differed in the first run, ${date(first.on)}`} />
+      <Differ m={first} title={`Where the check and the labels differed, ${date(first.on)}`} />
     </>
   );
 }
