@@ -1,0 +1,1794 @@
+{
+ "set": "fresh-2",
+ "note": "40 equipment recalls of the shipped year, drawn at random with seed 20261201 (ledger of the draw: every recall event of the first fresh set's 80 draws, and every notice the judges, the sample, the examples, the tests or the old sets touch, was left out), with 135 devices written as a hospital's equipment list holds them (7 spellings from a real hospital's published list, the rest the makers' brand names). Labelled on 1 December 2026 from the recalls' own words by a reader who never saw the matcher or its answers, before the matcher ran on them. The matcher was not changed after its run on this set.",
+ "made": "I went through the 80 candidates in draw order and kept each recall about equipment a hospital lists unit by unit (scanners, X-ray and radiosurgery systems, monitors, pumps, ventilators, lasers, consoles, lab analyzers and sorters, reprocessors, mattresses, trolleys and tables, reusable serial-tracked probes and parts, software on serialised installs), dropping consumables and accessories sold by the thousand, implants and their instruments, single-use pumps, personal patient devices (a powered wheelchair, a sound processor, a homecare airway device, a consumer red-light gadget) and software known only by build number; I stopped at draw 50, where the 40th was kept. For each kept recall I wrote about three or four list rows: a unit the recall names (from its own list, inside its range, or any unit when it says all serials; where it gives no serial form I made one up and said so), a neighbour of a listed serial that no list holds (checked against the whole text by token and as a whole string, and for the three cut texts against the 60,000 characters given), a 'check' row where the recall's own words leave the unit open (a serial listed under another model of the same recall, serials of a part, probe, camera or upgrade rather than the unit the row names, a serial missing a suffix the list carries, a range that excludes units already fixed, a named software version the row does not show, a three-part serial range), and for about half the recalls a sibling model of the same maker that the recall does not name. Makers are written by the brand hospitals use, sometimes with an older or parent brand (Hill-Rom, Datascope, CareFusion, Maquet); models vary between trade name, model or catalog number and both. I had no hospital list of my own, so the 'salisbury' rows reuse the hospital list's exact maker and model spellings seen in the first set, only as siblings; some serials are typed as a hospital might (lower case, leading zero dropped, hyphen left out, a space).",
+ "looked": [
+  {
+   "draw": 1,
+   "number": "Z-2969-2026",
+   "kept": true,
+   "why": "Thermal regulating console, serial range."
+  },
+  {
+   "draw": 2,
+   "number": "Z-1581-2026",
+   "kept": true,
+   "why": "Gamma Knife radiosurgery systems, serials listed by model."
+  },
+  {
+   "draw": 3,
+   "number": "Z-3264-2026",
+   "kept": true,
+   "why": "Therapy mattress surface, serial-tracked; serial range."
+  },
+  {
+   "draw": 4,
+   "number": "Z-2149-2026",
+   "kept": true,
+   "why": "CT scanner, serials listed."
+  },
+  {
+   "draw": 5,
+   "number": "Z-1826-2026",
+   "kept": false,
+   "why": "Powered wheelchair sold to a person as their own, not hospital equipment."
+  },
+  {
+   "draw": 6,
+   "number": "Z-1154-2026",
+   "kept": true,
+   "why": "Patient monitor, serials listed by model (text cut)."
+  },
+  {
+   "draw": 7,
+   "number": "Z-3236-2026",
+   "kept": true,
+   "why": "MR scanners, serials listed by model."
+  },
+  {
+   "draw": 8,
+   "number": "Z-1493-2026",
+   "kept": false,
+   "why": "Cochlear implant sound processor worn by the patient."
+  },
+  {
+   "draw": 9,
+   "number": "Z-0964-2026",
+   "kept": true,
+   "why": "Surgical robot surgeon console, serials listed."
+  },
+  {
+   "draw": 10,
+   "number": "Z-0595-2026",
+   "kept": true,
+   "why": "Lab automation line, one serial."
+  },
+  {
+   "draw": 11,
+   "number": "Z-1611-2026",
+   "kept": false,
+   "why": "Endoscope air/water valve: a small reusable accessory sold by the tens of thousands, not listed unit by unit."
+  },
+  {
+   "draw": 12,
+   "number": "Z-1694-2026",
+   "kept": true,
+   "why": "Surgical laser, serials listed."
+  },
+  {
+   "draw": 13,
+   "number": "Z-1008-2026",
+   "kept": true,
+   "why": "Ophthalmic laser and endoscopy console, serials listed."
+  },
+  {
+   "draw": 14,
+   "number": "Z-0932-2026",
+   "kept": true,
+   "why": "Intra-aortic balloon pump, all serials."
+  },
+  {
+   "draw": 15,
+   "number": "Z-1823-2026",
+   "kept": true,
+   "why": "Intravascular imaging console, serials listed (US and OUS)."
+  },
+  {
+   "draw": 16,
+   "number": "Z-2859-2026",
+   "kept": false,
+   "why": "Hand instrument of a pedicle screw implant set."
+  },
+  {
+   "draw": 17,
+   "number": "Z-0285-2027",
+   "kept": false,
+   "why": "Defibrillation lead: an implant."
+  },
+  {
+   "draw": 18,
+   "number": "Z-0541-2026",
+   "kept": true,
+   "why": "Flow cytometer, serials listed."
+  },
+  {
+   "draw": 19,
+   "number": "Z-1810-2026",
+   "kept": true,
+   "why": "Surgical planning workstation, all serials."
+  },
+  {
+   "draw": 20,
+   "number": "Z-0961-2026",
+   "kept": true,
+   "why": "Chemistry/immunoassay analyzer module, serials listed (text cut)."
+  },
+  {
+   "draw": 21,
+   "number": "Z-3257-2026",
+   "kept": false,
+   "why": "Homecare airway clearance device issued to a patient."
+  },
+  {
+   "draw": 22,
+   "number": "Z-0319-2027",
+   "kept": true,
+   "why": "Sleep recorder owned and reissued by the sleep service, serials listed."
+  },
+  {
+   "draw": 23,
+   "number": "Z-0862-2026",
+   "kept": true,
+   "why": "Patient monitor, all serials."
+  },
+  {
+   "draw": 24,
+   "number": "Z-1649-2026",
+   "kept": true,
+   "why": "Ventilator, all serials (software named)."
+  },
+  {
+   "draw": 25,
+   "number": "Z-1558-2026",
+   "kept": true,
+   "why": "Aesthetic laser, serials listed."
+  },
+  {
+   "draw": 26,
+   "number": "Z-0286-2027",
+   "kept": true,
+   "why": "Mini C-arm and its cart, serials listed in pairs."
+  },
+  {
+   "draw": 27,
+   "number": "Z-1179-2026",
+   "kept": true,
+   "why": "Interventional X-ray system, serials listed."
+  },
+  {
+   "draw": 28,
+   "number": "Z-2228-2026",
+   "kept": true,
+   "why": "Interventional X-ray systems, serials listed by model (text cut)."
+  },
+  {
+   "draw": 29,
+   "number": "Z-1494-2026",
+   "kept": true,
+   "why": "Lithotripsy generator, serials listed."
+  },
+  {
+   "draw": 30,
+   "number": "Z-1040-2026",
+   "kept": true,
+   "why": "CT pendant part, units by serial; installed in tracked CT systems."
+  },
+  {
+   "draw": 31,
+   "number": "Z-1113-2026",
+   "kept": true,
+   "why": "Interventional X-ray systems, serials listed by model."
+  },
+  {
+   "draw": 32,
+   "number": "Z-0118-2027",
+   "kept": true,
+   "why": "Operating room integration system, serials listed."
+  },
+  {
+   "draw": 33,
+   "number": "Z-2580-2026",
+   "kept": false,
+   "why": "Implanted infusion pump."
+  },
+  {
+   "draw": 34,
+   "number": "Z-0315-2027",
+   "kept": true,
+   "why": "Shower trolley, serials listed."
+  },
+  {
+   "draw": 35,
+   "number": "Z-2310-2026",
+   "kept": true,
+   "why": "Surgical robot tower camera, serials listed by part number."
+  },
+  {
+   "draw": 36,
+   "number": "Z-0588-2026",
+   "kept": true,
+   "why": "Heated treatment table, all serials."
+  },
+  {
+   "draw": 37,
+   "number": "Z-0912-2026",
+   "kept": true,
+   "why": "Haemodialysis machine, serials listed."
+  },
+  {
+   "draw": 38,
+   "number": "Z-2478-2026",
+   "kept": false,
+   "why": "Consumer red-light therapy gadget, not hospital equipment; no serials or UDI."
+  },
+  {
+   "draw": 39,
+   "number": "Z-3193-2026",
+   "kept": true,
+   "why": "Thyroid uptake system, serial range."
+  },
+  {
+   "draw": 40,
+   "number": "Z-0873-2026",
+   "kept": true,
+   "why": "Endoscope reprocessor, all serials."
+  },
+  {
+   "draw": 41,
+   "number": "Z-0940-2026",
+   "kept": true,
+   "why": "Reusable hearing-screener probe, serial-tracked; serials listed."
+  },
+  {
+   "draw": 42,
+   "number": "Z-1136-2026",
+   "kept": true,
+   "why": "Lab tube sorter, serials listed."
+  },
+  {
+   "draw": 43,
+   "number": "Z-1099-2026",
+   "kept": false,
+   "why": "CentriMag blood pump: a single-use pump head and kits."
+  },
+  {
+   "draw": 44,
+   "number": "Z-2048-2026",
+   "kept": false,
+   "why": "Insertable cardiac monitor: an implant."
+  },
+  {
+   "draw": 45,
+   "number": "Z-3030-2026",
+   "kept": true,
+   "why": "PACS software, serials listed per install (not build numbers)."
+  },
+  {
+   "draw": 46,
+   "number": "Z-3224-2026",
+   "kept": true,
+   "why": "Surgical light, serials listed by model."
+  },
+  {
+   "draw": 47,
+   "number": "Z-1217-2026",
+   "kept": true,
+   "why": "Infusion pump module, serials listed."
+  },
+  {
+   "draw": 48,
+   "number": "Z-1216-2026",
+   "kept": true,
+   "why": "MR system upgrade (SmartPath to dStream), units by serial; installed in tracked MR scanners."
+  },
+  {
+   "draw": 49,
+   "number": "Z-2878-2026",
+   "kept": true,
+   "why": "Monitoring software on a server, serials listed."
+  },
+  {
+   "draw": 50,
+   "number": "Z-2957-2026",
+   "kept": true,
+   "why": "Surgical navigation system, serials listed."
+  }
+ ],
+ "devices": [
+  {
+   "recall": "Z-2969-2026",
+   "maker": "Gentherm",
+   "model": "InnerCool CoolBlue STx",
+   "spelling": "brand",
+   "serial": "131-2-00580",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial Numbers:131-2-00580 through 262-3-20277”. 131-2-00580 is the first serial of the range."
+  },
+  {
+   "recall": "Z-2969-2026",
+   "maker": "Gentherm",
+   "model": "STx",
+   "spelling": "brand",
+   "serial": "262-3-20278",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“131-2-00580 through 262-3-20277”. 262-3-20278 comes just after the last serial of the range."
+  },
+  {
+   "recall": "Z-2969-2026",
+   "maker": "InnerCool",
+   "model": "Coolblue Console STx",
+   "spelling": "brand",
+   "serial": "200-2-11834",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“Serial Numbers:131-2-00580 through 262-3-20277” for “46 units”. The serial falls between the two ends, but the range runs over three-part serials and covers only 46 units, so whether this console is one of them a person should look. Hard to tell from the text."
+  },
+  {
+   "recall": "Z-2969-2026",
+   "maker": "Gentherm",
+   "model": "Blanketrol III",
+   "spelling": "brand",
+   "serial": "3E09311",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Innercool Coolblue Console, Model STx”. The Blanketrol III is a Gentherm warming and cooling blanket system the recall does not name."
+  },
+  {
+   "recall": "Z-1581-2026",
+   "maker": "Elekta",
+   "model": "Leksell Gamma Knife Icon",
+   "spelling": "brand",
+   "serial": "8099",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“LGK Icon/30004749-LGK001/8099”. 8099 is listed under the Icon."
+  },
+  {
+   "recall": "Z-1581-2026",
+   "maker": "Elekta",
+   "model": "Gamma Knife Icon",
+   "spelling": "brand",
+   "serial": "8101",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“LGK Icon/30004749-LGK001/8099”. 8101 has the same form, but no Perfexion, Icon or Esprit line holds it."
+  },
+  {
+   "recall": "Z-1581-2026",
+   "maker": "Elekta",
+   "model": "Leksell Gamma Knife Icon",
+   "spelling": "brand",
+   "serial": "6011",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“LGK Perfexion/10567-026/6011”. 6011 is listed under the Perfexion, not the Icon the row names, so a person should look which system this is."
+  },
+  {
+   "recall": "Z-1581-2026",
+   "maker": "Elekta",
+   "model": "Versa HD",
+   "spelling": "brand",
+   "serial": "153421",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“available models Elekta Esprit, Icon”. The Versa HD is an Elekta linear accelerator the recall does not name."
+  },
+  {
+   "recall": "Z-3264-2026",
+   "maker": "Hillrom",
+   "model": "PRO+ 40\" MRS Surface",
+   "spelling": "brand",
+   "serial": "a305bp8845",
+   "typed": "lower case",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial Number:\tA305BP8842 - A305BP8847”. A305BP8845 is inside the range; the row has it in lower case."
+  },
+  {
+   "recall": "Z-3264-2026",
+   "maker": "Hill-Rom",
+   "model": "P7924A14",
+   "spelling": "brand",
+   "serial": "A305BP8848",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“A305BP8842 - A305BP8847”. A305BP8848 is one past the end of the range."
+  },
+  {
+   "recall": "Z-3264-2026",
+   "maker": "Baxter Healthcare Ltd ( Tech Service )",
+   "model": "Colleague CXE",
+   "spelling": "salisbury",
+   "serial": "9208123",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“PRO+ 40\" MRS SURFACE, mattress” and “Model/Catalog Number: P7924A14”. The Colleague is a Baxter infusion pump the recall does not name."
+  },
+  {
+   "recall": "Z-2149-2026",
+   "maker": "GE Healthcare",
+   "model": "Revolution Ascend",
+   "spelling": "brand",
+   "serial": "AS10G2300093YC",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial Numbers: ... AS10G2300093YC”. Listed."
+  },
+  {
+   "recall": "Z-2149-2026",
+   "maker": "GE HealthCare",
+   "model": "6969000-300",
+   "spelling": "brand",
+   "serial": "CBDWG2400085HM",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model Numbers 6969000-100 and 6969000-300” with “CBDWG2400085HM” on the serial list. Listed."
+  },
+  {
+   "recall": "Z-2149-2026",
+   "maker": "GE Healthcare",
+   "model": "Revolution Ascend",
+   "spelling": "brand",
+   "serial": "AS10G2300094YC",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“AS10G2300093YC”. AS10G2300094YC is next to a listed serial but is not on the list."
+  },
+  {
+   "recall": "Z-2149-2026",
+   "maker": "GE Healthcare",
+   "model": "OEC 9900 Elite",
+   "spelling": "salisbury",
+   "serial": "E2-1234",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Revolution Ascend, computed tomography”. The OEC 9900 Elite is a GE mobile C-arm the recall does not name."
+  },
+  {
+   "recall": "Z-1154-2026",
+   "maker": "Edan",
+   "model": "iM8",
+   "spelling": "brand",
+   "serial": "260645-M15C07240016",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“EDAN Model: iM8 ... 260645-M15C07240016”. The first serial on the iM8 list."
+  },
+  {
+   "recall": "Z-1154-2026",
+   "maker": "EDAN",
+   "model": "iM8 Patient Monitor",
+   "spelling": "brand",
+   "serial": "260645-M15C07240021",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“260645-M15C07240019”, “260645-M15C07240020”. The M15C072400 run stops at 20, so -21 is not listed (checked against the 60,000 characters given; the iM8 list ends before the cut)."
+  },
+  {
+   "recall": "Z-1154-2026",
+   "maker": "Edan",
+   "model": "iM8A",
+   "spelling": "brand",
+   "serial": "260605-M16304610008",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“EDAN Model: iM8 ... 260605-M16304610008”. The serial is listed under the iM8, not the iM8A the row names, so a person should look which monitor this is."
+  },
+  {
+   "recall": "Z-1154-2026",
+   "maker": "Edan",
+   "model": "iM70",
+   "spelling": "brand",
+   "serial": "M70A24110213",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Model/Catalog Number: iM8, iM8A, iM8B”. The iM70 is another Edan patient monitor the recall does not name."
+  },
+  {
+   "recall": "Z-3236-2026",
+   "maker": "Philips",
+   "model": "Ingenia 1.5T",
+   "spelling": "brand",
+   "serial": "61019",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model Numbers (REF): 781315(1.5T); ... Serial Numbers: 61019”. The first serial on the list."
+  },
+  {
+   "recall": "Z-3236-2026",
+   "maker": "Philips",
+   "model": "781347",
+   "spelling": "brand",
+   "serial": "81050",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model Numbers (REF): 781347(1.5T S); ... Serial Numbers: 81003, 81050”. Listed under that model."
+  },
+  {
+   "recall": "Z-3236-2026",
+   "maker": "Philips",
+   "model": "Ingenia 1.5T",
+   "spelling": "brand",
+   "serial": "61021",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“61017, 61032” and “61023, 61025”. 61021 sits among listed serials but is on no model's list."
+  },
+  {
+   "recall": "Z-3236-2026",
+   "maker": "Philips",
+   "model": "Ingenia 1.5T CX",
+   "spelling": "brand",
+   "serial": "61040",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“781315(1.5T); ... 61039, 61040, 61041”. 61040 is listed under the plain 1.5T, not the 1.5T CX the row names, so a person should look which system this is."
+  },
+  {
+   "recall": "Z-3236-2026",
+   "maker": "Philips",
+   "model": "Ingenia Ambition 1.5T",
+   "spelling": "brand",
+   "serial": "47512",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Ingenia 1.5T, Ingenia 1.5T CX and Ingenia 1.5T S”. The Ingenia Ambition is another Philips MR system the recall does not name."
+  },
+  {
+   "recall": "Z-0964-2026",
+   "maker": "Intuitive Surgical",
+   "model": "da Vinci 5 Surgeon Console",
+   "spelling": "brand",
+   "serial": "10523775",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“10523773, 10523775”. 10523775 is listed."
+  },
+  {
+   "recall": "Z-0964-2026",
+   "maker": "Intuitive",
+   "model": "380730-40",
+   "spelling": "brand",
+   "serial": "10600750",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Part Number: 380730-40” with “10600750” on the serial list. Listed."
+  },
+  {
+   "recall": "Z-0964-2026",
+   "maker": "Intuitive Surgical",
+   "model": "da Vinci 5",
+   "spelling": "brand",
+   "serial": "10523774",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“10523773, 10523775”. The list skips 10523774."
+  },
+  {
+   "recall": "Z-0595-2026",
+   "maker": "Inpeco",
+   "model": "FlexLab",
+   "spelling": "brand",
+   "serial": "FLX.0226",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial number: FLX.0226”. The one FlexLab the recall names."
+  },
+  {
+   "recall": "Z-0595-2026",
+   "maker": "Inpeco",
+   "model": "FLX",
+   "spelling": "brand",
+   "serial": "flx.0226",
+   "typed": "lower case",
+   "link": true,
+   "expect": "yes",
+   "why": "“FlexLab (FLX)” and “Serial number: FLX.0226”. The same unit; the row has it in lower case."
+  },
+  {
+   "recall": "Z-0595-2026",
+   "maker": "Inpeco",
+   "model": "FlexLab",
+   "spelling": "brand",
+   "serial": "FLX.0227",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“Serial number: FLX.0226”. Only that one unit is recalled."
+  },
+  {
+   "recall": "Z-1694-2026",
+   "maker": "Olympus",
+   "model": "SOLTIVE Premium",
+   "spelling": "brand",
+   "serial": "MDUF220446",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial #: MDUF220005, MDUF220005, MDUF220437, MDUF220437, MDUF220446”. Listed."
+  },
+  {
+   "recall": "Z-1694-2026",
+   "maker": "Olympus",
+   "model": "TFL-PLS",
+   "spelling": "brand",
+   "serial": "MDUF 210204",
+   "typed": "space inserted",
+   "link": true,
+   "expect": "yes",
+   "why": "“Laser system: TFL-PLS” and “MDUF210204”. Listed; the row has a space after MDUF."
+  },
+  {
+   "recall": "Z-1694-2026",
+   "maker": "Olympus",
+   "model": "SOLTIVE Premium SuperPulsed Laser",
+   "spelling": "brand",
+   "serial": "MDUF220041",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“MDUF220040, MDUF220042”. The list skips MDUF220041."
+  },
+  {
+   "recall": "Z-1008-2026",
+   "maker": "BVI",
+   "model": "Leos Laser and Endoscopy System",
+   "spelling": "brand",
+   "serial": "77UBV500005",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial Numbers: 77UBV500003, 77UBV500004, 77UBV500005”. Listed."
+  },
+  {
+   "recall": "Z-1008-2026",
+   "maker": "Beaver-Visitec",
+   "model": "Leos",
+   "spelling": "brand",
+   "serial": "77ubv500010",
+   "typed": "lower case",
+   "link": true,
+   "expect": "yes",
+   "why": "“77UBV500006, 77UBV500010.” Listed; the row has it in lower case."
+  },
+  {
+   "recall": "Z-1008-2026",
+   "maker": "BVI",
+   "model": "OME6000U",
+   "spelling": "brand",
+   "serial": "77UBV500007",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“77UBV500006, 77UBV500010.” 77UBV500007 falls in the gap and is not listed."
+  },
+  {
+   "recall": "Z-0932-2026",
+   "maker": "Getinge",
+   "model": "Cardiosave Rescue",
+   "spelling": "brand",
+   "serial": "6005412",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Cardiosave Rescue” and “Serial Numbers: All”. Every serial is in; the recall shows no serial form, so this one is made up."
+  },
+  {
+   "recall": "Z-0932-2026",
+   "maker": "Datascope",
+   "model": "0998-00-0800-83",
+   "spelling": "brand",
+   "serial": "6005733",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model: 0998-00-0800-83” and “Serial Numbers: All”. The row holds the model number, and every serial of it is in."
+  },
+  {
+   "recall": "Z-0932-2026",
+   "maker": "Getinge",
+   "model": "Cardiosave Hybrid",
+   "spelling": "brand",
+   "serial": "6003187",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Cardiosave Rescue” with “Model: 0998-00-0800-83”. The recall names only the Rescue; the Cardiosave Hybrid is the other Cardiosave balloon pump."
+  },
+  {
+   "recall": "Z-1823-2026",
+   "maker": "Gentuity",
+   "model": "HF-OCT Imaging System",
+   "spelling": "brand",
+   "serial": "22J0101",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model Number: G10-01; ... Lot/Serial Number: ... 22J0101”. Listed."
+  },
+  {
+   "recall": "Z-1823-2026",
+   "maker": "Gentuity",
+   "model": "G10-01",
+   "spelling": "brand",
+   "serial": "22E0500",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“OUS Lot numbers: ... 22E0500” for the “156 OUS” units. The OUS list holds the consoles' numbers, and 22E0500 is on it."
+  },
+  {
+   "recall": "Z-1823-2026",
+   "maker": "Gentuity",
+   "model": "G10-01",
+   "spelling": "brand",
+   "serial": "22J0103",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“22J0101” and “22J0102”. 22J0103 has the same form but is on neither list."
+  },
+  {
+   "recall": "Z-0541-2026",
+   "maker": "Beckman Coulter",
+   "model": "DxFLEX",
+   "spelling": "brand",
+   "serial": "bj14015",
+   "typed": "lower case",
+   "link": true,
+   "expect": "yes",
+   "why": "“BJ14015”. Listed; the row has it in lower case."
+  },
+  {
+   "recall": "Z-0541-2026",
+   "maker": "Beckman Coulter",
+   "model": "C78500",
+   "spelling": "brand",
+   "serial": "BJ09004",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Catalog Number: C78500 ... BH44060, BJ09004”. Listed."
+  },
+  {
+   "recall": "Z-0541-2026",
+   "maker": "Beckman Coulter",
+   "model": "DxFLEX Flow Cytometer",
+   "spelling": "brand",
+   "serial": "BJ14018",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“BJ14014”, “BJ14016”, “BJ14017”. The BJ14 run stops at 17, so BJ14018 is not listed."
+  },
+  {
+   "recall": "Z-1810-2026",
+   "maker": "LinkBio",
+   "model": "CORE Workstation",
+   "spelling": "brand",
+   "serial": "CW0117",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“All serial numbers of the CORE Workstation are affected.” Every workstation is in; the recall shows no serial form, so this one is made up."
+  },
+  {
+   "recall": "Z-1810-2026",
+   "maker": "Link Bio",
+   "model": "87-9136",
+   "spelling": "brand",
+   "serial": "CW0123",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Product Code: 87-9136” and “All serial numbers of the CORE Workstation are affected.” The row holds the product code."
+  },
+  {
+   "recall": "Z-1810-2026",
+   "maker": "LinkBio",
+   "model": "CORE Shoulder System",
+   "spelling": "brand",
+   "serial": "CW0131",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“LinkBio CORE Workstation, a component of the CORE Shoulder System.” Only the workstation is recalled; the row names the whole shoulder system, so a person should look whether this unit is the workstation."
+  },
+  {
+   "recall": "Z-0961-2026",
+   "maker": "Abbott",
+   "model": "Alinity ci",
+   "spelling": "brand",
+   "serial": "SCM01035",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial Numbers: SCM01010 SCM01012 SCM01016 SCM01035”. Listed."
+  },
+  {
+   "recall": "Z-0961-2026",
+   "maker": "Abbott",
+   "model": "03R70-01",
+   "spelling": "brand",
+   "serial": "SCM1124",
+   "typed": "leading zero dropped",
+   "link": true,
+   "expect": "yes",
+   "why": "“REF: 03R70-01, 03R70-20” and “SCM01124”. The same serial with its zero after SCM dropped."
+  },
+  {
+   "recall": "Z-0961-2026",
+   "maker": "Abbott",
+   "model": "Alinity ci-series SCM",
+   "spelling": "brand",
+   "serial": "SCM01036",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“SCM01035 SCM01043”. The list runs in serial order and skips from SCM01035 to SCM01043 (checked against the 60,000 characters given; the cut part holds only later serials)."
+  },
+  {
+   "recall": "Z-0319-2027",
+   "maker": "Natus",
+   "model": "Embletta MPR PG",
+   "spelling": "brand",
+   "serial": "EBMPG-C1013678",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial Numbers: EBMPG-C1013678”. The first serial on the list."
+  },
+  {
+   "recall": "Z-0319-2027",
+   "maker": "Natus",
+   "model": "2003011",
+   "spelling": "brand",
+   "serial": "EBMPG-C1013700",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model/Catalog Number: 2003011” and “EBMPG-C1013700”. Listed."
+  },
+  {
+   "recall": "Z-0319-2027",
+   "maker": "Natus",
+   "model": "Embletta MPR PG",
+   "spelling": "brand",
+   "serial": "EBMPG-C1013692",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“EBMPG-C1013691 EBMPG-C1013697”. EBMPG-C1013692 is not on the list."
+  },
+  {
+   "recall": "Z-0862-2026",
+   "maker": "Philips",
+   "model": "IntelliVue MX400",
+   "spelling": "brand",
+   "serial": "DE45218876",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“IntelliVue Patient Monitor MX400” and “All Serial No.” Every serial is in; the recall shows no serial form, so this one is made up."
+  },
+  {
+   "recall": "Z-0862-2026",
+   "maker": "Philips",
+   "model": "866060",
+   "spelling": "brand",
+   "serial": "DE45301142",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Product Number: 866060; ... All Serial No.” The row holds the product number, and every serial of it is in."
+  },
+  {
+   "recall": "Z-0862-2026",
+   "maker": "Philips",
+   "model": "IntelliVue MX450",
+   "spelling": "brand",
+   "serial": "DE45211907",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“IntelliVue Patient Monitor MX400. Product Number: 866060.” The MX450 is another IntelliVue monitor the recall does not name."
+  },
+  {
+   "recall": "Z-1649-2026",
+   "maker": "Philips Respironics",
+   "model": "Trilogy Evo Universal",
+   "spelling": "brand",
+   "serial": "TV0213447851",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“Trilogy Evo Universal, Software Version 1.05.15.00” with “All Serial No.” Every serial is in, but the recall names software 1.05.15.00 and the row does not say which software this ventilator runs, so a person should look. Hard to tell: the version may simply describe every unit."
+  },
+  {
+   "recall": "Z-1649-2026",
+   "maker": "Philips",
+   "model": "Trilogy Evo Universal ventilator",
+   "spelling": "brand",
+   "serial": "TV0213390214",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“Software Version 1.05.15.00.” The recall covers “All Serial No.” of the Trilogy Evo Universal with that software; the row gives no software version."
+  },
+  {
+   "recall": "Z-1649-2026",
+   "maker": "Philips Respironics",
+   "model": "Trilogy Evo",
+   "spelling": "brand",
+   "serial": "TV0118820365",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Philips Respironics Trilogy Evo Universal”. The recall names only the Universal; the plain Trilogy Evo is another model. Hard to tell: the code text reads “All Model No.”"
+  },
+  {
+   "recall": "Z-1558-2026",
+   "maker": "Lutronic",
+   "model": "Clarity II",
+   "spelling": "brand",
+   "serial": "C3023K024",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial No. C3023K024”. The first serial on the list."
+  },
+  {
+   "recall": "Z-1558-2026",
+   "maker": "Lutronic",
+   "model": "1110200210",
+   "spelling": "brand",
+   "serial": "C3019J018",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model No. 1110200210” and “C3019J018”. Listed."
+  },
+  {
+   "recall": "Z-1558-2026",
+   "maker": "Lutronic",
+   "model": "CLARITY II Laser System",
+   "spelling": "brand",
+   "serial": "C3023K051",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“C3023K050” is the highest of the C3023K serials listed; C3023K051 has the same form but is not listed."
+  },
+  {
+   "recall": "Z-0286-2027",
+   "maker": "Orthoscan",
+   "model": "Versa Mini C-Arm",
+   "spelling": "brand",
+   "serial": "6A0115",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“4  6A0115 /VC0113”. The mini C-arm serial is listed."
+  },
+  {
+   "recall": "Z-0286-2027",
+   "maker": "Orthoscan",
+   "model": "1000-0021",
+   "spelling": "brand",
+   "serial": "vc0144",
+   "typed": "lower case",
+   "link": true,
+   "expect": "yes",
+   "why": "“Orthoscan VERSA Accessory Cart, REF: 1000-0021” and “6A0142 /VC0144”. The cart serial is listed; the row has it in lower case."
+  },
+  {
+   "recall": "Z-0286-2027",
+   "maker": "Orthoscan",
+   "model": "Versa",
+   "spelling": "brand",
+   "serial": "6A0135",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“6A0134 /VC0133” and “6A0136 /VC0136”. 6A0135 is on no line of the list."
+  },
+  {
+   "recall": "Z-0286-2027",
+   "maker": "Orthoscan",
+   "model": "FD Pulse",
+   "spelling": "brand",
+   "serial": "5A1187",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Versa Mini C-Arm System, REF: 1000-0020”. The FD Pulse is another Orthoscan mini C-arm the recall does not name."
+  },
+  {
+   "recall": "Z-1179-2026",
+   "maker": "Canon Medical",
+   "model": "Alphenix INFX-8000V",
+   "spelling": "brand",
+   "serial": "A2A2242418",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“serial numbers:  B2A1522117, E0514103, B2A15X2238, B2A1792589, A2A2242418”. Listed."
+  },
+  {
+   "recall": "Z-1179-2026",
+   "maker": "Canon Medical",
+   "model": "INFX-8000V",
+   "spelling": "brand",
+   "serial": "A2A2242419",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“A2A2242418”. A2A2242419 is next to a listed serial but is not on the list."
+  },
+  {
+   "recall": "Z-1179-2026",
+   "maker": "Canon UK Ltd.",
+   "model": "Aplio i700",
+   "spelling": "salisbury",
+   "serial": "99A1234567",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Alphenix INFX-8000V, interventional fluoroscopic x-ray system”. The Aplio i700 is a Canon ultrasound the recall does not name."
+  },
+  {
+   "recall": "Z-2228-2026",
+   "maker": "Philips",
+   "model": "Allura Xper FD10",
+   "spelling": "brand",
+   "serial": "1471",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Allura Xper FD10; Model: 722003; UDI-DI: N/A; Serial Numbers: 208, 392, 109, 45, 1953, 1471”. Listed."
+  },
+  {
+   "recall": "Z-2228-2026",
+   "maker": "Philips",
+   "model": "722010",
+   "spelling": "brand",
+   "serial": "921",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model: 722010; UDI: (01)00884838059030(21)921”. The serial after (21) is 921."
+  },
+  {
+   "recall": "Z-2228-2026",
+   "maker": "Philips",
+   "model": "Allura Xper FD10C",
+   "spelling": "brand",
+   "serial": "47",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“Allura Xper FD10F; Model: 722002; UDI-DI: N/A; Serial Numbers: 0, 81, 47;” 47 is listed under the FD10F, not the FD10C the row names, so a person should look which system this is."
+  },
+  {
+   "recall": "Z-2228-2026",
+   "maker": "Philips",
+   "model": "Allura Xper FD10C",
+   "spelling": "brand",
+   "serial": "12",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“Allura Xper FD10C; Model: 722001; UDI-DI: N/A; Serial Numbers: 170, 242, 267, 142, 206, 316, 9, 306, 103, 33, 220;” 12 is not on it, nor on any other list in the 60,000 characters given (the text is cut)."
+  },
+  {
+   "recall": "Z-1494-2026",
+   "maker": "Olympus",
+   "model": "ShockPulse-SE",
+   "spelling": "brand",
+   "serial": "CG5040",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial Numbers: ... CG5039, CG5040”. Listed."
+  },
+  {
+   "recall": "Z-1494-2026",
+   "maker": "Olympus",
+   "model": "SPL-G",
+   "spelling": "brand",
+   "serial": "CG7001",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“contains generator SPL-G” and “CG7000, CG7001”. Listed."
+  },
+  {
+   "recall": "Z-1494-2026",
+   "maker": "Olympus",
+   "model": "ShockPulse-SE Generator",
+   "spelling": "brand",
+   "serial": "CG5038",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“CG5037, CG5039”. The list skips CG5038."
+  },
+  {
+   "recall": "Z-1494-2026",
+   "maker": "Olympus Optical",
+   "model": "CV-170",
+   "spelling": "salisbury",
+   "serial": "7400215",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Olympus ShockPulse-SE Lithotripsy System with Generator”. The CV-170 is an Olympus video processor the recall does not name."
+  },
+  {
+   "recall": "Z-1040-2026",
+   "maker": "Mobius Imaging",
+   "model": "MI-76-0237",
+   "spelling": "brand",
+   "serial": "2303430373",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Part No. MI-76-0237; ... Serial No. ... 2303430363, 2303430373”. Listed."
+  },
+  {
+   "recall": "Z-1040-2026",
+   "maker": "Mobius Imaging",
+   "model": "AIRO Pendant",
+   "spelling": "brand",
+   "serial": "2303430403",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“2303430363, 2303430373, 2303430383, 2303430393”. 2303430403 continues the step but is not listed."
+  },
+  {
+   "recall": "Z-1040-2026",
+   "maker": "Brainlab",
+   "model": "AIRO Mobile Intraoperative CT",
+   "spelling": "brand",
+   "serial": "AIRO-1158",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“Detachable 10in Pend FRU-1 Pend component for the AIRO” with “(21) AIRO-XXXX; Serial No. 2232206713”. The listed serials are the pendants', not the CT's, so a person should look whether this AIRO carries one of them."
+  },
+  {
+   "recall": "Z-1113-2026",
+   "maker": "Philips",
+   "model": "Azurion 7 M12",
+   "spelling": "brand",
+   "serial": "239",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model Number: 722233; System Product Name: Azurion 7 M12; ... Serial Numbers: 239, 100, 233”. Listed."
+  },
+  {
+   "recall": "Z-1113-2026",
+   "maker": "Philips",
+   "model": "Azurion 7 M12",
+   "spelling": "brand",
+   "serial": "19",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“Serial Numbers: 239, 100, 233, 240, 176”. 19 is on no Azurion list in the recall."
+  },
+  {
+   "recall": "Z-1113-2026",
+   "maker": "Philips",
+   "model": "Azurion 3 M12",
+   "spelling": "brand",
+   "serial": "100",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“System Product Name: Azurion 3 M12; ... Serial Numbers: 5, 9, 32, 40, 35, 31, 33;” 100 is listed under the 7 M12, 5 M20 and 7 B12, not the 3 M12 the row names, so a person should look which system this is."
+  },
+  {
+   "recall": "Z-1113-2026",
+   "maker": "Philips Medical Systems",
+   "model": "Zenition 50 II",
+   "spelling": "salisbury",
+   "serial": "3108",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Philips Azurion system; Software Version Number: R3.1”. The Zenition 50 is a Philips mobile C-arm the recall does not name."
+  },
+  {
+   "recall": "Z-0118-2027",
+   "maker": "STERIS",
+   "model": "HexaVue Focus",
+   "spelling": "brand",
+   "serial": "RL26063013",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“RL26063013”. Listed."
+  },
+  {
+   "recall": "Z-0118-2027",
+   "maker": "Steris",
+   "model": "HexaVue Focus Integration System",
+   "spelling": "brand",
+   "serial": "RL26063015",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“RL26063014” then “RL26063019”. RL26063015 is not listed."
+  },
+  {
+   "recall": "Z-0315-2027",
+   "maker": "Arjo",
+   "model": "Carevo",
+   "spelling": "brand",
+   "serial": "P0351700",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“P0351699 P0351700”. Listed."
+  },
+  {
+   "recall": "Z-0315-2027",
+   "maker": "ArjoHuntleigh",
+   "model": "BAC1111-01",
+   "spelling": "brand",
+   "serial": "P0422119",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model Number BAC1111-01” and “P0422119”. Listed."
+  },
+  {
+   "recall": "Z-0315-2027",
+   "maker": "Arjo",
+   "model": "Carevo Shower Trolley",
+   "spelling": "brand",
+   "serial": "P0351705",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“P0351704” then “P0359775”. P0351705 is not listed."
+  },
+  {
+   "recall": "Z-0315-2027",
+   "maker": "Arjo",
+   "model": "Carendo",
+   "spelling": "brand",
+   "serial": "P0360412",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Carevo, Height-adjustable shower trolley, Model Number BAC1111-01”. The Carendo is an Arjo hygiene chair the recall does not name."
+  },
+  {
+   "recall": "Z-2310-2026",
+   "maker": "Intuitive Surgical",
+   "model": "470653-01",
+   "spelling": "brand",
+   "serial": "1008013",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Part Number: 470653-01 Serial Numbers: ... 1008013”. Listed."
+  },
+  {
+   "recall": "Z-2310-2026",
+   "maker": "Intuitive Surgical",
+   "model": "470653-01",
+   "spelling": "brand",
+   "serial": "1008014",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“1008013” then “1008015”. The list skips 1008014."
+  },
+  {
+   "recall": "Z-2310-2026",
+   "maker": "Intuitive Surgical",
+   "model": "da Vinci 5",
+   "spelling": "brand",
+   "serial": "1011337",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“ASSY,DV5 TOWER,IS5000” with “Part Number: 470653-01 Serial Numbers: ... 1011337”. The listed serials are the NIR handheld camera's, not the system's the row names, so a person should look whether this da Vinci 5 carries that camera."
+  },
+  {
+   "recall": "Z-2310-2026",
+   "maker": "Intuitive Surgical",
+   "model": "da Vinci SP",
+   "spelling": "brand",
+   "serial": "SP0277",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Brand Name: Da Vinci 5 ... Model/Catalog Number: 380746”. The da Vinci SP is another Intuitive system the recall does not name."
+  },
+  {
+   "recall": "Z-0588-2026",
+   "maker": "Pivotal Health Solutions",
+   "model": "Quantum Intersegmental Table",
+   "spelling": "brand",
+   "serial": "Q4H21877",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Quantum Intersegmental Table” and “All serial numbers.” Every table is in; the recall shows no serial form, so this one is made up."
+  },
+  {
+   "recall": "Z-0588-2026",
+   "maker": "Pivotal Health Solutions",
+   "model": "AMQ400H",
+   "spelling": "brand",
+   "serial": "Q4H22104",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model/Catalog Number: AMQ400H” and “All serial numbers.” The row holds the catalog number."
+  },
+  {
+   "recall": "Z-0912-2026",
+   "maker": "Nipro",
+   "model": "Surdial DX",
+   "spelling": "brand",
+   "serial": "21EW0075",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“21EW0073\t21EW0075”. Listed."
+  },
+  {
+   "recall": "Z-0912-2026",
+   "maker": "Nipro",
+   "model": "MC+SDX01",
+   "spelling": "brand",
+   "serial": "25ew5340",
+   "typed": "lower case",
+   "link": true,
+   "expect": "yes",
+   "why": "“REF: MC+SDX01” and “25EW5340”. Listed; the row has it in lower case."
+  },
+  {
+   "recall": "Z-0912-2026",
+   "maker": "Nipro",
+   "model": "Surdial DX",
+   "spelling": "brand",
+   "serial": "20EW0003",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“20EW0002\t20EW0005”. The list skips 20EW0003."
+  },
+  {
+   "recall": "Z-0912-2026",
+   "maker": "Nipro",
+   "model": "Surdial X",
+   "spelling": "brand",
+   "serial": "18EX0214",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Hemodialysis System, Surdial DX”. The Surdial X is Nipro's earlier dialysis machine, which the recall does not name."
+  },
+  {
+   "recall": "Z-3193-2026",
+   "maker": "Capintec",
+   "model": "Captus 4000e",
+   "spelling": "brand",
+   "serial": "940872",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“Serial Numbers 940548 through 941398, that have NOT already replaced the original arm with the redesigned arm.” 940872 is in the range, but the row does not say whether its arm was replaced, so a person should look."
+  },
+  {
+   "recall": "Z-3193-2026",
+   "maker": "Capintec",
+   "model": "5430-30152",
+   "spelling": "brand",
+   "serial": "941398",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“Model 5430-30152” and “Serial Numbers 940548 through 941398, that have NOT already replaced the original arm”. The last serial of the range; whether its arm was replaced the row does not say."
+  },
+  {
+   "recall": "Z-3193-2026",
+   "maker": "Capintec",
+   "model": "Captus 4000e",
+   "spelling": "brand",
+   "serial": "941399",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“Serial Numbers 940548 through 941398”. 941399 is one past the end of the range."
+  },
+  {
+   "recall": "Z-0873-2026",
+   "maker": "Olympus",
+   "model": "OER-Pro",
+   "spelling": "brand",
+   "serial": "2915634",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model: OER-Pro; ... Serial #: All;” Every serial is in; the recall shows no serial form, so this one is made up."
+  },
+  {
+   "recall": "Z-0873-2026",
+   "maker": "Olympus",
+   "model": "OER-Pro Endoscope Reprocessor",
+   "spelling": "brand",
+   "serial": "3002781",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Olympus OER-Pro” and “Serial #: All”. Every unit is in."
+  },
+  {
+   "recall": "Z-0873-2026",
+   "maker": "Olympus",
+   "model": "OER-Elite",
+   "spelling": "brand",
+   "serial": "1802256",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Model: OER-Pro”. The OER-Elite is another Olympus endoscope reprocessor the recall does not name."
+  },
+  {
+   "recall": "Z-0940-2026",
+   "maker": "Natus",
+   "model": "MADSEN AccuScreen Probe 8-69-41100",
+   "spelling": "brand",
+   "serial": "1008925",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Part Number: 8-69-41100; ... Serial Numbers: 1008852, 1008888, 1008916, 1008925”. Listed."
+  },
+  {
+   "recall": "Z-0940-2026",
+   "maker": "Natus",
+   "model": "8-69-41100",
+   "spelling": "brand",
+   "serial": "1008926",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“1008925,” then “1008935”. 1008926 is not listed."
+  },
+  {
+   "recall": "Z-0940-2026",
+   "maker": "Natus",
+   "model": "MADSEN AccuScreen",
+   "spelling": "brand",
+   "serial": "1009054",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“MADSEN ACCUSCREEN TEOAE/DPOAE/ABR Probe (P/N 8-69-41100)” and “1009054”. The serials are the probe's; the row names the AccuScreen itself, so a person should look whether this unit is the probe."
+  },
+  {
+   "recall": "Z-1136-2026",
+   "maker": "Sysmex",
+   "model": "TS-10",
+   "spelling": "brand",
+   "serial": "11281",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial Numbers: 11281”. The first serial on the list."
+  },
+  {
+   "recall": "Z-1136-2026",
+   "maker": "Sysmex",
+   "model": "TS-10H Tube Sorter",
+   "spelling": "brand",
+   "serial": "11282",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“Serial Numbers: 11281”. 11282 is next to it but on no line of the list."
+  },
+  {
+   "recall": "Z-1136-2026",
+   "maker": "Sysmex",
+   "model": "BN168792",
+   "spelling": "brand",
+   "serial": "12299",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Catalog Number BN168792” and “12299”. Listed."
+  },
+  {
+   "recall": "Z-3030-2026",
+   "maker": "Fujifilm",
+   "model": "Synapse PACS",
+   "spelling": "brand",
+   "serial": "CV01318490",
+   "typed": "hyphens left out",
+   "link": true,
+   "expect": "yes",
+   "why": "“CV-01318490”. Listed; the row has it without the hyphen."
+  },
+  {
+   "recall": "Z-3030-2026",
+   "maker": "FUJIFILM",
+   "model": "Synapse PACS 7.4",
+   "spelling": "brand",
+   "serial": "CV-01318491",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“CV-01318490”. CV-01318491 is next to a listed serial but is not listed."
+  },
+  {
+   "recall": "Z-3030-2026",
+   "maker": "Fujifilm",
+   "model": "Synapse PACS",
+   "spelling": "brand",
+   "serial": "CV-00494020",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“CV-00494020-38”. The listed serial carries a -38 the row lacks, so a person should look whether this is the same install."
+  },
+  {
+   "recall": "Z-3030-2026",
+   "maker": "Fujifilm",
+   "model": "Synapse 3D",
+   "spelling": "brand",
+   "serial": "CV-00511733",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“FUJIFILM Synapse PACS software v7.4.310”. Synapse 3D is another Fujifilm imaging product the recall does not name."
+  },
+  {
+   "recall": "Z-3224-2026",
+   "maker": "Getinge",
+   "model": "PowerLED 300",
+   "spelling": "brand",
+   "serial": "500190",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Model Number: ARD568474114A; ... Serial Numbers: 500190”. The first serial on the list."
+  },
+  {
+   "recall": "Z-3224-2026",
+   "maker": "Maquet",
+   "model": "ARD568474114A",
+   "spelling": "brand",
+   "serial": "500191",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“500190, 500194”. 500191 is on neither model's list."
+  },
+  {
+   "recall": "Z-3224-2026",
+   "maker": "Maquet",
+   "model": "ARD568474114A",
+   "spelling": "brand",
+   "serial": "4014H000279430",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“Model Number: ARD567501286; ... Serial Numbers: 1314H000217400, 4014H000279430”. The serial is listed under ARD567501286, not ARD568474114A, which the row names, so a person should look."
+  },
+  {
+   "recall": "Z-1217-2026",
+   "maker": "BD",
+   "model": "Alaris Pump Module 8100",
+   "spelling": "brand",
+   "serial": "17377935",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial Numbers: 17377484 17377907 17377935”. Listed."
+  },
+  {
+   "recall": "Z-1217-2026",
+   "maker": "CareFusion",
+   "model": "8100",
+   "spelling": "brand",
+   "serial": "17378091",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Catalog Number: 8100” and “17378091”. Listed."
+  },
+  {
+   "recall": "Z-1217-2026",
+   "maker": "BD",
+   "model": "Alaris 8100",
+   "spelling": "brand",
+   "serial": "17377936",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“17377935” then “17377939”. 17377936 is not listed."
+  },
+  {
+   "recall": "Z-1217-2026",
+   "maker": "BD",
+   "model": "Alaris PC Unit 8015",
+   "spelling": "brand",
+   "serial": "13450822",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“Pump Module model 8100”. The recall describes the PC Unit (PCU) as part of the system but recalls only the model 8100 pump module."
+  },
+  {
+   "recall": "Z-1216-2026",
+   "maker": "Philips",
+   "model": "781270",
+   "spelling": "brand",
+   "serial": "38113",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Product Code (REF): 781270. ... Serial Numbers: 24066, 38113, 17356.” Listed."
+  },
+  {
+   "recall": "Z-1216-2026",
+   "maker": "Philips",
+   "model": "SmartPath to dStream",
+   "spelling": "brand",
+   "serial": "38114",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“Serial Numbers: 24066, 38113, 17356.” Only three units are recalled; 38114 is not one of them."
+  },
+  {
+   "recall": "Z-1216-2026",
+   "maker": "Philips",
+   "model": "Ingenia 3.0T",
+   "spelling": "brand",
+   "serial": "24066",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“SmartPath to dStream for XR and 3.0T” with “MR systems with SW version R11.1 and R12.1” and “Serial Numbers: 24066”. The listed serials belong to the SmartPath upgrade, not to the scanner the row names, so a person should confirm this 3.0T carries that upgrade."
+  },
+  {
+   "recall": "Z-1216-2026",
+   "maker": "Philips Medical Systems",
+   "model": "EPIQ 7",
+   "spelling": "salisbury",
+   "serial": "US51234567",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“SmartPath to dStream for XR and 3.0T”. The recall is about an MR upgrade; the EPIQ 7 is a Philips ultrasound."
+  },
+  {
+   "recall": "Z-2878-2026",
+   "maker": "GE Healthcare",
+   "model": "Portrait Core Services",
+   "spelling": "brand",
+   "serial": "SWT26110010TA",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“SWT26110010TA”. Listed."
+  },
+  {
+   "recall": "Z-2878-2026",
+   "maker": "GE HealthCare",
+   "model": "5700592",
+   "spelling": "brand",
+   "serial": "3m1d3b100d",
+   "typed": "lower case",
+   "link": true,
+   "expect": "yes",
+   "why": "“REF 5700592” and “3M1D3B100D”. Listed; the row has it in lower case."
+  },
+  {
+   "recall": "Z-2878-2026",
+   "maker": "GE Healthcare",
+   "model": "Portrait Core Services",
+   "spelling": "brand",
+   "serial": "SWT26110011TA",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“SWT26110010TA”. SWT26110011TA is next to a listed serial but is not listed."
+  },
+  {
+   "recall": "Z-2878-2026",
+   "maker": "GE Healthcare",
+   "model": "Dash 5000",
+   "spelling": "salisbury",
+   "serial": "SD008123456GA",
+   "typed": "as listed",
+   "link": false,
+   "expect": "no",
+   "why": "“GE Healthcare Portrait Core Services SW V 1.2.0, REF 5700592.” The Dash 5000 is a GE bedside monitor the recall does not name."
+  },
+  {
+   "recall": "Z-2957-2026",
+   "maker": "Kico",
+   "model": "ARVIS Surgical Navigation System Gen 2",
+   "spelling": "brand",
+   "serial": "6006A1118",
+   "typed": "as listed",
+   "link": true,
+   "expect": "yes",
+   "why": "“Serial Number 6006A1118”. The first serial on the list."
+  },
+  {
+   "recall": "Z-2957-2026",
+   "maker": "Kico",
+   "model": "IN-29200",
+   "spelling": "brand",
+   "serial": "6006A1150",
+   "typed": "as listed",
+   "link": true,
+   "expect": "no",
+   "why": "“6006A1149” and “6006A1152”. 6006A1150 is not listed, with or without a suffix."
+  },
+  {
+   "recall": "Z-2957-2026",
+   "maker": "Kico",
+   "model": "ARVIS",
+   "spelling": "brand",
+   "serial": "6006A1036",
+   "typed": "as listed",
+   "link": true,
+   "expect": "check",
+   "why": "“6006A1036C3”. The listed serial carries a C3 the row lacks, so a person should look whether this is the same unit."
+  }
+ ]
+}

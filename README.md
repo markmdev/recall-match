@@ -2,7 +2,7 @@
 
 Recall Match holds each FDA device recall against your hospital's equipment list in Jira Service Management, down to the serial number. It opens a service desk task for each unit it finds, with the recall's own words, and asks a person wherever the recall's list can't decide.
 
-On 40 equipment recalls drawn at random from the past year (126 units, written the way a hospital's list holds them): of 59 units the recalls named, it found 52 and sent 3 to a person, and missed 4. Of 56 units the recalls didn't name, it flagged none.
+Measured on 1 December 2026, on 40 equipment recalls drawn at random from the past year (135 units, written the way a hospital's list holds them): of 62 units the recalls named, it found 57, sent 2 to a person and missed 3. Of 55 units the recalls didn't name, it flagged none. Its first such measure, on 27 November 2026, on 40 other recalls: it found 52 of 59 named units, sent 3 to a person and missed 4, and flagged none of 56.
 
 Each task is a service desk request of type "Device recall", with a priority from the recall's class, a link to the unit in Assets, and the unit's department as its component where the space has one by that name. The FDA posts about 19 device recalls a week, about 60 product lines in all.
 
@@ -48,14 +48,27 @@ npm run measure
 
 runs the matcher on three hand-labelled sets of devices placed on real 2025 recalls and prints, for each set, how many named units it found, sent to a person or missed, and how many unnamed units it left alone, sent to a person or flagged wrongly. The matcher was changed after its first run on each of those three.
 
-It also runs the whole check, linking included, on a fresh set (`measure/fresh.json`): 126 units on 40 equipment recalls of the shipped year, drawn at random, each written as a hospital's equipment list holds it (the maker's brand name, the model as its label shows it), and labelled from the recalls' own words before the matcher ever ran on them. Its first run, which is the one these numbers come from, and the matcher was not changed for it:
+It also runs the whole check, linking included, on two fresh sets. Each is 40 equipment recalls of the shipped year drawn at random, with units written as a hospital's equipment list holds them (the maker's brand name, the model as its label shows it), labelled from the recalls' own words by a reader who never saw the matcher, before the matcher ever ran on them. Each set's first run is kept in `measure/<set>-result.json`, which the result page shows; a later run prints its numbers and leaves those files as they are.
+
+### The current measure: 1 December 2026
+
+`measure/fresh-2.json`: 135 units on 40 recalls, drawn with seed 20261201, leaving out every recall event of the first fresh set's draw. The matcher was not changed for it. Its first run:
+
+- Of 62 units a recall names, it found 57, sent 2 to a person and missed 3. All three misses are list rows that never reached their recall: a LinkBio CORE Workstation written as maker Link Bio and its product code 87-9136, an Arjo Carevo, and a Natus MADSEN AccuScreen probe written with its part number. The two sent to a person: a Leksell Gamma Knife Icon serial the recall lists under the Icon, and an Abbott serial typed without the zero after SCM.
+- Of 55 units no recall names, it left 49 alone and sent 6 to a person. No false alarm.
+- Of 18 units the recall's words leave to a person, it sent 10 to a person, called 5 affected and cleared 3. The 5 called affected: a serial inside a three-part range that covers only 46 units, two serials the recall lists under a sibling model (Ingenia 1.5T for a 1.5T CX, Allura Xper FD10F for an FD10C), a da Vinci 5 whose serial the recall lists for its camera, and a CORE Shoulder System when the recall names only its workstation. The 3 cleared: two rows that never reached their recall (a Brainlab AIRO, whose pendants the recall lists, and a Natus MADSEN AccuScreen, whose probe it lists), and a Kico ARVIS serial missing the C3 the recall's serial carries.
+- Of the 114 list rows that should reach their recall, 88 did by name, 18 once a person confirmed the name and 8 never did. Of the 21 that shouldn't, 14 never did, 6 were offered to a person to confirm, and 1 reached it by name: a plain Trilogy Evo, on a recall of the Trilogy Evo Universal; its unit went to a person.
+
+### The first measure: 27 November 2026
+
+`measure/fresh.json`: 126 units on 40 other recalls. Its first run, and the matcher was not changed for it:
 
 - Of 59 units a recall names, it found 52, sent 3 to a person and missed 4: two because the list's maker is not the name the FDA files (Werfen for Instrumentation Laboratory; Spectral Instruments Imaging for Spectral Instruments), one because the list's model is not the FDA's (a rotor the list calls SW 40 Ti and the FDA ROTOR ASSY-SW40), and one serial typed with the package's P the recall says may be there.
 - Of 56 units no recall names, it left 50 alone and sent 6 to a person. No false alarm.
 - Of 11 units the recall's words leave to a person, it sent 3 to a person, called 5 affected and cleared 3 it never linked.
 - Of the 100 list rows that should reach their recall, 79 did by name, 14 once a person confirmed the name and 7 never did. Of the 26 that shouldn't, 22 never did and 4 were offered to a person to confirm.
 
-The run writes `measure/fresh-result.json`, which the result page shows.
+The matcher was then changed, among other things to fix those misses (`test/fresh-misses.test.js`), so this set no longer measures it fresh: it now finds 55 of the 59 and sends 4 to a person.
 
 ```
 npm test

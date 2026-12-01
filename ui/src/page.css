@@ -75,6 +75,14 @@ code { font-family: var(--ds-font-family-code, ui-monospace, monospace); }
 .tested h4 { margin-top: 16px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--ds-text-subtle, #44546f); }
 .tested .nowrap { white-space: nowrap; }
 .tested h4:first-of-type { margin-top: 8px; }
+.measures { margin: 8px 0 12px; }
+.measures th, .measures td { padding: 4px 8px; font-size: 13px; }
+.measures th:not(:first-child), .measures td:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.measures th small { display: block; font-weight: 400; }
+.measures tr:not(.group) td:first-child { padding-left: 20px; color: var(--ds-text-subtle, #44546f); }
+.measures tr.group td { font-weight: 600; padding-top: 10px; }
+.measures td.bad { color: var(--ds-text-danger, #ae2e24); font-weight: 600; }
+.measured .before { display: block; margin-top: 6px; color: var(--ds-text-subtle, #44546f); }
 
 .work { padding: 16px 20px 14px 18px; border: 1px solid var(--ds-border, #dcdfe4); border-left: 4px solid var(--ds-border-bold, #758195); border-radius: 8px; display: grid; gap: 8px; }
 .work.class-I { border-left-color: var(--ds-border-danger, #e2483d); }

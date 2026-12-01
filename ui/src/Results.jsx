@@ -3,7 +3,7 @@ import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useEffect, useState } from "react";
 import { ANSWER } from "../../src/check/words.js";
-import { fresh, labelled as of, tally as n } from "./fresh.js";
+import { first, fresh } from "./fresh.js";
 import { call, useCall } from "./api.js";
 import { Answer, Quote, RecallClass, Unit, Verdict, count, date } from "./parts.jsx";
 
@@ -158,27 +158,74 @@ function Sample({ s }) {
 
 const WORST = { yesno: 0, noyes: 1, checkno: 2, checkyes: 3, yescheck: 4, nocheck: 5 };
 
+const ROWS = [
+  ["Units a recall names", "named", "all"],
+  ["found", "named", "yes"],
+  ["sent to a person", "named", "check"],
+  ["missed", "named", "no", true],
+  ["Units no recall names", "unnamed", "all"],
+  ["left alone", "unnamed", "no"],
+  ["sent to a person", "unnamed", "check"],
+  ["called affected", "unnamed", "yes", true],
+  ["Units the recall's words leave to a person", "open", "all"],
+  ["sent to a person", "open", "check"],
+  ["called affected", "open", "yes"],
+  ["cleared", "open", "no"],
+  ["List rows that should reach their recall", "links", "all"],
+  ["reached it by name", "links", "exact"],
+  ["once a person confirmed the name", "links", "person"],
+  ["never reached it", "links", "none", true],
+  ["List rows that shouldn't", "strays", "all"],
+  ["never reached it", "strays", "none"],
+  ["offered to a person to confirm", "strays", "person"],
+  ["reached it by name", "strays", "exact", true],
+];
+
+function linkWords(w) {
+  if (w.link && w.linked === "none") return "The check never linked this row to the recall.";
+  if (!w.link && w.linked === "exact") return "The check linked this row to the recall by name, though the recall doesn't name this model.";
+  return null;
+}
+
+function Differ({ m, title }) {
+  const differ = [...m.differ].sort((a, b) => WORST[a.expect + a.answer] - WORST[b.expect + b.answer]);
+  if (differ.length === 0) return null;
+  return (
+    <details>
+      <summary>{title} ({differ.length})</summary>
+      {differ.map((w) => (
+        <article key={w.recall + w.id} className="differ">
+          <p><b>{w.maker} {w.model}</b> · <code>{w.id}</code> <small className="nowrap">{w.recall}</small></p>
+          <p className="small">Labelled <Answer answer={w.expect} />, the check said <Answer answer={w.answer} /></p>
+          {linkWords(w) && <p className="small">{linkWords(w)}</p>}
+          <p className="small">{w.why}</p>
+        </article>
+      ))}
+    </details>
+  );
+}
+
 function Fresh() {
-  const differ = fresh.wrong.filter((w) => w.answer !== w.expect).sort((a, b) => WORST[a.expect + a.answer] - WORST[b.expect + b.answer]);
   return (
     <>
       <h4>On recalls nobody tuned it on</h4>
-      <p className="small">{count(fresh.recalls, "recall")} of the year, drawn at random, and {count(fresh.devices, "unit")} written the way a hospital's list writes them, each labelled from the recall's own words before the check ever ran on them. This is its first run on them, and the check wasn't changed for it.</p>
-      <p>Of <b>{of("yes")}</b> units a recall names, it found <b>{n("yes", "yes")}</b>, sent <b>{n("yes", "check")}</b> to a person and missed <b>{n("yes", "no")}</b>.</p>
-      <p>Of {of("no")} units no recall names, it left {n("no", "no")} alone and sent {n("no", "check")} to a person.{n("no", "yes") ? ` It called ${n("no", "yes")} affected.` : " No false alarm."}</p>
-      <p>Of {of("check")} the recall's words leave to a person, it sent {n("check", "check")} to a person, called {n("check", "yes")} affected and cleared {n("check", "no")}.</p>
-      {differ.length > 0 && (
-        <details>
-          <summary>Where the check and the labels differ ({differ.length})</summary>
-          {differ.map((w) => (
-            <article key={w.recall + w.id} className="differ">
-              <p><b>{w.maker} {w.model}</b> · <code>{w.id}</code> <small className="nowrap">{w.recall}</small></p>
-              <p className="small">Labelled <Answer answer={w.expect} />, the check said <Answer answer={w.answer} /></p>
-              <p className="small">{w.why}</p>
-            </article>
+      <p className="small">Twice now: {count(fresh.recalls, "recall")} of the year drawn at random, with units written the way a hospital's list writes them, each labelled from the recall's own words before the check ran on them. Each column is the check's first run on its set, and the check wasn't changed for either. Between the two it was changed, among other things to fix what the first run got wrong, and the second set was drawn after that.</p>
+      <p>Of <b>{fresh.named.all}</b> units a recall names, it found <b>{fresh.named.yes}</b>, sent <b>{fresh.named.check}</b> to a person and missed <b>{fresh.named.no}</b>.</p>
+      <table className="measures">
+        <thead>
+          <tr><th></th><th>{date(fresh.on)}<small>{count(fresh.units, "unit")}, current</small></th><th>{date(first.on)}<small>{count(first.units, "unit")}, earlier</small></th></tr>
+        </thead>
+        <tbody>
+          {ROWS.map(([words, group, key, bad]) => (
+            <tr key={group + key} className={key === "all" ? "group" : undefined}>
+              <td>{words}</td>
+              {[fresh, first].map((m) => <td key={m.on} className={bad && m[group][key] > 0 ? "bad" : undefined}>{m[group][key]}</td>)}
+            </tr>
           ))}
-        </details>
-      )}
+        </tbody>
+      </table>
+      <Differ m={fresh} title={`Where the check and the labels differ, ${date(fresh.on)}`} />
+      <Differ m={first} title={`Where the check and the labels differed, ${date(first.on)}`} />
     </>
   );
 }
