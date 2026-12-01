@@ -7,7 +7,7 @@
 // Each device is a model and a lot or serial placed against a real recall. Its label was written from reading the
 // recall's own text: "yes" the recall names the unit, "no" it doesn't, "check" it names the model but no list can
 // decide the unit. The notes in sets.json say how each set was made.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { check, link, linkKey } from "../src/check/check.js";
 import { decide } from "../src/matcher/decide.js";
 import { openStore } from "../src/recalls/store.js";
@@ -30,8 +30,8 @@ export function measure() {
   });
 }
 
-export async function fresh() {
-  const { devices } = read("fresh.json");
+export async function fresh(name) {
+  const { set, devices } = read(`${name}.json`);
   const store = openStore((name) => readFileSync(new URL(`../recalls/${name}`, import.meta.url)));
   const units = devices.map((d, k) => ({ id: String(k), maker: d.maker, model: d.model, serial: d.serial }));
   const verdicts = new Map();
@@ -50,21 +50,26 @@ export async function fresh() {
     linking[(d.link ? "should link, " : "should not link, ") + linked] = (linking[(d.link ? "should link, " : "should not link, ") + linked] ?? 0) + 1;
     if (answer !== d.expect || (d.link && linked === "none") || (!d.link && linked !== "none")) wrong.push({ recall: d.recall, maker: d.maker, model: d.model, id: d.serial, link: d.link, linked, expect: d.expect, answer, why: d.why });
   });
-  return { set: "fresh", recalls: new Set(devices.map((d) => d.recall)).size, devices: devices.length, tally, linking, wrong };
+  return { set, recalls: new Set(devices.map((d) => d.recall)).size, devices: devices.length, tally, linking, wrong };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const n = (r, key) => r.tally[key] ?? 0;
   const rows = [["set", "named by the recall", "found", "to a person", "MISSED", "not named", "left alone", "to a person", "FALSE ALARM", "needs a person", "to a person", "flagged", "missed"]];
-  const latest = await fresh();
-  writeFileSync(new URL("fresh-result.json", import.meta.url), JSON.stringify(latest, null, 1) + "\n");
-  const results = [...measure(), latest];
+  const latest = [];
+  for (const name of ["fresh", "fresh-2"]) {
+    const result = await fresh(name);
+    const first = new URL(`${name}-result.json`, import.meta.url);
+    if (!existsSync(first)) writeFileSync(first, JSON.stringify(result, null, 1) + "\n");
+    latest.push(result);
+  }
+  const results = [...measure(), ...latest];
   for (const r of results) rows.push([r.set,
     n(r, "yes yes") + n(r, "yes check") + n(r, "yes no"), n(r, "yes yes"), n(r, "yes check"), n(r, "yes no"),
     n(r, "no no") + n(r, "no check") + n(r, "no yes"), n(r, "no no"), n(r, "no check"), n(r, "no yes"),
     n(r, "check check") + n(r, "check yes") + n(r, "check no"), n(r, "check check"), n(r, "check yes"), n(r, "check no")]);
   const wide = rows[0].map((_, k) => Math.max(...rows.map((row) => String(row[k]).length)));
   for (const row of rows) console.log(row.map((cell, k) => String(cell).padStart(wide[k])).join("  "));
-  for (const [what, count] of Object.entries(latest.linking).sort()) console.log(`fresh, ${what}: ${count}`);
+  for (const r of latest) for (const [what, count] of Object.entries(r.linking).sort()) console.log(`${r.set}, ${what}: ${count}`);
   if (process.argv.includes("-v")) for (const r of results) for (const w of r.wrong) console.log(`set ${r.set} ${w.recall}: ${w.maker ? w.maker + " " : ""}${w.model} ${w.id} is labelled "${w.expect}"${w.linked ? ` (${w.link ? "links" : "doesn't link"}; linked: ${w.linked})` : ""} (${w.why}) and answered "${w.answer}"`);
 }

@@ -2,7 +2,7 @@ import Button from "@atlaskit/button/new";
 import Spinner from "@atlaskit/spinner";
 import React, { useEffect, useState } from "react";
 import { call } from "./api.js";
-import { fresh, labelled, tally } from "./fresh.js";
+import { first, fresh } from "./fresh.js";
 import { Own } from "./Own.jsx";
 import { count, date } from "./parts.jsx";
 
@@ -50,7 +50,7 @@ export function Start({ home, reload, go }) {
     <section className="start">
       <h2 className="claim">Recall Match holds each FDA device recall against your hospital's equipment list in Jira Service Management, down to the serial number.</h2>
       <p className="lead">It opens a service desk task for each unit it finds, with the recall's own words, and asks a person wherever the recall's list can't decide.</p>
-      <p className="measured">On {fresh.recalls} equipment recalls drawn at random from the past year ({count(fresh.devices, "unit")}, written the way a hospital's list holds them): of {labelled("yes")} units the recalls named, it found {tally("yes", "yes")} and sent {tally("yes", "check")} to a person, and missed {tally("yes", "no")}. Of {labelled("no")} units the recalls didn't name, it flagged {tally("no", "yes") || "none"}.</p>
+      <p className="measured">Measured {date(fresh.on)} on {fresh.recalls} equipment recalls drawn at random from the past year ({count(fresh.units, "unit")}, written the way a hospital's list holds them): of {fresh.named.all} units the recalls named, it found {fresh.named.yes}, sent {fresh.named.check} to a person and missed {fresh.named.no}. Of {fresh.unnamed.all} units the recalls didn't name, it flagged {fresh.unnamed.yes || "none"}. <span className="before">The first such measure, {date(first.on)}: it found {first.named.yes} of {first.named.all}, sent {first.named.check} to a person and missed {first.named.no}; it flagged {first.unnamed.yes || "none"} of {first.unnamed.all}.</span></p>
       <p className="small">{count(home.events, "FDA device recall")} ({count(home.lines, "product line")}) posted from {date(home.from)} to {date(home.to)} are read and ready.</p>
 
       {ready ? (
