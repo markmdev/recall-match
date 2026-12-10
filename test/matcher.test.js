@@ -5,11 +5,12 @@ import { decide } from "../src/matcher/decide.js";
 
 // The labels were written by hand from each recall's own text, before the matcher ran on its set. These are the
 // counts the published numbers rest on, as measured on 14 November 2026: a change to the matcher that moves one of
-// them has to be looked at, not waved through.
+// them has to be looked at, not waved through. Set 1 moved on 10 December 2026: two numbers the labels clear (a
+// GMDN code and a catalog number written after a model label) are no longer read as serials in the recall's text.
 test("the three hand-labelled sets come out as they were measured", () => {
   const tallies = Object.fromEntries(measure().map((r) => [r.set, r.tally]));
   assert.deepEqual(tallies, {
-    1: { "yes yes": 107, "yes check": 1, "no no": 73, "no check": 9, "check check": 5 },
+    1: { "yes yes": 107, "yes check": 1, "no no": 75, "no check": 7, "check check": 5 },
     2: { "yes yes": 79, "yes check": 1, "no no": 58, "no check": 5, "no yes": 1, "check check": 12 },
     3: { "yes yes": 77, "no no": 43, "no check": 7, "check check": 14, "check yes": 1 },
   });

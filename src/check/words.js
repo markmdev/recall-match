@@ -11,12 +11,14 @@ export const NO_LINE = {
 export const UNKNOWN = /^(?:n\/?a|none|unknown|unk|tbd|0+|-+|\?+|see\s+(?:tag|label|unit)|not\s+(?:known|available|listed)|no\s+serial|missing)$/iu;
 
 /** One sentence that leads into the recall's quoted line. id: the unit's serial or lot as its owner writes it. */
-export function why(answer, quote, id) {
+export function why(answer, quote, typed) {
   const kind = quote?.kind, Noun = quote?.noun ?? "Serial", noun = Noun.toLowerCase();
+  const id = quote?.read ?? typed, from = quote?.read ? `, read from the barcode,` : "";
   if (answer === "yes") {
-    if (kind === "range") return `${Noun} ${id} is inside a range on the recall's list:`;
+    if (kind === "inclusive") return `${Noun} ${id}${from} is the recall's own limit, and its words include it:`;
+    if (kind === "range") return `${Noun} ${id}${from} is inside a range on the recall's list:`;
     if (kind === "all") return "The recall covers every unit of this model:";
-    return `${Noun} ${id} is on the recall's list:`;
+    return `${Noun} ${id}${from} is on the recall's list:`;
   }
   if (answer === "unnamed") return "The recall doesn't name this model, so its list says nothing about the unit.";
   if (NO_LINE[answer]) return `${NO_LINE[answer]} Its task stays open until someone says what was done.`;
@@ -25,7 +27,10 @@ export function why(answer, quote, id) {
     if (UNKNOWN.test(id.trim())) return `The equipment list gives "${id}" as this unit's serial, and the recall names its model.`;
     if (kind === "sibling") return `${Noun} ${id} is on this recall's list for another model, ${quote.recall}:`;
     if (kind === "part") return "The recall lists the serials of a part, not of the device, so someone has to look at the unit:";
-    if (kind === "elsewhere") return `${Noun} ${id} is in the recall's text, under another product:`;
+    if (kind === "elsewhere") return `${Noun} ${id} is in the recall's text, under another product${quote.under ? `, ${quote.under}` : ""}:`;
+    if (kind === "groups") return `${Noun} ${id} is inside the range only if the maker counts its ${noun}s across their groups in order. Read group by group, ${quote.range.from} < ${id} < ${quote.range.to}, but the recall doesn't say the ${noun}s run that way:`;
+    if (kind === "noids") return /^\d{12,14}$/.test(String(id).trim()) && quote.in !== "product" && quote.to - quote.from >= 12 ? `${id} is the product's UDI, not a unit's serial. No unit-level identifiers in this notice:` : "No unit-level identifiers in this notice. It names the product, so someone has to look at the unit:";
+    if (kind === "condition" && quote.listed) return `${Noun} ${id} is on the recall's list, but only for units that meet this condition, which the equipment list doesn't show:`;
     if (kind === "maker") return `${Noun} ${id} is on this recall's list, under another product from the same maker:`;
     if (kind === "within") return `${Noun} ${id} is part of a longer number in the recall's text:`;
     if (kind === "text") return `${Noun} ${id} is in the recall's text, but not on this model's list:`;
@@ -34,7 +39,7 @@ export function why(answer, quote, id) {
     if (kind) return "The recall names this model, but its list can't decide the unit:";
     return "The recall names this model, but its text can't decide the unit.";
   }
-  if (kind === "outside") return `${Noun} ${id} is outside the recall's list:`;
+  if (kind === "outside") return `${Noun} ${id}${from} is outside the recall's list:`;
   if (kind === "nearest") return `The recall's list doesn't name ${noun} ${id}. The nearest it lists:`;
   if (kind === "list") return `The recall's list doesn't name ${noun} ${id}. The list starts:`;
   return `The recall's list doesn't name ${noun} ${id}.`;

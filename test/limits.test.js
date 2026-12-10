@@ -22,7 +22,8 @@ test("a serial set against the recall's lower limit", () => {
   assert.deepEqual(limits("Z-0151-2027", "3122005", "8104547", "8200000", "8104548"), [
     ["check", { ...limit, side: "below", covers: false }],
     ["check", { ...limit, side: "above", covers: true }],
-    ["check", { ...limit, side: "at", covers: true }],
+    // "Greater than or equal to 8104548" names 8104548 itself: no ordering question
+    ["yes", undefined],
   ]);
 });
 

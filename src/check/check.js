@@ -4,9 +4,11 @@
 //   3. a unit whose serial a recall of its maker lists for another product goes to a person
 import { decide, listedIn, withoutSuffix } from "../matcher/decide.js";
 import { firmWithin, linker, makerNames, namesMaker } from "../matcher/link.js";
-import { has, norm, once, parse } from "../matcher/parse.js";
+import { barcode, has, norm, once, parse } from "../matcher/parse.js";
 import { excerpt, quote } from "../matcher/quote.js";
 import { UNKNOWN } from "./words.js";
+
+const ORDER = { no: 0, check: 1, yes: 2 };
 
 export const linkKey = (maker, model, recall) => [maker, model, recall].join("\u0001");
 
@@ -56,10 +58,17 @@ export function ask(recall, text, as, units, parsed = parse(text.code, recall.pr
   return units.map((unit) => {
     if (!named) return { unit, answer: "unnamed", by: "the recall doesn't name this model", quote: null };
     if (!unit.serial || UNKNOWN.test(String(unit.serial).trim())) return { unit, answer: "check", by: "no serial on the list", quote: null };
-    const serial = withoutSuffix(text.code, unit.serial);
-    const { answer, by } = decide(about, as, serial, reading, parsed);
-    const found = quote(about, as, serial, answer, reading, parsed);
-    return { unit, answer, by, quote: found && { ...found, ...excerpt(found.in === "product" ? recall.product : text.code, found.start, found.end) } };
+    // a barcode in the serial field is asked by its serial (21), then its lot (10)
+    const read = barcode(unit.serial), tries = read ? [["Serial", read.serial], ["Lot", read.lot]].filter(([, id]) => id) : [[null, withoutSuffix(text.code, unit.serial)]];
+    let best = null;
+    for (const [noun, id] of tries) {
+      const said = decide(about, as, id, reading, parsed);
+      if (!best || ORDER[said.answer] > ORDER[best.answer]) best = { ...said, noun, id };
+    }
+    const { answer, by, noun, id } = best;
+    const found = quote(about, as, id, answer, reading, parsed);
+    return { unit, answer, by: read ? `${by}, with the ${noun.toLowerCase()} read from the barcode` : by, ...(read ? { read: id } : {}),
+      quote: found && { ...found, ...(read ? { read: id, noun } : {}), ...excerpt(found.in === "product" ? recall.product : text.code, found.start, found.end) } };
   });
 }
 
@@ -67,7 +76,7 @@ export function ask(recall, text, as, units, parsed = parse(text.code, recall.pr
 export async function elsewhere(said, recall, siblings, text) {
   for (const other of siblings ?? []) {
     if (other.number === recall.number) continue;
-    const t = await text(other.number), at = listedIn(t, said.unit.serial);
+    const t = await text(other.number), at = listedIn(t, said.read ?? said.unit.serial);
     if (at) return { ...said, answer: "check", by: said.by + ", then found on " + other.number, quote: { kind: "sibling", recall: other.number, in: "code", start: at.start, end: at.end, ...excerpt(t.code, at.start, at.end) } };
   }
   return said;

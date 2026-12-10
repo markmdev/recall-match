@@ -4,7 +4,8 @@
 //   "no"     the recall doesn't name it
 // Code reads the recall's text where it can. Where it says it can't (parse's flags), a model's reading of the text
 // is used, and code has already checked that every id in that reading is written in the text.
-import { bare, beside, computable, gtinOk, has, inRange, isDate, match, norm, once, parse, tokens, versioned } from "./parse.js";
+import { inclusive } from "./limits.js";
+import { bare, beside, computable, grouped, gtinOk, has, idPlace, inRange, isEnd, isDate, match, norm, once, parse, tokens, versioned } from "./parse.js";
 
 const names = (p, model) => (p.models ?? []).some((m) => has(String(m), model) || has(model, String(m)));
 
@@ -29,12 +30,21 @@ function matchReading(reading, recall, model, ident, parsed) {
   const listed = (p) => (p.ids ?? []).some((x) => norm(x) === i);
   let out = "no";
   for (const p of mine) {
-    if (listed(p)) return "yes";
-    if (bare(i).length >= 4 && (p.ids ?? []).some((x) => bare(x) === bare(i))) return "yes";
+    // a unit the reading lists under a condition (a software version, a date) is still a unit to look at
+    if (listed(p) || (bare(i).length >= 4 && (p.ids ?? []).some((x) => bare(x) === bare(i)))) {
+      if (!p.condition) return "yes";
+      out = "check";
+      continue;
+    }
     const read = (p.ranges ?? []).filter((r) => r && typeof r === "object" && !Array.isArray(r)).map((r) => [String(r.from ?? ""), String(r.to ?? "")]);
     const ranges = read.filter(([a, z]) => once(recall, "written range " + a + " " + z, () => between(recall.code, a, z)));
     if (read.some(([a, z]) => !ranges.some(([b, y]) => a === b && z === y) && (norm(a) === i || norm(z) === i))) return p.condition ? "check" : "yes";
-    if (ranges.some(([a, z]) => inRange(i, a, z))) return p.condition ? "check" : "yes";
+    const inside = ranges.filter(([a, z]) => inRange(i, a, z));
+    if (inside.length) {
+      if (!p.condition && inside.some(([a, z]) => !grouped(a, z) || isEnd(i, a, z))) return "yes";
+      out = "check";
+      continue;
+    }
     if (read.some(([a, z]) => !computable(a, z) || inRange(i, a, z))) out = "check";
     if (p.all && !p.condition && !versioned(recall.desc) && ALL_WORD.test(recall.code)) return "yes";
     if (p.condition || p.all || !((p.ids ?? []).length || ranges.length || read.length)) out = "check";
@@ -68,8 +78,9 @@ export function listedIn(recall, ident) {
   // Kelvin sign do).
   const upper = once(recall, "upper", () => (/[\u017f\u212a]/u.test(recall.code) ? null : recall.code.toUpperCase()));
   if (upper !== null && /^[\x20-\x7e]+$/.test(core) && !upper.includes(core.toUpperCase())) return null;
-  const m = new RegExp(`(?<![A-Za-z0-9])0*${escape(core)}(?![A-Za-z0-9])`, "iu").exec(recall.code);
-  return m ? { start: m.index, end: m.index + m[0].length } : null;
+  const can = idPlace(recall);
+  for (const m of recall.code.matchAll(new RegExp(`(?<![A-Za-z0-9])0*${escape(core)}(?![A-Za-z0-9])`, "giu"))) if (can(m.index)) return { start: m.index, end: m.index + m[0].length };
+  return null;
 }
 
 const SUFFIX = /may\s+(?:include|have|end\s+(?:in|with))\s+(?:an?\s+)?["“']?([A-Z])["”']?\s+at\s+the\s+end/iu;
@@ -103,6 +114,7 @@ export function decide(recall, model, ident, reading = null, parsed = parse(reca
     }
   }
   if (parsed.part) return { answer: "check", by: by + ": the list is a part's serials" };
+  if (answer !== "yes" && inclusive(recall, model, ident)) return { answer: "yes", by: by + ", then found as a limit the recall includes" };
   if (answer === "no" && written(recall, model, ident)) return { answer: "check", by: by + ", then found in the text" };
   return { answer, by };
 }

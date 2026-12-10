@@ -76,8 +76,26 @@ export function dashRange(a, z) {
   return BigInt(splitNumber(a)[2]) < BigInt(splitNumber(z)[2]);
 }
 
+/**
+ * The product codes a multi-product notice writes on lines of their own as headings ("3045-0026", then its lots, then
+ * "3045-0028", ...): codes the product description names, outside any lot or serial label of its own, standing alone
+ * on a line of the text, two or more of them.
+ */
+function headings(text, desc) {
+  const listedInDesc = new Set();
+  for (const m of desc.matchAll(LABEL)) if (m.groups.id) for (const t of tokens(desc.slice(m.index + m[0].length).split(/[\n.;]/u)[0])) listedInDesc.add(norm(t));
+  const named = new Set(tokens(desc).filter((t) => /\d/u.test(t) && t.length >= 4 && !gtinOk(t) && !isDate(t) && !listedInDesc.has(norm(t))).map(norm));
+  if (named.size < 2) return new Set();
+  const found = new Set();
+  for (const line of text.split("\n")) {
+    const t = tokens(line);
+    if (t.length === 1 && named.has(norm(t[0]))) found.add(norm(t[0]));
+  }
+  return found.size >= 2 ? found : new Set();
+}
+
 /** Cuts the text into [kind, value, joined, at line start] pieces in order: item, head, id, model, udi, date, version. */
-function segments(text) {
+function segments(text, desc = "") {
   const marks = [...text.matchAll(ITEM)].map((m) => [m.index, m.index + m[0].length, "item", ""]);
   for (const m of text.matchAll(LABEL)) {
     const kind = ["id", "model", "udi", "date", "version"].find((k) => m.groups[k]);
@@ -92,8 +110,21 @@ function segments(text) {
     const next = n + 1 < clean.length ? clean[n + 1][0] : text.length;
     let at = s;
     while (at > 0 && (text[at - 1] === " " || text[at - 1] === "\t")) at--;
+    // "No UDI" on a line of its own opens the next product as a UDI label does
+    if (kind === "udi" && /(?:^|\n)[ \t]*no[ \t]+$/iu.test(text.slice(Math.max(0, at - 40), s))) at = text.lastIndexOf("\n", s - 1) + 1;
     out.push([kind, text.slice(e, next), more, at === 0 || text[at - 1] === "\n", label ?? ""]);
   });
+  // a product heading on a line of its own inside a list starts the next product: its lots are not the list's
+  const heads = headings(text, desc);
+  if (heads.size) for (let n = 0; n < out.length; n++) {
+    if (out[n][0] !== "id") continue;
+    const lines = out[n][1].split("\n");
+    const k = lines.findIndex((line, j) => j > 0 && tokens(line).length === 1 && heads.has(norm(tokens(line)[0])));
+    if (k < 0) continue;
+    const rest = lines.slice(k + 1).join("\n");
+    out.splice(n + 1, 0, ["head", lines[k] + "\n", "", true, ""], ...(rest.trim() ? [["id", rest, out[n][2], true, out[n][4]]] : []));
+    out[n][1] = lines.slice(0, k).join("\n") + "\n";
+  }
   // the last line of a list or date, when a product's own label follows it, is that next product's name
   for (let n = 0; n < out.length - 1; n++) {
     const [kind, value] = out[n];
@@ -135,7 +166,7 @@ export function parse(code, desc = "") {
   };
   const add = (id) => { b.ids.add(norm(id)); b.hasScope = true; };
 
-  for (let [kind, value, more, atStart, label] of segments(text)) {
+  for (let [kind, value, more, atStart, label] of segments(text, desc)) {
     if (more.trim()) flags.push("a label joins several fields with slashes");
     if (kind === "item") { close(); kind = "head"; }
     else if (b.hasScope && /[A-Za-z0-9]/.test(value.replaceAll("⟦ALL⟧", ""))) {
@@ -268,7 +299,6 @@ export const versioned = (desc) => VERSIONED.test(desc);
 const VERSIONED = /(?:software|firmware)\s+versions?\s*:?\s*(?:v\.?\s*)?\d[\w.\-]*/i;
 export const versionWords = (desc) => VERSIONED.exec(desc);
 
-/** yes: the recall names this unit. check: it names the model, but not by lot or serial. no: neither. */
 const kept = new WeakMap();
 /**
  * A value worked out once for a recall's text, however many units are asked about it: a text can be millions of
@@ -301,7 +331,81 @@ function blocksOf(parsed, model) {
   return { mine };
 }
 
+/**
+ * recall: { code }. A test of whether a place in its text can be a unit's own id: not a list's item number "(5)", and
+ * not inside what a model or software version label gives ("Model Number: 722225", "Software Version: R3.1"), up to
+ * the next label or blank line.
+ */
+export function idPlace(recall) {
+  return once(recall, "id places", () => {
+    const { code } = recall, marks = [];
+    for (const m of code.matchAll(ITEM)) marks.push([m.index, m.index + m[0].length, "item"]);
+    for (const m of code.matchAll(LABEL)) marks.push([m.index, m.index + m[0].length, ["id", "model", "udi", "date", "version"].find((k) => m.groups[k])]);
+    marks.sort((a, b) => a[0] - b[0]);
+    return (at) => {
+      let lo = 0, hi = marks.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (marks[mid][0] <= at) lo = mid + 1; else hi = mid; }
+      const last = marks[lo - 1];
+      if (!last) return true;
+      if (last[2] === "item") return at >= last[1];
+      return !(last[2] === "model" || last[2] === "version") || code.slice(last[1], at).includes("\n\n");
+    };
+  });
+}
+
+/** yes: the recall names this unit. check: it names the model, but not by lot or serial. no: neither. */
 export const blocksFor = (parsed, model) => once(parsed, "blocks of " + model, () => blocksOf(parsed, model));
+
+const groups = (s) => norm(s).split(/[-.]/u);
+
+/**
+ * A range written in groups whose groups before the last differ ("131-2-00580 through 262-3-20277"): nothing says
+ * the maker counts across them, so only its two written ends are known to be on the list.
+ */
+export function grouped(a, z) {
+  const ga = groups(a), gz = groups(z);
+  return ga.length >= 2 && ga.length === gz.length && ga.slice(0, -1).join("-") !== gz.slice(0, -1).join("-");
+}
+
+export const isEnd = (i, a, z) => inRange(i, a, a) || inRange(i, z, z);
+
+/** The conditions of a product's block that a unit's lot or serial can't settle: the software it runs. */
+export const unsettled = (x) => x.cond.filter((c) => c.startsWith("software:"));
+
+/** yes: the block lists the unit with nothing else to settle. if: it lists the unit under a condition or in a range code can't order. */
+function listedBy(x, i) {
+  const hit = x.ids.has(i) || (bare(i).length >= 4 && once(x, "bare ids", () => new Set([...x.ids].map(bare))).has(bare(i)));
+  const inside = x.ranges.filter(([a, z]) => inRange(i, a, z));
+  if (!hit && !inside.length) return null;
+  if (!hit && inside.every(([a, z]) => grouped(a, z) && !isEnd(i, a, z))) return "if";
+  return unsettled(x).length ? "if" : "yes";
+}
+
+/**
+ * Why a unit the model's own list names is still a unit to look at: { how: "condition" } when the list sets a
+ * condition (a software version), { how: "groups", range } when only a range written in groups holds it. Else null.
+ */
+export function onListIf(parsed, model, ident) {
+  const i = norm(ident);
+  for (const x of blocksFor(parsed, model).mine ?? []) {
+    if (listedBy(x, i) !== "if") continue;
+    const range = x.ranges.find(([a, z]) => inRange(i, a, z) && grouped(a, z) && !isEnd(i, a, z));
+    const named = x.ids.has(i) || (bare(i).length >= 4 && [...x.ids].some((y) => bare(y) === bare(i)));
+    return named || !range ? { how: "condition" } : { how: "groups", range };
+  }
+  return null;
+}
+
+/** A GS1 barcode typed where a serial goes, "(01)00840094455993(11)260220(21)2225150": its serial (21) and lot (10). */
+export function barcode(typed) {
+  const s = String(typed ?? "").replace(/\s+/gu, "");
+  if (!/^\(01\)\d{12,14}(?:\(\d{2,4}\)[^(]+)+$/u.test(s)) return null;
+  const ai = Object.fromEntries([...s.matchAll(AI)].map(([, k, v]) => [k, v]));
+  return ai["21"] || ai["10"] ? { serial: ai["21"] ?? null, lot: ai["10"] ?? null } : null;
+}
+
+/** The text lists no lot, serial or range for any product, and doesn't say "all": nothing names a unit. */
+export const noUnits = (parsed) => parsed.blocks.every((x) => !x.ids.size && !x.ranges.length && !x.maybe.length && !x.all);
 
 export function match(parsed, model, ident) {
   const { blocks } = parsed, { mine, answer } = blocksFor(parsed, model);
@@ -309,9 +413,10 @@ export function match(parsed, model, ident) {
   const i = norm(ident);
   let out = "no";
   for (const x of mine) {
-    if (x.ids.has(i) || x.ranges.some(([a, z]) => inRange(i, a, z))) return "yes";
-    if (bare(i).length >= 4 && once(x, "bare ids", () => new Set([...x.ids].map(bare))).has(bare(i))) return "yes";
-    if (x.ranges.some(([a, z]) => !computable(a, z)) || x.maybe.some(([a, z]) => inRange(i, a, z))) out = "check";
+    const listed = listedBy(x, i);
+    if (listed === "yes") return "yes";
+    if (listed === "if") { out = "check"; continue; }
+    if (x.ranges.some(([a, z]) => !computable(a, z) || (grouped(a, z) && groups(i).length === groups(a).length && each(norm(i)) !== each(norm(a)))) || x.maybe.some(([a, z]) => inRange(i, a, z))) out = "check";
     if (x.all) {
       if (!x.cond.length && !versioned(parsed.desc)) return "yes";
       out = "check";
