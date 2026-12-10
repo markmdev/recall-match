@@ -4,8 +4,8 @@
 //   "no"     the recall doesn't name it
 // Code reads the recall's text where it can. Where it says it can't (parse's flags), a model's reading of the text
 // is used, and code has already checked that every id in that reading is written in the text.
-import { inclusive } from "./limits.js";
-import { bare, beside, computable, grouped, gtinOk, has, idPlace, inRange, isEnd, isDate, match, norm, once, parse, tokens, versioned } from "./parse.js";
+import { soleLimit } from "./limits.js";
+import { bare, beside, computable, fits, grouped, gtinOk, has, idPlace, inRange, isEnd, isDate, kindAt, match, norm, once, parse, tokens, versioned } from "./parse.js";
 
 const names = (p, model) => (p.models ?? []).some((m) => has(String(m), model) || has(model, String(m)));
 
@@ -20,28 +20,49 @@ export function productsFor(reading, recall, model, parsed) {
   return unnamed.length || products.length !== 1 ? unnamed : products;
 }
 
+/**
+ * Whether the text's own words can name an id read as `kind` (a barcode's serial or lot) where they write `written`:
+ * "yes", "if" (the text doesn't say which kind it is) or null (it is the other kind). Unkinded ids fit anywhere.
+ */
+function writtenFits(recall, written, kind) {
+  if (!kind) return "yes";
+  const at = [...recall.code.matchAll(new RegExp(`(?<![A-Za-z0-9])0*${escape(norm(written))}(?![A-Za-z0-9])`, "giu"))].map((m) => fits(kindAt(recall, m.index), kind));
+  return at.includes("yes") ? "yes" : at.includes("if") || !at.length ? "if" : null;
+}
+
 /** The same question asked of a model's reading: { products: [{ models, all, ids, ranges, condition }], short }. */
-function matchReading(reading, recall, model, ident, parsed) {
+function matchReading(reading, recall, model, ident, parsed, kind = null) {
   const products = reading.products;
   if (!products.some((p) => names(p, model)) && !has(recall.desc, model) && !has(recall.code, model)) return "no";
   const mine = productsFor(reading, recall, model, parsed);
   if (!mine.length) return "check";
   const i = norm(ident);
-  const listed = (p) => (p.ids ?? []).some((x) => norm(x) === i);
+  const listed = (p) => (p.ids ?? []).some((x) => norm(x) === i) && writtenFits(recall, ident, kind) !== null;
   let out = "no";
   for (const p of mine) {
     // a unit the reading lists under a condition (a software version, a date) is still a unit to look at
-    if (listed(p) || (bare(i).length >= 4 && (p.ids ?? []).some((x) => bare(x) === bare(i)))) {
-      if (!p.condition) return "yes";
+    const id = (p.ids ?? []).find((x) => norm(String(x)) === i || (bare(i).length >= 4 && bare(String(x)) === bare(i)));
+    const fit = id === undefined ? null : writtenFits(recall, String(id), kind);
+    if (fit) {
+      if (!p.condition && fit === "yes") return "yes";
       out = "check";
       continue;
     }
-    const read = (p.ranges ?? []).filter((r) => r && typeof r === "object" && !Array.isArray(r)).map((r) => [String(r.from ?? ""), String(r.to ?? "")]);
+    // a product whose words are one limit on its lots or serials: the limit's own id, when the words include it
+    const limit = soleLimit(p.condition, recall.code);
+    if (limit && limit.value === i && fits(limit.kind, kind) !== null) {
+      const owned = names(p, model) || mine.length === 1;
+      if (owned && limit.inclusive && fits(limit.kind, kind) === "yes" && !versioned(recall.desc)) return "yes";
+      out = "check";
+      continue;
+    }
+    const read = (p.ranges ?? []).filter((r) => r && typeof r === "object" && !Array.isArray(r)).map((r) => [String(r.from ?? ""), String(r.to ?? "")])
+      .filter(([a]) => writtenFits(recall, a, kind) !== null);
     const ranges = read.filter(([a, z]) => once(recall, "written range " + a + " " + z, () => between(recall.code, a, z)));
-    if (read.some(([a, z]) => !ranges.some(([b, y]) => a === b && z === y) && (norm(a) === i || norm(z) === i))) return p.condition ? "check" : "yes";
+    if (read.some(([a, z]) => !ranges.some(([b, y]) => a === b && z === y) && (norm(a) === i || norm(z) === i))) return p.condition || writtenFits(recall, ident, kind) !== "yes" ? "check" : "yes";
     const inside = ranges.filter(([a, z]) => inRange(i, a, z));
     if (inside.length) {
-      if (!p.condition && inside.some(([a, z]) => !grouped(a, z) || isEnd(i, a, z))) return "yes";
+      if (!p.condition && inside.some(([a, z]) => (!grouped(a, z) || isEnd(i, a, z)) && writtenFits(recall, a, kind) === "yes")) return "yes";
       out = "check";
       continue;
     }
@@ -64,13 +85,16 @@ function between(code, a, z) {
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
 /** The id is in the recall's own text, and the recall names the model: never answer "no" to that. */
-function written(recall, model, ident) {
+function written(recall, model, ident, kind) {
   if (!once(recall, "names " + model, () => has(recall.code + " " + recall.desc, model))) return false;
-  return Boolean(listedIn(recall, ident));
+  return Boolean(listedIn(recall, ident, kind));
 }
 
-/** Where an id stands in a recall's lot and serial text (recall.code) as a word of its own, whatever its leading zeros: { start, end } or null. */
-export function listedIn(recall, ident) {
+/**
+ * Where an id stands in a recall's lot and serial text (recall.code) as a word of its own, whatever its leading zeros:
+ * { start, end } or null. kind: "serial" or "lot" when the id was read as one; the text's ids of the other kind don't count.
+ */
+export function listedIn(recall, ident, kind = null) {
   if (gtinOk(ident) || isDate(ident)) return null;
   const core = ident.replace(/^0+/, "") || ident;
   // A plain search first: it is many times faster than the pattern on a long text. It can only be trusted to say
@@ -79,7 +103,7 @@ export function listedIn(recall, ident) {
   const upper = once(recall, "upper", () => (/[\u017f\u212a]/u.test(recall.code) ? null : recall.code.toUpperCase()));
   if (upper !== null && /^[\x20-\x7e]+$/.test(core) && !upper.includes(core.toUpperCase())) return null;
   const can = idPlace(recall);
-  for (const m of recall.code.matchAll(new RegExp(`(?<![A-Za-z0-9])0*${escape(core)}(?![A-Za-z0-9])`, "giu"))) if (can(m.index)) return { start: m.index, end: m.index + m[0].length };
+  for (const m of recall.code.matchAll(new RegExp(`(?<![A-Za-z0-9])0*${escape(core)}(?![A-Za-z0-9])`, "giu"))) if (can(m.index) && fits(kindAt(recall, m.index), kind) !== null) return { start: m.index, end: m.index + m[0].length };
   return null;
 }
 
@@ -97,24 +121,25 @@ const ORDER = { no: 0, check: 1, yes: 2 };
  * recall: { code, desc }, the recall's lot and serial text and its product description.
  * reading: a model's reading of the text, or null when there is none. It is used only where code flags the text.
  * parsed: parse(recall.code, recall.desc), when the caller has it already.
+ * kind: "serial" or "lot" when the unit's id was read as one (a barcode's (21) or (10)): only the recall's ids of that
+ * kind name it, and one it doesn't say the kind of leaves it to a person.
  * Returns { answer, by }: by says who read the text.
  */
-export function decide(recall, model, ident, reading = null, parsed = parse(recall.code, recall.desc)) {
-  let answer = match(parsed, model, ident), by = "code";
+export function decide(recall, model, ident, reading = null, parsed = parse(recall.code, recall.desc), kind = null) {
+  let answer = match(parsed, model, ident, kind), by = "code";
   if (parsed.flags.length) {
     if (!reading) {
       // Code can't be trusted with this text and nobody else has read it: a model the recall names goes to a person.
       if (answer === "no" && has(recall.code + " " + recall.desc, model)) answer = "check";
       by = "code, unsure";
     } else {
-      const theirs = matchReading(reading, recall, model, ident, parsed);
+      const theirs = matchReading(reading, recall, model, ident, parsed, kind);
       if (reading.short) { answer = theirs; by = "model"; }
       // A long list was shortened for the model, so it saw the text's shape and code saw every id: take the stronger.
       else { answer = ORDER[theirs] > ORDER[answer] ? theirs : answer; by = "model and code"; }
     }
   }
   if (parsed.part) return { answer: "check", by: by + ": the list is a part's serials" };
-  if (answer !== "yes" && inclusive(recall, model, ident)) return { answer: "yes", by: by + ", then found as a limit the recall includes" };
-  if (answer === "no" && written(recall, model, ident)) return { answer: "check", by: by + ", then found in the text" };
+  if (answer === "no" && written(recall, model, ident, kind)) return { answer: "check", by: by + ", then found in the text" };
   return { answer, by };
 }

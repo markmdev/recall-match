@@ -39,8 +39,14 @@ test("a listed serial whose product is limited to a software version is a unit t
 
 test("a model's reading that lists a serial under a condition sends it to a person too", () => {
   const reading = { short: true, products: [{ models: ["11327600"], all: false, ids: ["180550"], ranges: [], condition: "Software Versions VE40B and VE50B" }] };
-  const flagged = { code: "Model Number: 11327600. Serial Numbers: 180550 (see attachment) Software Versions VE40B and VE50B.", reading };
-  assert.equal(ask(artis, flagged, "11327600", [{ serial: "180550" }])[0].answer, "check");
+  // the wildcard is what code can't read, so this text is decided by the model's reading alone
+  const flagged = { code: "Model Number: 11327600. Serial Numbers: 180550, XXXXX. Software Versions VE40B and VE50B.", reading };
+  const [a] = ask(artis, flagged, "11327600", [{ serial: "180550" }]);
+  assert.equal(a.by, "model");
+  assert.equal(a.answer, "check");
+  const plain = { ...flagged, reading: { ...reading, products: [{ ...reading.products[0], condition: "" }] } };
+  const [b] = ask(artis, plain, "11327600", [{ serial: "180550" }]);
+  assert.deepEqual([b.answer, b.by], ["yes", "model"]);
 });
 
 // Z-3320-2026: the whole lot and serial text is "UDI: 00849436000723".
@@ -113,4 +119,63 @@ test("the answers both reviewers called right stay as they were", () => {
   // Z-1113-2026: "(10) ... Azurion 3 M15 ... Serial Numbers: 25, 54, 50 ..."; "(11) ... Azurion 5 M12 ... Serial Numbers: 62, 7, 8 ..."
   assert.deepEqual(answers("Z-1113-2026", "Azurion 3 M15", "25"), ["yes"]);
   assert.deepEqual(answers("Z-1113-2026", "Azurion 5 M12", "7"), ["yes"]);
+});
+
+// Z-1017-2026: "CMSC Model Number/Model Number/Serial Numbers/SID/UDI code:" heads rows such as
+// "MRT-3020/4A	MEXL-3020/5D	5DB2152002	30058153	(01)04987670102615(21)4AA2152001".
+test("a table header joining several fields doesn't make its rows a model's name", () => {
+  assert.deepEqual(answers("Z-1017-2026", "MRT-3020/MEXL-3020", "(01)04987670102615(21)4AA2152001", "4AA2152001", "5DB2152002", "4AA2152002"), ["check", "check", "yes", "no"]);
+});
+
+test("a barcode's serial is matched only against serials, and its lot only against lots", () => {
+  const pump = { product: "Example Pump" }, listed = { code: "Serial numbers: 111111, 222222" };
+  const got = ask(pump, listed, "Example Pump", [{ serial: "(01)00840094455993(21)999999(10)111111" }, { serial: "(01)00840094455993(21)111111(10)999999" }, { serial: "(01)00840094455993(10)111111" }]);
+  assert.deepEqual(got.map((a) => a.answer), ["no", "yes", "check"]);
+  assert.match(why(got[2].answer, got[2].quote, "x"), /^The barcode has no serial \(21\), and the recall lists this model by serial/);
+  // Z-2968-2026: "Serial Numbers:131-2-00580 through 262-3-20277"
+  assert.deepEqual(answers("Z-2968-2026", "222S", "(01)01061303186165(21)131-2-00579(10)131-2-00580", "(01)01061303186165(21)131-2-00580", "(01)01061303186165(10)131-2-00580"), ["no", "yes", "check"]);
+  // Z-3334-2026: "Lot: 1826666"
+  assert.deepEqual(answers("Z-3334-2026", "40122716", "(01)00840420109705(21)1826666(10)1826667", "(01)00840420109705(10)1826666", "(01)00840420109705(21)1826666"), ["no", "yes", "check"]);
+});
+
+// Z-1113-2026: "(2) Model Number: 722222; System Product Name: Azurion 3 M15; UDI-DI: 00884838099210;" and
+// "(9) Model Number: 722229; System Product Name: Azurion 3 M12; UDI-DI: 00884838116726; Serial Numbers: 5, 9, ..."
+test("a barcode whose product code the recall gives another product is looked at, naming both codes", () => {
+  const [other, own] = asked("Z-1113-2026", "Azurion 3 M12", "(01)00884838099210(21)5", "(01)00884838116726(21)5");
+  assert.equal(other.answer, "check");
+  assert.equal(other.quote.kind, "gtin");
+  assert.match(why(other.answer, other.quote, "x"), /00884838099210, is not the one the recall gives this model/);
+  assert.match(other.quote.text, /0088483809920[0-9]|00884838116726/);
+  assert.equal(own.answer, "yes");
+  // Z-2283-2026 gives no product code of its own beside the model: a barcode isn't held to one
+  assert.equal(answers("Z-2283-2026", "CI-1601-04", "(01)00840094455993(11)260220(17)290228(21)2225150")[0], "yes");
+});
+
+test("a limit decides only inside its own product's lot or serial clause", () => {
+  const pump = (product, code, ...ids) => ask({ product }, { code }, "Example Pump", ids.map((serial) => ({ serial }))).map((a) => a.answer);
+  assert.deepEqual(pump("Example Pump and Other Pump", "Model: Example Pump\nSerial numbers: 1111, 2222\nModel: Other Pump\nSerial numbers >= 6000", "6000", "2222"), ["check", "yes"]);
+  for (const id of ["123/456", "123-ABC"]) assert.deepEqual(pump("Example Pump", "Model: Example Pump\nSerial numbers <= " + id, "123", id), ["check", "yes"]);
+  const limit = "All serial numbers less than or equal to 5000";
+  assert.deepEqual(pump("Example Pump", "Model: Example Pump; " + limit, "5000", "4999"), ["yes", "check"]);
+  assert.deepEqual(pump("Example Pump software version 1.0", limit, "5000"), ["check"]);
+  assert.deepEqual(pump("Example Pump", "Model: Example Pump; " + limit + "; Software Version: 1.0", "5000"), ["check"]);
+  assert.deepEqual(pump("Example Pump", "Model: Example Pump; Serial numbers less than 5000", "5000"), ["check"]);
+  // Z-0897-2026 gives each gown its own limit ("CT5505T ALL LOT NUMBERS LESS THAN OR EQUAL TO 22GASN043"): the family
+  // name alone doesn't say which product's limit holds
+  assert.deepEqual(answers("Z-0897-2026", "ChemoPlus", "22GASN043"), ["check"]);
+  assert.deepEqual(answers("Z-0897-2026", "CT5505T", "22GASN043"), ["yes"]);
+  // Z-0151-2027: "Product Code: 3122011 ... Lot/Serial Number: Greater than or equal to:  8001716", two spaces and all
+  assert.deepEqual(answers("Z-0151-2027", "3122011", "8001716"), ["yes"]);
+  // Z-0112-2027: "TMS-6016 Operator's Manual up to and including revision 11.0": a manual's revision, not a unit's id
+  assert.deepEqual(answers("Z-0112-2027", "TMS-6016", "revision", "11.0"), ["check", "check"]);
+});
+
+test("every answer's reader fits the column it is kept in", () => {
+  const all = [
+    ...asked("Z-1017-2026", "MRT-3020/MEXL-3020", "(01)04987670102615(21)4AA2152001", "4AA2152002"),
+    ...asked("Z-1113-2026", "Azurion 3 M12", "(01)00884838099210(21)5", "(01)00884838116726(21)5"),
+    ...asked("Z-2968-2026", "222S", "(01)01061303186165(10)131-2-00580", "(01)01061303186165(21)200-2-10000"),
+    ...asked("Z-0151-2027", "3122005", "8104548", "(01)00887761981928(21)8104548"),
+  ];
+  for (const a of all) assert.ok(a.by.length <= 60, a.by);
 });

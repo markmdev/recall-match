@@ -163,7 +163,7 @@ export async function recallPage(event, { live = true } = {}) {
     units: [...standing(answers, tasks).values()].map(parsed).map((a) => {
       const t = task.get(a.unit_id);
       return { unit: unit.of(a.unit_id), answer: unit.answer(a.unit_id, a.answer), recall: a.recall, quote: a.quote,
-        task: t ? { key: t.issue_key, due: t.due, opened: t.opened_at, outcome: t.outcome, note: t.note, by: t.closed_by, at: t.closed_at, doneInJira: Boolean(inJira[t.issue_key]?.done) } : null };
+        task: t ? { key: t.issue_key, due: t.due, opened: t.opened_at, answer: t.answer, outcome: t.outcome, note: t.note, by: t.closed_by, at: t.closed_at, doneInJira: Boolean(inJira[t.issue_key]?.done) } : null };
     }).sort((a, b) => rank[a.answer] - rank[b.answer] || (a.unit.where < b.unit.where ? -1 : 1)),
   };
 }

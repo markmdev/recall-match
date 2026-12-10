@@ -27,6 +27,8 @@ export function why(answer, quote, typed) {
     if (UNKNOWN.test(id.trim())) return `The equipment list gives "${id}" as this unit's serial, and the recall names its model.`;
     if (kind === "sibling") return `${Noun} ${id} is on this recall's list for another model, ${quote.recall}:`;
     if (kind === "part") return "The recall lists the serials of a part, not of the device, so someone has to look at the unit:";
+    if (kind === "gtin") return quote.own ? `The barcode's product code, ${quote.gtin}, is not the one the recall gives this model, so someone has to check which product the unit is. This model's:` : `The barcode's product code, ${quote.gtin}, is the one the recall gives another product, so someone has to check which product the unit is${quote.text ? ":" : "."}`;
+    if (kind === "missing") return `The barcode has no ${quote.missing} (${quote.ai}), and the recall lists this model by ${quote.missing}, so someone has to read it off the unit${quote.text ? ". The list:" : "."}`;
     if (kind === "elsewhere") return `${Noun} ${id} is in the recall's text, under another product${quote.under ? `, ${quote.under}` : ""}:`;
     if (kind === "groups") return `${Noun} ${id} is inside the range only if the maker counts its ${noun}s across their groups in order. Read group by group, ${quote.range.from} < ${id} < ${quote.range.to}, but the recall doesn't say the ${noun}s run that way:`;
     if (kind === "noids") return /^\d{12,14}$/.test(String(id).trim()) && quote.in !== "product" && quote.to - quote.from >= 12 ? `${id} is the product's UDI, not a unit's serial. No unit-level identifiers in this notice:` : "No unit-level identifiers in this notice. It names the product, so someone has to look at the unit:";
