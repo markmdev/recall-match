@@ -4,3 +4,5 @@ out/
 ui/node_modules
 ui/dist
 .wrangler/
+data/spend.json
+data/spend.json.*

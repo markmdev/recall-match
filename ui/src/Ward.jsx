@@ -2,10 +2,6 @@ import SectionMessage, { SectionMessageAction } from "@atlaskit/section-message"
 import React from "react";
 import { useCall } from "./api.js";
 
-const TITLE = {
-  yes: "This unit is under a Class I recall, the most serious kind.",
-  check: "This unit's model is under a Class I recall, the most serious kind.",
-};
 const cut = (words, most) => (words.length > most ? words.slice(0, most).replace(/\s+\S*$/, "") + " …" : words);
 
 export function Ward() {
@@ -22,13 +18,13 @@ export function Ward() {
   if (!answer?.units?.length) return null;
   return (
     <div className="ward">
-      {answer.units.map((u) => (
-        <SectionMessage key={u.tag} appearance="error" title={TITLE[u.answer]}>
+      {answer.units.map((u, n) => (
+        <SectionMessage key={n} appearance="error" title="A Class I FDA recall, the most serious kind, names this unit's model.">
           <p><b>Call Clinical Engineering before you use it.</b></p>
-          <p>{[u.tag, u.type || u.model, u.where].filter(Boolean).join(" · ")}{u.serial ? `, serial ${u.serial}` : ""}</p>
+          <p>{u.named ? <>{u.named}, the unit this request names.</> : "The unit picked in this request."}</p>
           {u.recalls.map((r) => (
             <div key={r.number} className="ward-recall">
-              <p><b>{r.number}</b>{u.answer === "yes" && r.answer === "check" ? ", which may name this unit" : ""} · {cut(r.product, 70)}</p>
+              <p><b>{r.number}</b> · {cut(r.product, 70)}</p>
               {r.action && (
                 <details>
                   <summary>What the maker asks for</summary>

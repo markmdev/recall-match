@@ -25,6 +25,12 @@ const reading = (number) => {
 
 const out = here("../recalls");
 mkdirSync(out, { recursive: true });
+// Sites hold tasks and records against these recalls, so a new copy keeps every one the last copy had.
+if (existsSync(`${out}/index.json`)) {
+  const had = new Set(raw.recall.map((r) => r.product_res_number));
+  const gone = JSON.parse(readFileSync(`${out}/index.json`, "utf8")).recalls.map((r) => r.number).filter((n) => !had.has(n));
+  if (gone.length) throw new Error(`Not written: ${gone.length} recalls in recalls/ aren't in data/raw/ (${gone.slice(0, 5).join(", ")}${gone.length > 5 ? ", ..." : ""}). Fetch from the first day recalls/index.json has.`);
+}
 for (const file of readdirSync(out)) rmSync(`${out}/${file}`);
 
 const SHARD = 4_000_000;      // characters of text in a shard, before it is packed

@@ -2,11 +2,12 @@
   "name": "recall-match",
   "version": "0.1.0",
   "private": true,
-  "description": "Holds each FDA device recall against your hospital's equipment list in Jira Service Management, down to the serial number, and opens a service desk task for each unit it finds.",
+  "description": "Checks the FDA's device recalls it has from openFDA against your hospital's equipment list in Jira Service Management, down to the serial number, opens a service request for each unit it finds, and routes unclear matches to a person for review.",
   "license": "Apache-2.0",
   "scripts": {
     "test": "node --test",
-    "measure": "node measure/run.js"
+    "measure": "node measure/run.js",
+    "recalls": "node data/refresh.js"
   },
   "engines": {
     "node": ">=22"

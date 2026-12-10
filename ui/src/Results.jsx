@@ -9,6 +9,23 @@ import { Answer, Quote, RecallClass, Unit, Verdict, count, date } from "./parts.
 
 const sum = (row) => row.yes + row.check + row.no + row.waiting;
 
+/**
+ * What the weekly check did with recalls whose lots code can't read. The AI reads only those naming a model on the
+ * list (due); a summary kept before that rule has no `mine`, and every such recall was due.
+ */
+function Reading({ week, ai }) {
+  const due = week.mine ?? week.hard, others = week.hard - due;
+  const why = ai.stopped ? `: the app has reached its limit of $${ai.limit} of AI for this site` : ai.ledger === "unreachable" ? ": the app couldn't check its AI budget, so it didn't use the AI" : ai.ledger ? ": the app's AI budget is used up for now" : "";
+  return (
+    <p>
+      {week.earlier ? count(week.hard, "product line the weekly checks brought", "product lines the weekly checks brought") : `${week.hard} of these product lines`} {week.hard === 1 ? "gives its" : "give their"} lots and serials in text the app's rules can't read.
+      {week.mine !== undefined && (due === 0 ? ` None of them names a model on your list, so the app used no AI on ${week.hard === 1 ? "it" : "them"}.` : ` ${due === week.hard ? (due === 1 ? "It names" : "They all name") : `${due} of them name${due === 1 ? "s" : ""}`} a model on your list${others ? `, so the AI was offered only ${due === 1 ? "that one" : "those"}` : ""}.`)}
+      {week.read > 0 && ` Atlassian's AI read ${week.read === due ? (due === 1 ? "it" : "them all") : week.read}, and the app checked each serial it gave against the recall's text.`}
+      {week.read < due && ` ${week.read === 0 ? (due === 1 ? "Its units" : "Their units") : `The units of the other ${due - week.read === 1 ? "one" : due - week.read}`} go to a person${why}.`}
+    </p>
+  );
+}
+
 /** The weekly check: what the last one brought, and a way to run it now. */
 function Week({ week, ai, onDone }) {
   const [run, setRun] = useState(null);
@@ -17,7 +34,7 @@ function Week({ week, ai, onDone }) {
     if (!busy) return;
     const again = setInterval(async () => {
       const now = await call("run.status");
-      setRun(now);
+      setRun(now?.problem ? { failed: now.problem } : now);
       if (now?.done) onDone();
     }, 1500);
     return () => clearInterval(again);
@@ -33,17 +50,12 @@ function Week({ week, ai, onDone }) {
       {week ? (
         <p>
           Last run {date(week.at)}. {week.lines === 0 ? "The FDA has posted no recall the app didn't already have." : `The FDA posted ${count(week.events, "recall")} (${count(week.lines, "product line")}) that the app didn't have yet.`}
-          {week.named !== undefined && <>{week.lines > 0 && (week.named === 0 ? " None of them names a model you own." : ` ${week.named} of them name${week.named === 1 ? "s" : ""} a model you own.`)}{" "}{week.opened === 0 ? "No new task was needed." : `${count(week.opened, "new task")} opened.`}</>}
-          {week.classed > 0 && ` The FDA also set the class (I, II or III) of ${count(week.classed, "recall line")} it had posted without one${week.moved ? `, and ${count(week.moved, "open task")} got the shorter Class I date` : ""}.`}
+          {week.named !== undefined && <>{week.lines > 0 && (week.named === 0 ? " None of them names a model you own." : ` ${week.named} of them name${week.named === 1 ? "s" : ""} a model you own.`)}{" "}{week.opened === 0 ? "No new request was needed." : `${count(week.opened, "new request")} opened.`}</>}
+          {week.refused > 0 && <span className="problem"> Jira refused to open {count(week.refused, "request")}; the next check asks again.</span>}
+          {week.classed > 0 && ` The FDA also set the class (I, II or III) of ${count(week.classed, "recall line")} it had posted without one${week.moved ? `, and ${count(week.moved, "open request")} got the shorter Class I date` : ""}.`}
         </p>
-      ) : <p>Once a week the app asks the FDA for the recalls it posted since, reads your list in Assets again, and opens a task for each unit a recall names. It hasn't run yet on this site.</p>}
-      {week?.hard > 0 && (
-        <p>
-          {week.earlier ? count(week.hard, "product line the weekly checks brought", "product lines the weekly checks brought") : `${week.hard} of these product lines`} {week.hard === 1 ? "gives its" : "give their"} lots and serials in text the app's rules can't read.
-          {week.read > 0 && ` Atlassian's AI read ${week.read === week.hard ? (week.hard === 1 ? "it" : "them all") : week.read}, and the app checked each serial it gave against the recall's text.`}
-          {week.read < week.hard && ` ${week.read === 0 ? (week.hard === 1 ? "Its units" : "Their units") : `The units of the other ${week.hard - week.read === 1 ? "one" : week.hard - week.read}`} go to a person${ai.stopped ? `: the app has reached its limit of $${ai.limit} of AI for this site` : ai.ledger === "unreachable" ? ": the app couldn't check its AI budget, so it didn't use the AI" : ai.ledger ? ": the app's AI budget is used up for now" : ""}.`}
-        </p>
-      )}
+      ) : <p>Once a week the app asks the FDA for the recalls it posted since, reads your list in Assets again, and opens a request for each unit a recall names. It hasn't run yet on this site.</p>}
+      {week?.hard > 0 && <Reading week={week} ai={ai} />}
       {ai.asked > 0 && <p className="small">AI used on this site so far: ${ai.usd.toFixed(2)} of the ${ai.limit} the app allows itself. The app's maker pays for it, not your site.</p>}
       <p className="row"><Button onClick={start} isLoading={Boolean(busy)}>Run this week's check now</Button>{busy && <span className="small">{run.step}</span>}{run?.failed && <span className="problem">{run.failed}</span>}</p>
     </div>
@@ -52,16 +64,35 @@ function Week({ week, ai, onDone }) {
 
 /** Whether the recalls reach Atlassian's search and Rovo, and the one step an admin takes for it. */
 function Graph({ graph }) {
+  const { accepted, waiting, refused, probe } = graph;
+  const found = probe?.index === "INDEXED";
   return (
     <div className="graph">
       <h3>Teamwork Graph</h3>
-      {graph.connected && graph.recalls === 0 ? (
+      {graph.connected && accepted + waiting + refused.length === 0 ? (
         <p>Connected. No recall names a model you own, so nothing is in it yet.</p>
       ) : graph.connected ? (
-        <p>{count(graph.recalls, "recall")} that name{graph.recalls === 1 ? "s" : ""} a model you own {graph.recalls === 1 ? "is" : "are"} in the Teamwork Graph as {graph.recalls === 1 ? "a document" : "documents"}, each tied to its tasks. Atlassian's search and Rovo find them a few minutes after a check. A document holds the FDA's public record only: your units stay in Assets and your tasks in Jira.</p>
+        <>
+          <p>Atlassian accepted {count(accepted, "recall document")}. Each holds only the FDA's public record of a recall that names a model you own, and none is linked to your requests: your units stay in Assets and your requests in Jira.</p>
+          {probe && (
+            <p className={found ? "small" : "note"}>
+              {found
+                ? <>Atlassian's search has indexed {probe.number}'s document, the one the app looked up on {date(probe.at)}. Atlassian indexes each document on its own, so the others may take a few minutes more.</>
+                : probe.stored && probe.index === "UNKNOWN"
+                ? <>Atlassian holds {probe.number}'s document, but didn't say whether its search has indexed it (looked up {date(probe.at)}). This page asks again when you open it.</>
+                : probe.stored
+                ? <>Atlassian holds {probe.number}'s document, and its search hasn't indexed it yet (looked up {date(probe.at)}). That usually takes a few minutes; this page asks again when you open it.</>
+                : <>Atlassian hasn't confirmed it holds {probe.number}'s document: the app couldn't find it when it looked it up on {date(probe.at)}. This page asks again when you open it.</>}
+            </p>
+          )}
+          {refused.length > 0 && (
+            <p className="problem">Atlassian turned away {count(refused.length, "document")}: {refused.slice(0, 3).map((r) => `${r.number} (${r.why})`).join(", ")}{refused.length > 3 ? " …" : ""}. The next check sends {refused.length === 1 ? "it" : "them"} again.</p>
+          )}
+          {waiting > 0 && <p className="small">{count(waiting, "more document")} will be sent again on the next check: Atlassian's answer on {waiting === 1 ? "it" : "them"} isn't known.</p>}
+        </>
       ) : (
         <>
-          <p><b>Not connected yet</b>, so Atlassian's search and Rovo can't see the recalls. An organisation admin connects it once: in Atlassian Administration open Connectors, press Add connector, choose Recall Match and press Connect. Only the FDA's public records go in.</p>
+          <p><b>Not connected yet</b>, so Atlassian's search and Rovo can't see the recalls. An organisation admin connects it once: in Atlassian Administration open Connectors, press Add connector, choose Recall Match and press Connect. Only the FDA's public records go in, with no link to your requests.</p>
           <p className="row"><Button onClick={() => router.open("https://admin.atlassian.com")}>Open Atlassian Administration</Button></p>
         </>
       )}
@@ -95,7 +126,7 @@ function Work({ recall, go }) {
       <p className="small">{first.unit.maker} {first.unit.model} · {recall.firm}</p>
       <ul className="units">
         {shown.map((u) => (
-          <li key={u.unit.id}><b>{u.unit.where}</b><span>SN <code>{u.unit.serial}</code></span><span className="owner">{u.unit.owner}</span><Answer answer={u.answer} />{u.task?.key && <span className="key">{u.task.key}</span>}</li>
+          <li key={u.unit.id}><b>{u.unit.where}</b><span>SN <code>{u.unit.serial}</code></span><span className="owner">{u.unit.owner}</span><Answer answer={u.answer} />{u.task?.key ? <span className={u.task.unconfirmed ? "key problem" : "key"}>{u.task.key}{u.task.unknown ? ": Jira didn't answer" : u.task.unconfirmed ? ": not done in Jira" : ""}</span> : (u.answer === "yes" || u.answer === "check") && <span className="key problem">no request</span>}</li>
         ))}
       </ul>
       {recall.units.length > shown.length && <p><Button appearance="subtle" spacing="compact" onClick={() => setAll(true)}>Show all {recall.units.length}</Button></p>}
@@ -252,12 +283,20 @@ export function Results({ go }) {
       ) : (
         <h2 className="headline">{count(r.found, "of your units is", "of your units are")} on a recall's list.{r.look > 0 && <><br />{count(r.look, "more needs", "more need")} a look.</>}</h2>
       )}
-      <p className="lead">{count(r.events, "recall")} the FDA posted from {date(r.from)} to {date(r.to)}, each of your {count(r.units, "unit")} held against the regulator's own lines. The weekly check asks again as it posts new ones.</p>
+      <p className="lead">{count(r.units, "unit")} on the list. The app has {count(r.events, "FDA recall")} from openFDA, first posted {date(r.earliest)} and last posted {date(r.latest)}; it asked for every recall posted since {date(r.from)}, and last asked on {date(r.to)}. Unclear matches go to a person for review, and the weekly check asks openFDA again.</p>
       <p className="row">
-        {r.tasks.open > 0 && <Button appearance="primary" onClick={() => router.open(`/jira/servicedesk/projects/${r.setup.project.key}/queues`)}>Open the {count(r.tasks.open, "task")} in {r.setup.project.key}</Button>}
+        {r.tasks.open > 0 && <Button appearance="primary" onClick={() => router.open(`/jira/servicedesk/projects/${r.setup.project.key}/queues`)}>Open the {count(r.tasks.open, "open request")} in {r.setup.project.key}</Button>}
         {r.recalls > 0 && <Button onClick={() => go("recalls")}>All {count(r.recalls, "recall")}</Button>}
       </p>
-      {r.asked > 0 && <p className="note"><b>{count(r.asked, "model name")} on your list {r.asked === 1 ? "is" : "are"} written differently from the FDA's.</b> Their units aren't checked against that recall until you say. <Button appearance="subtle" spacing="compact" onClick={() => go("names")}>Confirm the names</Button></p>}
+      {r.tasks.open > 0 && <p className="small">One request for each unit and recall, so a unit on two recalls has two. The counts above are units.</p>}
+      {r.jiraDown && <p className="note problem"><b>Jira didn't answer,</b> so the app can't confirm which closed requests are still done there. Open this page again in a moment.</p>}
+      {r.noRequest > 0 && <p className="note problem"><b>{count(r.noRequest, "unit has", "units have")} no request in Jira:</b> Jira refused to open {r.noRequest === 1 ? "it" : "them"}{r.week?.refused ? " on the last weekly check" : ""}. {r.noRequest === 1 ? "It shows" : "They show"} under the recall without a request, and {r.noRequest === 1 ? "its recall" : "their recalls"} can't be closed until the next check opens {r.noRequest === 1 ? "it" : "them"}. A Jira admin can run that check now, below.</p>}
+      {(r.asked > 0 || r.unchecked > 0) && (
+        <div className="note pending">
+          {r.asked > 0 && <p><b>{count(r.waiting, "unit waits", "units wait")} for a person:</b> {count(r.asked, "model name")} on your list {r.asked === 1 ? "is" : "are"} written differently from a recall's, and those units aren't checked against {r.asked === 1 ? "that recall" : "those recalls"} until a Jira admin confirms the name. <Button appearance="subtle" spacing="compact" onClick={() => go("names")}>Confirm the names</Button></p>}
+          {r.unchecked > 0 && <p><b>{count(r.unchecked, "unit wasn't", "units weren't")} checked against any recall:</b> {r.unchecked === 1 ? "its" : "their"} model name is too short to look for. Write the model in full in Assets, as its label does, and the next check looks for it. <Button appearance="subtle" spacing="compact" onClick={() => go("names")}>See which</Button></p>}
+        </div>
+      )}
       <div className="first">
         <div className="column">
           {r.first.list.length > 0 && <h3>Do these first</h3>}

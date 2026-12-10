@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Fetches every medical device recall the FDA posted in the last 12 months, whole, into data/raw/.
+"""Fetches every medical device recall the FDA posted in a span of days, whole, into data/raw/.
 
-    data/fetch.py [YYYY-MM-DD]      the last day of the 12 months; today when left out
+    data/fetch.py [END [START]]     END: the last day, today when left out; START: the first, a year before END when
+                                    left out. A refresh keeps the shipped copy's first day, so no recall a site has
+                                    tasks for drops out of it.
 
 Two openFDA datasets, both free and public: device/recall has each recall's full lot and serial text;
 device/enforcement cuts long texts short but has the recall's class. They are joined on the recall's number.
@@ -10,7 +12,7 @@ import datetime, json, pathlib, sys, time, urllib.parse, urllib.request
 
 RAW = pathlib.Path(__file__).parent / "raw"
 end = datetime.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else datetime.date.today()
-start = end.replace(year=end.year - 1)
+start = datetime.date.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else end.replace(year=end.year - 1)
 
 
 def pull(dataset, field):

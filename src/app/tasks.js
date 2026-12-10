@@ -1,5 +1,5 @@
 // What a task says: one for each unit of each recall, readable on its own in the service desk's queue.
-import { where, why } from "../check/words.js";
+import { ANSWER, where, why } from "../check/words.js";
 
 const text = (value, ...marks) => ({ type: "text", text: value, ...(marks.length ? { marks: marks.map((type) => ({ type })) } : {}) });
 const paragraph = (...content) => ({ type: "paragraph", content: content.filter(Boolean) });
@@ -38,3 +38,20 @@ export function description(unit, recall, answer, quote, action) {
 
 /** What was done with a unit, as the paragraph a closed task's description opens with. zone: the person's time zone in Jira. */
 export const done = (what, by, at, zone) => paragraph(text("What was done: ", "strong"), text(`${what} (${by}, ${new Date(at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: zone })})`));
+
+/** A search that didn't find the unit, as the paragraph an open task's description opens with. */
+export const notFound = (where, by, at, zone) => paragraph(text("Not found yet: ", "strong"), text(`${where} (${by}, ${new Date(at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: zone })}). This task stays open until someone records what became of the unit.`));
+
+/**
+ * The comment that tells an open request its unit's answer changed: what it said before, what it says now and why, in
+ * the words a new request would give. Its summary and description stay as they were opened, and as people edited them.
+ * at: when the check found the change.
+ */
+export function answerChanged(unit, recall, was, answer, quote, at) {
+  const all = description(unit, recall, answer, quote, "").content;
+  const day = new Date(at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+  return { type: "doc", version: 1, content: [
+    paragraph(text("Answer changed: ", "strong"), text(`Recall Match's check on ${day} now says "${ANSWER[answer]}" for this unit, where before it said "${ANSWER[was]}". The summary and description still give the earlier answer. This request stays open until someone records what was done.`)),
+    ...all.slice(0, all.findIndex((n) => n.content?.[0]?.text === "The unit: ")),
+  ] };
+}

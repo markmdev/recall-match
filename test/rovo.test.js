@@ -101,3 +101,26 @@ test("a unit on two lines of one notice, classed differently, shows under each l
   assert.deepEqual(await tagged("II"), ["Z-2939-2026"]);
   assert.deepEqual(await tagged("NONE"), ["Z-0120-2027"]);
 });
+
+test("someone who isn't a Jira admin gets no unit from Rovo or an outside AI client, only the recall's own text, even with the requests' space open to them", async () => {
+  const { site } = await import("../ui/dev/forge/site.js");
+  site.admin = false;
+  site.browse = true;
+  try {
+    const under = await app.underRecall({});
+    assert.match(under.said, /only to Jira admins/);
+    assert.equal(under.recalls, undefined);
+    const listed = await app.serialOnRecall({ serial: "ASSH-0234", recall: "Z-2207-2026" });
+    assert.equal(listed.units, undefined);
+    assert.match(listed.said, /only to Jira admins/);
+    const typed = await app.serialOnRecall({ serial: "A305BP8847", recall: "Z-3264-2026", model: "PRO+" });
+    assert.equal(typed.answer, "Affected");
+    assert.equal(typed.units, undefined);
+    assert.match((await call("results")).problem, /only to Jira admins/);
+    site.admin = true;
+    assert.ok((await app.underRecall({})).recalls.length > 0, "a Jira admin sees them");
+  } finally {
+    site.admin = true;
+    site.browse = true;
+  }
+});
