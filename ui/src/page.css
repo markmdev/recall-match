@@ -78,7 +78,8 @@ code { font-family: var(--ds-font-family-code, ui-monospace, monospace); }
 .measures { margin: 8px 0 12px; }
 .measures th, .measures td { padding: 4px 8px; font-size: 13px; }
 .measures th:not(:first-child), .measures td:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.measures th small { display: block; font-weight: 400; }
+.measures th small { display: block; font-weight: 400; white-space: normal; }
+.measures { width: 100%; }
 .measures tr:not(.group) td:first-child { padding-left: 20px; color: var(--ds-text-subtle, #44546f); }
 .measures tr.group td { font-weight: 600; padding-top: 10px; }
 .measures td.bad { color: var(--ds-text-danger, #ae2e24); font-weight: 600; }

@@ -30,12 +30,13 @@ export function why(answer, quote, typed) {
     if (kind === "elsewhere") return `${Noun} ${id} is in the recall's text, under another product${quote.under ? `, ${quote.under}` : ""}:`;
     if (kind === "groups") return `${Noun} ${id} is inside the range only if the maker counts its ${noun}s across their groups in order. Read group by group, ${quote.range.from} < ${id} < ${quote.range.to}, but the recall doesn't say the ${noun}s run that way:`;
     if (kind === "noids") return /^\d{12,14}$/.test(String(id).trim()) && quote.in !== "product" && quote.to - quote.from >= 12 ? `${id} is the product's UDI, not a unit's serial. No unit-level identifiers in this notice:` : "No unit-level identifiers in this notice. It names the product, so someone has to look at the unit:";
-    if (kind === "condition" && quote.listed) return `${Noun} ${id} is on the recall's list, but only for units that meet this condition, which the equipment list doesn't show:`;
+    if (kind === "condition" && quote.listed) return `${Noun} ${id} is on the recall's list, but only for units that meet this condition, which the equipment list doesn't show.${lookAt(quote)}`;
     if (kind === "maker") return `${Noun} ${id} is on this recall's list, under another product from the same maker:`;
     if (kind === "within") return `${Noun} ${id} is part of a longer number in the recall's text:`;
     if (kind === "text") return `${Noun} ${id} is in the recall's text, but not on this model's list:`;
     if (kind === "model") return "The recall names this model and gives no list for it:";
     if (quote?.limit) return limitWords(Noun, id, quote.limit);
+    if (kind === "condition") return `The recall names this model, but its list can't decide the unit.${lookAt(quote)}`;
     if (kind) return "The recall names this model, but its list can't decide the unit:";
     return "The recall names this model, but its text can't decide the unit.";
   }
@@ -43,6 +44,17 @@ export function why(answer, quote, typed) {
   if (kind === "nearest") return `The recall's list doesn't name ${noun} ${id}. The nearest it lists:`;
   if (kind === "list") return `The recall's list doesn't name ${noun} ${id}. The list starts:`;
   return `The recall's list doesn't name ${noun} ${id}.`;
+}
+
+/** What a person checks on the unit, from the words that leave it undecided. */
+function lookAt(quote) {
+  const words = quote.text ?? "";
+  const software = /software|firmware|(?<![a-z])sw(?![a-z])|version|revision/iu.test(words), date = /expir|manufactur|distribut|shipped|sold|built|dated?(?![a-z])/iu.test(words);
+  if (software && date) return " Check the unit's date and software version against it:";
+  if (software) return " Check the software version on the unit against it:";
+  if (date) return " Check the unit's date against it:";
+  if (/replac|component|part(?![a-z])|module|board|batter|assembl/iu.test(words)) return " Check that part of the unit against it:";
+  return " Check the unit against it:";
 }
 
 /** Where the quoted line is in the recall's text. */

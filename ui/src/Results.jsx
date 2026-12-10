@@ -210,16 +210,17 @@ function Differ({ m, title }) {
   );
 }
 
+const shortDate = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
 function Fresh() {
   return (
     <>
       <h4>On recalls nobody tuned it on</h4>
-      <p className="small">Twice now: {count(fresh.recalls, "recall")} of the year drawn at random, with units written the way a hospital's list writes them, each labelled from the recall's own words before the check ran on them. The dated columns are the check's first run on each set, and the check wasn't changed for either. Between the two it was changed, among other things to fix what the first run got wrong, and the second set was drawn after that. "This build" is today's check on the second set, after later changes.</p>
-      <p className="small">Where the list writes a model's name differently from the FDA, the check waits for a person to confirm it under Model names. The main rows count each name as confirmed the way the set's labels say a person would answer; the rows below them count what the check answers before anyone has.</p>
+      <p className="small">Twice now: {count(fresh.recalls, "recall")} of the year drawn at random, units written the way a hospital's list writes them, each labelled from the recall's own words before the check ran. A dated column is the check's first run on its set, unchanged for it; "This build" is today's check on the {date(fresh.on)} set. Where a list writes a model's name differently from the FDA, the check waits for a person to confirm it under Model names: the first group counts each name answered as the labels say a person would, the second what the check answers before anyone has.</p>
       <p>Of <b>{fresh.named.all}</b> units a recall names, its first run found <b>{fresh.named.yes}</b>, sent <b>{fresh.named.check}</b> to a person and missed <b>{fresh.named.no}</b>. With no name confirmed, it found <b>{fresh.alone.yes}</b>, sent <b>{fresh.alone.check}</b> to a person, and <b>{fresh.alone.waiting}</b> waited for a name. Of <b>{fresh.unnamed.all}</b> units no recall names, it called <b>{fresh.unnamed.yes || "none"}</b> affected and sent <b>{fresh.unnamed.check}</b> to a person.</p>
       <table className="measures">
         <thead>
-          <tr><th></th><th>{date(fresh.on)}<small>{count(fresh.units, "unit")}, first run</small></th><th>This build<small>the same {count(now.units, "unit")}</small></th><th>{date(first.on)}<small>{count(first.units, "unit")}, first run</small></th></tr>
+          <tr><th></th><th>{shortDate(fresh.on)}<small>first run</small></th><th>This build<small>{shortDate(fresh.on)} set</small></th><th>{shortDate(first.on)}<small>first run</small></th></tr>
         </thead>
         <tbody>
           {ROWS.map(([words, group, key, bad]) => (
