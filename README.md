@@ -2,7 +2,7 @@
 
 Recall Match holds each FDA device recall against your hospital's equipment list in Jira Service Management, down to the serial number. It opens a service desk task for each unit it finds, with the recall's own words, and asks a person wherever the recall's list can't decide.
 
-Measured on 1 December 2026, on 40 equipment recalls drawn at random from the past year (135 units, written the way a hospital's list holds them): of 62 units the recalls named, it found 57, sent 2 to a person and missed 3. Of 55 units the recalls didn't name, it flagged none. Its first such measure, on 27 November 2026, on 40 other recalls: it found 52 of 59 named units, sent 3 to a person and missed 4, and flagged none of 56.
+Measured on 1 December 2026, on 40 equipment recalls drawn at random from the past year (135 units, written the way a hospital's list holds them), on its first run: of 62 units the recalls named, it found 57, sent 2 to a person and missed 3; 8 of the 57 were found only once a person confirmed a model name. Of 55 units the recalls didn't name, it called none affected and sent 6 to a person. Of 18 units whose recall's words leave them to a person, it sent 10 to a person, called 5 affected and cleared 3. Its first such measure, on 27 November 2026, on 40 other recalls: it found 52 of 59 named units, sent 3 to a person and missed 4, and called none of 56 affected.
 
 Each task is a service desk request of type "Device recall", with a priority from the recall's class, a link to the unit in Assets, and the unit's department as its component where the space has one by that name. The FDA posts about 19 device recalls a week, about 60 product lines in all.
 
@@ -10,7 +10,7 @@ It is a Forge app for Jira. Everything it keeps stays in the Atlassian site it i
 
 ## What it does
 
-- **Three answers for each unit**: Affected (the recall's list names it), Look at this unit (the recall names the model, but its list can't decide the unit), Not affected. Each comes with the recall's own line and the unit's serial marked in it; a Not affected answer marks the nearest serial the list does name.
+- **Three answers for each unit**: Affected (the recall's list names it), Look at this unit (the recall names the model, but its list can't decide the unit, or names it only under a condition the equipment list doesn't show, such as a software version), Not affected (the recall's list doesn't name this unit; it is not a clinical clearance). Each comes with the recall's own line and the unit's serial marked in it; a Not affected answer shows the nearest serial the list does name, labelled as such. A recall that lists no lot or serial at all says so, with its product line.
 - **Try to catch it out**: any recall of the last 12 months, or one the weekly check brought since, a model and serials of your own, and the answer for each.
 - **Load a sample hospital**: 411 units with real model names go into Assets as a list of their own, and their tasks into a service space of their own. Some serials were placed on real recalls' lists, some just off them, and the result page shows what the check made of each group, with the ones it got differently.
 - **Check your own list**: pick the list you keep in Assets, say which of its fields hold the serial, the model and the maker, and choose the service space for the tasks. The app reads the list and changes nothing in it. Stop it and check the same list again later, and each unit keeps the task it had, with what was done.
@@ -48,14 +48,14 @@ npm run measure
 
 runs the matcher on three hand-labelled sets of devices placed on real 2025 recalls and prints, for each set, how many named units it found, sent to a person or missed, and how many unnamed units it left alone, sent to a person or flagged wrongly. The matcher was changed after its first run on each of those three.
 
-It also runs the whole check, linking included, on two fresh sets. Each is 40 equipment recalls of the shipped year drawn at random, with units written as a hospital's equipment list holds them (the maker's brand name, the model as its label shows it), labelled from the recalls' own words by a reader who never saw the matcher, before the matcher ever ran on them. Each set's first run is kept in `measure/<set>-result.json`, which the result page shows; a later run prints its numbers and leaves those files as they are.
+It also runs the whole check, linking included, on two fresh sets, twice each: once with each model name the list writes differently from the FDA answered as the set's labels say a person would answer it under Model names, and once with no name confirmed, where such a unit has no answer yet ("waiting for a name"). It writes this build's runs to `measure/latest.json`, which the result page shows beside the first runs. Each is 40 equipment recalls of the shipped year drawn at random, with units written as a hospital's equipment list holds them (the maker's brand name, the model as its label shows it), labelled from the recalls' own words by a reader who never saw the matcher, before the matcher ever ran on them. Each set's first run is kept in `measure/<set>-result.json`, which the result page shows; a later run prints its numbers and leaves those files as they are.
 
 ### The current measure: 1 December 2026
 
 `measure/fresh-2.json`: 135 units on 40 recalls, drawn with seed 20261201, leaving out every recall event of the first fresh set's draw. The matcher was not changed for it. Its first run:
 
-- Of 62 units a recall names, it found 57, sent 2 to a person and missed 3. All three misses are list rows that never reached their recall: a LinkBio CORE Workstation written as maker Link Bio and its product code 87-9136, an Arjo Carevo, and a Natus MADSEN AccuScreen probe written with its part number. The two sent to a person: a Leksell Gamma Knife Icon serial the recall lists under the Icon, and an Abbott serial typed without the zero after SCM.
-- Of 55 units no recall names, it left 49 alone and sent 6 to a person. No false alarm.
+- Of 62 units a recall names, it found 57, sent 2 to a person and missed 3. With no model name confirmed, the same run found 49, sent 2 to a person and missed 3, and 8 waited for a person to confirm their model's name. All three misses are list rows that never reached their recall: a LinkBio CORE Workstation written as maker Link Bio and its product code 87-9136, an Arjo Carevo, and a Natus MADSEN AccuScreen probe written with its part number. The two sent to a person: a Leksell Gamma Knife Icon serial the recall lists under the Icon, and an Abbott serial typed without the zero after SCM.
+- Of 55 units no recall names, it called none affected: it left 49 alone and sent 6 to a person. With no name confirmed, it left 37 alone, sent 5 to a person, and 13 waited for a name.
 - Of 18 units the recall's words leave to a person, it sent 10 to a person, called 5 affected and cleared 3. The 5 called affected: a serial inside a three-part range that covers only 46 units, two serials the recall lists under a sibling model (Ingenia 1.5T for a 1.5T CX, Allura Xper FD10F for an FD10C), a da Vinci 5 whose serial the recall lists for its camera, and a CORE Shoulder System when the recall names only its workstation. The 3 cleared: two rows that never reached their recall (a Brainlab AIRO, whose pendants the recall lists, and a Natus MADSEN AccuScreen, whose probe it lists), and a Kico ARVIS serial missing the C3 the recall's serial carries.
 - Of the 114 list rows that should reach their recall, 88 did by name, 18 once a person confirmed the name and 8 never did. Of the 21 that shouldn't, 14 never did, 6 were offered to a person to confirm, and 1 reached it by name: a plain Trilogy Evo, on a recall of the Trilogy Evo Universal; its unit went to a person.
 
@@ -63,12 +63,16 @@ It also runs the whole check, linking included, on two fresh sets. Each is 40 eq
 
 `measure/fresh.json`: 126 units on 40 other recalls. Its first run, and the matcher was not changed for it:
 
-- Of 59 units a recall names, it found 52, sent 3 to a person and missed 4: two because the list's maker is not the name the FDA files (Werfen for Instrumentation Laboratory; Spectral Instruments Imaging for Spectral Instruments), one because the list's model is not the FDA's (a rotor the list calls SW 40 Ti and the FDA ROTOR ASSY-SW40), and one serial typed with the package's P the recall says may be there.
-- Of 56 units no recall names, it left 50 alone and sent 6 to a person. No false alarm.
+- Of 59 units a recall names, it found 52, sent 3 to a person and missed 4 (with no model name confirmed: 41 found, 3 to a person, 11 waiting for a name, 4 missed): two because the list's maker is not the name the FDA files (Werfen for Instrumentation Laboratory; Spectral Instruments Imaging for Spectral Instruments), one because the list's model is not the FDA's (a rotor the list calls SW 40 Ti and the FDA ROTOR ASSY-SW40), and one serial typed with the package's P the recall says may be there.
+- Of 56 units no recall names, it called none affected: it left 50 alone and sent 6 to a person.
 - Of 11 units the recall's words leave to a person, it sent 3 to a person, called 5 affected and cleared 3 it never linked.
 - Of the 100 list rows that should reach their recall, 79 did by name, 14 once a person confirmed the name and 7 never did. Of the 26 that shouldn't, 22 never did and 4 were offered to a person to confirm.
 
-The matcher was then changed, among other things to fix those misses (`test/fresh-misses.test.js`), so this set no longer measures it fresh: it now finds 55 of the 59 and sends 4 to a person.
+The matcher was then changed, among other things to fix those misses (`test/fresh-misses.test.js`), so this set no longer measures it fresh: it now finds 53 of the 59 and sends 6 to a person.
+
+### This build, on the same sets
+
+The matcher changed again on 10 December 2026 (`test/judged.test.js`): a serial the recall lists only under a software version or a sale date, or one between the ends of a range of multi-part serials ("131-2-00580 through 262-3-20277"), is now a unit to look at, not Affected; a lot the recall lists under another catalog heading of the same notice is looked at, not Affected; a limit the recall's words include ("greater than or equal to 8104548") decides its own serial; a barcode typed into the serial field is read for its serial and lot. On the set of 1 December it now finds 55 of the 62 named units, sends 4 to a person and misses 3 (with no name confirmed: 47, 4, 8 waiting, 3); of the 55 unnamed it calls none affected and sends 6 to a person; of the 18 left to a person it sends 11 to a person, calls 4 affected and clears 3. The two named units it no longer finds are an Alinity serial listed under "Software versions 3.6.1 and lower" and a Philips serial listed for "SW version R11.1 and R12.1": the labels call both Affected, and the check now asks a person to confirm the software. The unit it now sends to a person instead of calling it affected is the InnerCool serial inside "131-2-00580 through 262-3-20277".
 
 ```
 npm test
@@ -109,5 +113,6 @@ For the Teamwork Graph, an organisation admin adds the connector once: Atlassian
 
 - It reads the FDA's recalls, so it is for hospitals in the United States.
 - It answers for equipment with a serial or lot number on the list. Supplies tracked only by lot on a shelf are not in an equipment list.
-- A rule such as "serial numbers below 22241440282" goes to a person, with the arithmetic done: the answer says whether the unit's serial is below or above the limit. Serials are not always in order, so the app does not decide it.
+- A rule such as "serial numbers below 22241440282" goes to a person, with the arithmetic done: the answer says whether the unit's serial is below or above the limit. Serials are not always in order, so the app does not decide it. Only the limit itself, where the words include it ("or equal to", "including"), is Affected.
+- A serial the recall lists under a software version or another condition the equipment list doesn't hold is a unit to look at, with the condition marked: the app doesn't know which software the unit runs.
 - The due dates and priorities on tasks are the app's own: 7 days and Critical for a Class I recall; 30 days for the others, High for Class II or not classed yet, Medium for Class III. The FDA sets none.

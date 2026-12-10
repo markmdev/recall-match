@@ -173,6 +173,8 @@ details.clear { margin-top: 20px; }
 .closing { margin-top: 24px; padding-top: 16px; border-top: 2px solid var(--ds-border, #dcdfe4); }
 .record td.line { font: 12px/1.5 var(--ds-font-family-code, ui-monospace, monospace); max-width: 38ch; word-break: break-word; }
 .record mark { background: var(--ds-background-warning-bold, #e2b203); font-weight: 700; }
+.quote mark.near, .record mark.near { background: none; color: inherit; font-weight: 400; padding: 0; border-bottom: 1px dashed var(--ds-border-bold, #758195); }
+.record .near-label { display: block; font: 600 11px/1.4 var(--ds-font-family-body, system-ui, sans-serif); color: var(--ds-text-subtlest, #626f86); text-transform: none; margin-bottom: 2px; }
 @media print { .noprint, .app header { display: none !important; } .app { max-width: none; } }
 
 .own-way { margin-top: 16px; color: var(--ds-text-subtle, #44546f); }

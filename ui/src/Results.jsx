@@ -3,7 +3,7 @@ import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useEffect, useState } from "react";
 import { ANSWER } from "../../src/check/words.js";
-import { first, fresh } from "./fresh.js";
+import { first, fresh, now } from "./fresh.js";
 import { call, useCall } from "./api.js";
 import { Answer, Quote, RecallClass, Unit, Verdict, count, date } from "./parts.jsx";
 
@@ -163,6 +163,11 @@ const ROWS = [
   ["found", "named", "yes"],
   ["sent to a person", "named", "check"],
   ["missed", "named", "no", true],
+  ["The same units, with no model name confirmed", "alone", "all"],
+  ["found", "alone", "yes"],
+  ["sent to a person", "alone", "check"],
+  ["waiting for a person to confirm the name", "alone", "waiting"],
+  ["missed", "alone", "no", true],
   ["Units no recall names", "unnamed", "all"],
   ["left alone", "unnamed", "no"],
   ["sent to a person", "unnamed", "check"],
@@ -209,22 +214,24 @@ function Fresh() {
   return (
     <>
       <h4>On recalls nobody tuned it on</h4>
-      <p className="small">Twice now: {count(fresh.recalls, "recall")} of the year drawn at random, with units written the way a hospital's list writes them, each labelled from the recall's own words before the check ran on them. Each column is the check's first run on its set, and the check wasn't changed for either. Between the two it was changed, among other things to fix what the first run got wrong, and the second set was drawn after that.</p>
-      <p>Of <b>{fresh.named.all}</b> units a recall names, it found <b>{fresh.named.yes}</b>, sent <b>{fresh.named.check}</b> to a person and missed <b>{fresh.named.no}</b>.</p>
+      <p className="small">Twice now: {count(fresh.recalls, "recall")} of the year drawn at random, with units written the way a hospital's list writes them, each labelled from the recall's own words before the check ran on them. The dated columns are the check's first run on each set, and the check wasn't changed for either. Between the two it was changed, among other things to fix what the first run got wrong, and the second set was drawn after that. "This build" is today's check on the second set, after later changes.</p>
+      <p className="small">Where the list writes a model's name differently from the FDA, the check waits for a person to confirm it under Model names. The main rows count each name as confirmed the way the set's labels say a person would answer; the rows below them count what the check answers before anyone has.</p>
+      <p>Of <b>{fresh.named.all}</b> units a recall names, its first run found <b>{fresh.named.yes}</b>, sent <b>{fresh.named.check}</b> to a person and missed <b>{fresh.named.no}</b>. With no name confirmed, it found <b>{fresh.alone.yes}</b>, sent <b>{fresh.alone.check}</b> to a person, and <b>{fresh.alone.waiting}</b> waited for a name. Of <b>{fresh.unnamed.all}</b> units no recall names, it called <b>{fresh.unnamed.yes || "none"}</b> affected and sent <b>{fresh.unnamed.check}</b> to a person.</p>
       <table className="measures">
         <thead>
-          <tr><th></th><th>{date(fresh.on)}<small>{count(fresh.units, "unit")}, current</small></th><th>{date(first.on)}<small>{count(first.units, "unit")}, earlier</small></th></tr>
+          <tr><th></th><th>{date(fresh.on)}<small>{count(fresh.units, "unit")}, first run</small></th><th>This build<small>the same {count(now.units, "unit")}</small></th><th>{date(first.on)}<small>{count(first.units, "unit")}, first run</small></th></tr>
         </thead>
         <tbody>
           {ROWS.map(([words, group, key, bad]) => (
             <tr key={group + key} className={key === "all" ? "group" : undefined}>
               <td>{words}</td>
-              {[fresh, first].map((m) => <td key={m.on} className={bad && m[group][key] > 0 ? "bad" : undefined}>{m[group][key]}</td>)}
+              {[fresh, now, first].map((m) => <td key={m.on ?? "now"} className={bad && m[group][key] > 0 ? "bad" : undefined}>{m[group][key]}</td>)}
             </tr>
           ))}
         </tbody>
       </table>
       <Differ m={fresh} title={`Where the check and the labels differ, ${date(fresh.on)}`} />
+      <Differ m={now} title="Where this build and the labels differ, on the same units" />
       <Differ m={first} title={`Where the check and the labels differed, ${date(first.on)}`} />
     </>
   );

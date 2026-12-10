@@ -16,7 +16,7 @@ export function Quote({ quote }) {
   const found = text.slice(from, to);
   return (
     <figure className="quote">
-      <blockquote>{text.slice(0, from)}{quote.kind === "list" ? found : <mark>{found}</mark>}{text.slice(to)}</blockquote>
+      <blockquote>{text.slice(0, from)}{quote.kind === "list" ? found : <mark className={quote.kind === "nearest" || quote.kind === "outside" ? "near" : undefined}>{found}</mark>}{text.slice(to)}</blockquote>
       <figcaption>{where(quote)}</figcaption>
     </figure>
   );

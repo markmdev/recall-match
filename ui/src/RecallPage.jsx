@@ -7,6 +7,9 @@ import { NO_LINE } from "../../src/check/words.js";
 import { call, useCall } from "./api.js";
 import { Answer, RecallClass, Unit, Verdict, count, date } from "./parts.jsx";
 
+/** A Not affected row's line marks what the list does name, never the unit: it is labelled so, and not marked as a match. */
+const NEAR = { nearest: "Nearest on the list", outside: "The range on the list", list: "The list starts" };
+
 const SHORT = { removed: "removed from use", corrected: "corrected", returned: "returned", clear: "found clear", missing: "not found" };
 
 function Close({ row, event, onDone }) {
@@ -48,7 +51,7 @@ export function Record({ r }) {
             <tr key={u.unit.id}>
               <td>{u.unit.tag}<br />{u.unit.type}, {u.unit.where}<br />SN {u.unit.serial}</td>
               <td><Answer answer={u.answer} /></td>
-              <td className="line">{u.quote ? <>{u.quote.text.slice(0, u.quote.from)}<mark>{u.quote.text.slice(u.quote.from, u.quote.to)}</mark>{u.quote.text.slice(u.quote.to)}</> : NO_LINE[u.answer] ?? "The list doesn't name this serial."}</td>
+              <td className="line">{u.quote ? <>{NEAR[u.quote.kind] && <span className="near-label">{NEAR[u.quote.kind]}</span>}{u.quote.text.slice(0, u.quote.from)}<mark className={NEAR[u.quote.kind] ? "near" : undefined}>{u.quote.text.slice(u.quote.from, u.quote.to)}</mark>{u.quote.text.slice(u.quote.to)}</> : NO_LINE[u.answer] ?? "The list doesn't name this serial."}</td>
               <td>{u.task ? <>{OUTCOMES[u.task.outcome]}{u.task.note && <><br />{u.task.note}</>}<br />{u.task.key}</> : "Nothing to do: not on the recall's list"}</td>
               <td>{u.task ? <>{u.task.by}<br />{date(u.task.at)}</> : ""}</td>
             </tr>
