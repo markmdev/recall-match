@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "../src/matcher/parse.js";
 import { request } from "../src/matcher/reading.js";
-import { MAX_OUT, MODEL, reservation, settle } from "../data/budget.js";
+import { Ledger, MAX_OUT, MODEL, reservation, settle } from "../data/budget.js";
 
 const READ = new URL("../data/read.js", import.meta.url).pathname;
 const sets = JSON.parse(readFileSync(new URL("../measure/sets.json", import.meta.url), "utf8"));
@@ -190,4 +190,18 @@ test("an unreadable spend file or another run's lock stops the run", () => {
   assert.notEqual(r.status, 0);
   assert.equal(r.calls.length, 0);
   assert.match(r.out, /another reading run is spending/);
+});
+
+test("a run that read the spend file before another run finished counts that run's spend once it holds the file", () => {
+  const path = join(mkdtempSync(join(tmpdir(), "read-budget-")), "spend.json");
+  const late = new Ledger(path);                       // starts while nothing is spent yet, and works out what to read
+  const first = new Ledger(path);
+  first.hold();
+  first.finish(first.charge("Z-0001-2026", MODEL, 700000), 0.6);
+  first.release();
+  late.hold();
+  assert.equal(late.spent, micro(0.6), "it sees the other run's $0.60");
+  late.finish(late.charge("Z-0002-2026", MODEL, 700000), 0.3);
+  late.release();
+  assert.deepEqual(new Ledger(path).data.requests.map((r) => r.number), ["Z-0001-2026", "Z-0002-2026"], "and keeps it");
 });

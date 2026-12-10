@@ -80,3 +80,21 @@ test("a reading kept before the recall was marked read is found on the next star
   assert.equal((await week()).failed, undefined);
   assert.equal(fake.calls, 0, "the reading isn't bought again");
 });
+
+test("an instance that already holds a recall's text takes in a reading another instance kept, before it counts the recall as read", async () => {
+  WEEK.push({ ...WEEK[0], product_res_number: "Z-9102-2026", res_event_number: "99102", cfres_id: "2" });
+  await kvs.set("ai", { usd: 2, read: 0, asked: 0, stopped: false });
+  assert.equal((await week()).failed, undefined);
+  await kvs.delete("ai");
+  const other = await fromScratch();
+  const before = await other.fresh();
+  assert.ok(!before.get("Z-9102-2026").read, "unread: the site's allowance was spent");
+  assert.equal((await other.textOf("Z-9102-2026")).reading, undefined);
+  fake.calls = 0;
+  assert.equal((await week()).failed, undefined);
+  assert.equal(fake.calls, 1, "this instance bought the reading");
+  const after = await other.fresh();
+  assert.equal(after.get("Z-9102-2026").read, true);
+  const text = await other.textOf("Z-9102-2026");
+  assert.deepEqual(text.reading?.products.map((p) => p.models), [["Atlan A350"]], "the text it already held now has the reading");
+});

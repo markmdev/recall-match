@@ -65,6 +65,10 @@ export async function fresh() {
     const line = store.get(row.number), kept = siteReading(row);
     if (!line) continue;
     if (line.shard === undefined) {
+      // Another start may have bought this reading after this one took the recall's text in: the text it holds
+      // gets the reading first, on the same terms textOf gives it, so the line is never read with a text that isn't.
+      const held = store.ready(row.number) ? store.text(row.number) : null;
+      if (held && kept.reading && !held.reading && kept.hash === codeHash(held.code)) store.add(line, { ...held, reading: kept.reading });
       if (kept.reading) line.read = true; else line.asked = true;
     } else if (line.hard && !line.read && kept.reading && kept.hash === codeHash(store.text(row.number).code)) {
       store.add(line, { ...store.text(row.number), reading: kept.reading });

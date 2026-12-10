@@ -53,20 +53,23 @@ export function settle(reported, reserved) {
 
 /**
  * The spend file every run reads first. Requests are written to it before they start, so a run that dies keeps
- * their reservations counted. Only one run may hold it at a time.
+ * their reservations counted. Only one run may hold it at a time, and holding it reads it again.
  */
 export class Ledger {
   constructor(path) {
     this.path = path;
     this.lock = `${path}.lock`;
+    this.load();
+  }
+
+  load() {
     this.data = { requests: [] };
-    if (existsSync(path)) {
-      const kept = JSON.parse(readFileSync(path, "utf8"));    // an unreadable ledger stops the run: it never counts as $0
-      if (!Array.isArray(kept.requests) || kept.requests.some((r) => !Number.isSafeInteger(r.charged) || r.charged < 0)) {
-        throw new Error(`${path} isn't a spend ledger this script wrote; it won't guess what was spent.`);
-      }
-      this.data = kept;
+    if (!existsSync(this.path)) return;
+    const kept = JSON.parse(readFileSync(this.path, "utf8"));    // an unreadable ledger stops the run: it never counts as $0
+    if (!Array.isArray(kept.requests) || kept.requests.some((r) => !Number.isSafeInteger(r.charged) || r.charged < 0)) {
+      throw new Error(`${this.path} isn't a spend ledger this script wrote; it won't guess what was spent.`);
     }
+    this.data = kept;
   }
 
   get spent() { return this.data.requests.reduce((n, r) => n + r.charged, 0); }
@@ -77,6 +80,8 @@ export class Ledger {
       throw new Error(`${this.lock} says another reading run is spending. If none is, delete that file and run again.`);
     }
     this.held = true;
+    // What was read before the lock may be stale: another run could have spent and let go since.
+    try { this.load(); } catch (error) { this.release(); throw error; }
   }
 
   release() { if (this.held) rmSync(this.lock, { force: true }); this.held = false; }

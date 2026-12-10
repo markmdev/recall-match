@@ -24,8 +24,9 @@ const TABLES = {
 
 // What a task holds beyond its first columns: Jira's status when what was done was recorded, whether the app moved
 // it there, and the last time someone looked for the unit and didn't find it, which leaves the task open, with the
-// status the app reopened its request to when Jira held it as done.
-const ADDED = { jira_status: "VARCHAR(64)", jira_moved: "TINYINT", searched_by: "VARCHAR(190)", searched_at: "VARCHAR(32)", searched_note: "TEXT", searched_reopened: "VARCHAR(64)" };
+// status the app reopened its request to when Jira held it as done, and the answer its request said before a check
+// told it a changed one, with when.
+const ADDED = { jira_status: "VARCHAR(64)", jira_moved: "TINYINT", searched_by: "VARCHAR(190)", searched_at: "VARCHAR(32)", searched_note: "TEXT", searched_reopened: "VARCHAR(64)", answer_was: "VARCHAR(6)", answer_changed_at: "VARCHAR(32)" };
 
 // A unit "Not found" was once a way to close its task. It never resolved the unit, so such a task is open again,
 // with the search kept, and a recall it closed is open again too. Records already made stay as they were made.
@@ -64,7 +65,7 @@ export async function empty() {
   for (const table of ["units", "links", "answers", "tasks", "closed"]) await run(`DELETE FROM ${table}`);
 }
 
-const TASK = "unit_id, event, recall, answer, issue_key, issue_id, opened_at, due, outcome, note, closed_by, closed_at, jira_status, jira_moved, searched_by, searched_at, searched_note, searched_reopened", CLOSED = "event, closed_at, closed_by", LINK = "maker, model, recall, event, kind, spelled, state, decided_by, decided_at";
+const TASK = "unit_id, event, recall, answer, issue_key, issue_id, opened_at, due, outcome, note, closed_by, closed_at, jira_status, jira_moved, searched_by, searched_at, searched_note, searched_reopened, answer_was, answer_changed_at", CLOSED = "event, closed_at, closed_by", LINK = "maker, model, recall, event, kind, spelled, state, decided_by, decided_at";
 
 const UNIT = "id, object_key, tag, kind, maker, model, serial, place, owner";
 

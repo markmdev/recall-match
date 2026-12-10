@@ -200,3 +200,34 @@ test("a request done in Jira with no move out of done is left as it was, and say
   assert.equal(state.done, true);
   assert.equal(client.calls.filter((c) => c.method === "POST").length, 0);
 });
+
+const { retell } = await import("../src/app/jira.js");
+const { description, retold, summary } = await import("../src/app/tasks.js");
+const warmer = { id: "77", tag: "BME-1", type: "Infant warmer", maker: "GE", model: "Panda iRes", serial: "HDJP1", where: "NICU", owner: "NICU" };
+const z2358 = { number: "Z-2358-2026", class: "I", firm: "Datex-Ohmeda Inc", reason: "Heater fault.", id: "1" };
+const listed = { kind: "list", text: "Serials HDJP1, HDJP2", from: 8, to: 13, noun: "Serial", line: 1, lines: 1 };
+const request = (status, fields) => jira((call) => (call.method === "GET" ? answer(200, { fields: { status: { name: status.name, statusCategory: { key: status.key } }, ...fields } }) : answer(204)));
+
+test("a request told a changed answer: Jira gets one edit with only what changed, none when it already says it, none when it is done", async () => {
+  const opened = { summary: summary(warmer, "yes"), description: description(warmer, z2358, "yes", listed, "Stop using it.") };
+  const tell = (fields) => retold(fields, warmer, z2358, "yes", "check", null, "Stop using it.");
+  const open = request({ name: "Waiting for support", key: "indeterminate" }, opened);
+  assert.deepEqual(await retell(open, "RM-1", tell), { told: ["summary", "description"] });
+  const [put] = open.calls.filter((c) => c.method === "PUT");
+  assert.match(put.body.fields.summary, /^Look at this unit: Infant warmer, NICU, SN HDJP1$/);
+  const again = request({ name: "Waiting for support", key: "indeterminate" }, put.body.fields);
+  assert.deepEqual(await retell(again, "RM-1", tell), { told: [] });
+  assert.equal(again.calls.filter((c) => c.method === "PUT").length, 0, "Jira already says it");
+  const done = request({ name: "Closed", key: "done" }, opened);
+  assert.deepEqual(await retell(done, "RM-1", tell), { done: "Closed" });
+  assert.equal(done.calls.filter((c) => c.method === "PUT").length, 0, "a request done in Jira is never rewritten");
+});
+
+test("a description a person rebuilt without the app's \"The unit:\" paragraph only gets the note at its head", () => {
+  const theirs = { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text: "Moved to bay 4, see the cart." }] }] };
+  const { summary: s, description: d } = retold({ summary: "Bay 4 warmer", description: theirs }, warmer, z2358, "check", "yes", listed, "");
+  assert.equal(s, undefined, "a summary that doesn't open with the app's words stays");
+  assert.equal(d.content.length, 2);
+  assert.match(d.content[0].content[1].text, /opened this request as "Look at this unit"\. It now says "Affected"/);
+  assert.deepEqual(d.content[1], theirs.content[0]);
+});

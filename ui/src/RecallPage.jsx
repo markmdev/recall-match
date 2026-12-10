@@ -32,7 +32,7 @@ function Close({ row, event, onDone }) {
       <select value={outcome} onChange={(e) => setOutcome(e.target.value)} aria-label="What was done with the unit">
         <option value="">What was done?</option>
         {Object.entries(OUTCOMES).map(([key, words]) => <option key={key} value={key}>{words}</option>)}
-        <option value={MISSING}>Not found yet (its request stays open in Jira)</option>
+        <option value={MISSING}>Not found yet (its request stays open in Jira, or is reopened)</option>
       </select>
       <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={lost ? "Where you looked (needed)" : "A note for the record (optional)"} />
       <Button onClick={close} isDisabled={!outcome || (lost && !note.trim())} isLoading={busy}>{lost ? "Note the search" : "Close the task"}</Button>
@@ -145,6 +145,7 @@ export function RecallPage({ event, go }) {
             <p><Unit unit={u.unit} /></p>
             <Verdict answer={u.answer} quote={u.quote} id={u.unit.serial} />
             {u.task && !u.task.outcome && u.task.answer && u.task.answer !== u.answer && <p className="small later">Opened under an earlier answer: {ANSWER[u.task.answer]}. {NO_LINE[u.answer] ? "Its Jira request keeps that answer." : "Its Jira request keeps that answer and stays open until someone says what was done."}</p>}
+            {u.task && !u.task.outcome && u.task.answerWas && u.task.answer === u.answer && <p className="small later">Changed from {ANSWER[u.task.answerWas]} on {date(u.task.answerChanged)}. Recall Match updated {u.task.key} in Jira to say so, with a note of what changed.</p>}
             {u.task && <TaskRow u={u} event={event} onDone={setChanged} />}
             {u.noRequest && <p className="problem stuck">No request in Jira: Jira refused to open one for this unit, or its request was replaced. The next check asks Jira again; a Jira admin can run it now under Result.</p>}
           </article>

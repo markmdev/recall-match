@@ -27,6 +27,10 @@ const spendPath = option("--spend", new URL("spend.json", import.meta.url).pathn
 const { budget, each } = options({ budget: Number(option("--budget", "NaN")), each: Number(option("--each", "1")), limit, model, dry });
 
 const ledger = new Ledger(spendPath);
+if (!dry) {
+  ledger.hold();                                  // before anything reads what is spent: holding it reads it again
+  process.on("exit", () => ledger.release());
+}
 const source = JSON.parse(readFileSync(from, "utf8"));
 const recalls = source.recall
   ? source.recall.map((r) => ({ number: r.product_res_number, code: r.code_info ?? "", desc: r.product_description ?? "" }))
@@ -90,7 +94,6 @@ async function read(recall) {
   }
 }
 
-ledger.hold();
 mkdirSync(to, { recursive: true });
 console.log(`Reading with ${model}: ${dollars(budget - ledger.spent)} left of the ${dollars(budget)} budget.`);
 let next = 0, failed = 0, done = 0;

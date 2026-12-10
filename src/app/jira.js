@@ -169,6 +169,19 @@ export async function reopenTask(client, issueKey) {
   return { status: back.to.name ?? back.name, moved: true };
 }
 
+/**
+ * Tells an open request again: tell(fields) gives the fields to change from its { summary, description }. A request
+ * done in Jira is left as it is, and nothing is sent when Jira already says it. Returns { done } with the done status,
+ * or { told } with the names of the fields changed.
+ */
+export async function retell(client, issueKey, tell) {
+  const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=summary,description,status`);
+  if (fields.status?.statusCategory?.key === "done") return { done: fields.status.name };
+  const change = tell(fields);
+  if (Object.keys(change).length) await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: change });
+  return { told: Object.keys(change) };
+}
+
 /** Adds a paragraph at the head of an open task's description, and leaves the task where it is. */
 export async function noteTask(client, issueKey, paragraph) {
   const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=description`);

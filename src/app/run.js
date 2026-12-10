@@ -4,9 +4,9 @@ import { check, linkKey } from "../check/check.js";
 import { readUnits } from "./assets.js";
 import { listKey, onListAgain, put, rememberUnits, rows, run } from "./db.js";
 import { asApp, asUser } from "./http.js";
-import { closeTask, openTasks } from "./jira.js";
+import { closeTask, openTasks, retell } from "./jira.js";
 import { fresh, recalls, textOf } from "./recalls.js";
-import { description, done, dueOn, summary } from "./tasks.js";
+import { description, done, dueOn, retold, summary } from "./tasks.js";
 import { bringNew, readUnread } from "./week.js";
 
 export const ORDER = { no: 0, check: 1, yes: 2 };
@@ -40,11 +40,7 @@ export async function ask(setup, units, lines) {
   }));
   await put("answers", ["unit_id", "recall", "event", "answer", "read_by", "quote"], answers.map((a) => [a.unit.id, a.recall, store.get(a.recall).event, a.answer, a.by, a.quote ? JSON.stringify(a.quote) : null]));
 
-  const strongest = new Map();
-  for (const a of answers) {
-    const event = store.get(a.recall).event, key = a.unit.id + " " + event, had = strongest.get(key);
-    if (!had || ORDER[a.answer] > ORDER[had.answer] || (a.answer === had.answer && !had.quote && a.quote)) strongest.set(key, { ...a, event });
-  }
+  const strongest = strongestOf(store, answers);
   const have = new Set((await rows("SELECT unit_id, event FROM tasks")).map((t) => t.unit_id + " " + t.event));
   const fresh = [...strongest.values()].filter((a) => a.answer !== "no" && !have.has(a.unit.id + " " + a.event));
   let opened = [], refused = [];
@@ -65,6 +61,47 @@ export async function ask(setup, units, lines) {
   return { links, answers, opened, refused };
 }
 
+/** Each unit's strongest answer for each recall event among these answers, with its line's quote: Map of "unit event". */
+function strongestOf(store, answers) {
+  const strongest = new Map();
+  for (const a of answers) {
+    const event = store.get(a.recall).event, key = a.unit.id + " " + event, had = strongest.get(key);
+    if (!had || ORDER[a.answer] > ORDER[had.answer] || (a.answer === had.answer && !had.quote && a.quote)) strongest.set(key, { ...a, event });
+  }
+  return strongest;
+}
+
+const SAID = new Set(["yes", "check"]);
+
+/**
+ * Each open request whose unit's answer changed between Affected and Look at this unit since the request last said
+ * it is told the new one in Jira, in place (tasks.js says what changes), and then the task keeps the answer its
+ * request now says. Jira is told first: a check cut off before the task is written tells it again, and Jira, which
+ * already says it, gets no edit. A request done in Jira, or one Jira won't edit, keeps its answer, and the recall
+ * page says so; a closed task is never told again, nor is a recall's record. Only the whole check tells them: it has
+ * every line of each recall in hand, where asking one line (after a model name is confirmed) could find a weaker
+ * answer than the recall's. Returns how many were told.
+ */
+async function tellAgain(store, strongest) {
+  const open = await rows("SELECT unit_id, event, answer, issue_key FROM tasks WHERE outcome IS NULL AND issue_key IS NOT NULL");
+  const at = new Date().toISOString();
+  let told = 0;
+  for (const t of open) {
+    const now = strongest.get(t.unit_id + " " + t.event);
+    if (!now || !SAID.has(t.answer) || !SAID.has(now.answer) || now.answer === t.answer) continue;
+    const recall = store.get(now.recall);
+    try {
+      const said = await retell(asApp(), t.issue_key, (fields) => retold(fields, now.unit, recall, t.answer, now.answer, now.quote, store.text(now.recall).action));
+      if (said.done) continue;
+      await run("UPDATE tasks SET answer = ?, answer_was = ?, answer_changed_at = ? WHERE unit_id = ? AND event = ? AND answer = ?", now.answer, t.answer, at, t.unit_id, t.event, t.answer);
+      told++;
+    } catch (error) {
+      console.error("request", t.issue_key, "wasn't told its unit's new answer", String(error.message ?? error).slice(0, 300));
+    }
+  }
+  return told;
+}
+
 /**
  * The whole check, as after a new list: every recall line asked about every unit. report(step) tells the page.
  * before(units, store): work that needs the list as just read, before the units are asked about.
@@ -80,7 +117,8 @@ export async function runCheck(report, before) {
   await run("DELETE FROM links WHERE state IN ('exact', 'asked')");
   await run("DELETE FROM answers");
   const { links, answers, opened, refused } = await ask(setup, units, store.recalls);
-  return { units: units.length, links: links.length, answers: answers.length, opened: opened.length, refused: refused.length, ...(refused.length ? { why: refused[0].why } : {}), ...extra };
+  const told = await tellAgain(store, strongestOf(store, answers));
+  return { units: units.length, links: links.length, answers: answers.length, opened: opened.length, refused: refused.length, told, ...(refused.length ? { why: refused[0].why } : {}), ...extra };
 }
 
 /**

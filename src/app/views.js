@@ -217,7 +217,7 @@ export async function recallPage(event, { live = true } = {}) {
   const shown = [...standing(answers, tasks).values()].map(parsed).map((a) => {
     const t = task.get(a.unit_id), answer = unit.answer(a.unit_id, a.answer), jira = t?.issue_key && jiraNow?.[t.issue_key];
     return { unit: unit.of(a.unit_id), answer, recall: a.recall, quote: a.quote, noRequest: !t && (answer === "yes" || answer === "check"),
-      task: t ? { key: t.issue_key, due: t.due, opened: t.opened_at, answer: t.answer, outcome: t.outcome, note: t.note, by: t.closed_by, at: t.closed_at,
+      task: t ? { key: t.issue_key, due: t.due, opened: t.opened_at, answer: t.answer, answerWas: t.answer_was ?? null, answerChanged: t.answer_changed_at ?? null, outcome: t.outcome, note: t.note, by: t.closed_by, at: t.closed_at,
         jira: t.jira_status ?? null, moved: t.jira_moved == null ? null : Boolean(Number(t.jira_moved)),
         searched: t.searched_at ? { by: t.searched_by, at: t.searched_at, note: t.searched_note, reopened: t.searched_reopened ?? null } : null,
         doneInJira: Boolean(jira?.done), statusInJira: jira?.status ?? null, missingInJira: Boolean(live && jiraNow && t.issue_key && !jira) } : null };
