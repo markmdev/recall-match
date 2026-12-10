@@ -29,6 +29,8 @@ const DATETOKEN_SOURCE = String.raw`\d{1,2}/\d{1,2}/(?:\d{2}|(?:19|20)\d{2})|(?:
 const DATETOKEN = new RegExp(`(?<![A-Za-z0-9])(?:${DATETOKEN_SOURCE})(?![A-Za-z0-9])`, "giu"), WHOLE_DATETOKEN = new RegExp(`^(?:${DATETOKEN_SOURCE})$`, "iu");
 const FILLER = new Set("each case cs ea box carton pouch unit units individual inner outer shelf pack kit and or the of for a an no n/a na none not applicable is are following products product only us ous u.s. o.u.s. hw sw dsp to be provided usa japan canada".split(" "));
 export const NOTE = new RegExp(String.raw`see\s+attach|attachment|to be provided|not available|unknown|${B}tbd${E}|${B}pending${E}`, "iu");
+/** Words that narrow a clause to some of what it names: "except units already corrected", "only if serviced". */
+const RESTRICTION = new RegExp(String.raw`${B}(?:except|excluding|exclud(?:e|es|ed)|other\s+than|not\s+including|unless|but\s+not|without|apart\s+from|with\s+the\s+exception|only|if|when|provided)${E}`, "iu");
 export const CONDITION = new RegExp(String.raw`${B}(?:through|thru|prior to|and (?:above|below|earlier|later|lower|higher|prior)|beginning with|starting with|ending (?:in|with)|between|or (?:earlier|later|lower|higher)|(?:greater|less|lower|higher|more|fewer) than|or equal to|intervals?)${E}|[<>≤≥]`, "iu");
 
 export const PART = /(?:serial|lot)\s+(?:numbers?|nos?\.?)\s+of\s+(?:the\s+)?(?:affected\s+)?(?:[a-z\-]+\s+){0,3}(?:components?|parts?|modules?|assembl(?:y|ies)|boards?|batter(?:y|ies)|blenders?|sensors?|cables?)(?![a-z])/iu;
@@ -192,11 +194,12 @@ export function parse(code, desc = "") {
     if (!b.kinds.has(i)) b.kinds.set(i, new Set());
     b.kinds.get(i).add(k);
   };
-  // a limit in a lot or serial clause: the rest of its clause, after the limit, must set nothing more
+  // a limit in a lot or serial clause: the rest of its clause must set nothing more ("except units already corrected")
   const limit = (clause, k) => {
     for (const l of limitsIn(clause)) {
-      const after = clause.slice(l.end).split(/[;\n]|\.(?=\s|$)/u)[0];
-      b.limits.push({ value: l.value, inclusive: l.inclusive, kind: k, qualified: CONDITION.test(after) || QUALIFIER.test(after) || [...after.matchAll(LABEL)].some((m) => m.groups.date || m.groups.version) });
+      const before = clause.slice(0, l.index).split(/[;\n]|\.(?=\s|$)/u).at(-1), after = clause.slice(l.end).split(/[;\n]|\.(?=\s|$)/u)[0];
+      const qualified = CONDITION.test(after) || QUALIFIER.test(after) || RESTRICTION.test(before + " " + after) || [...after.matchAll(LABEL)].some((m) => m.groups.date || m.groups.version);
+      b.limits.push({ value: l.value, inclusive: l.inclusive, kind: k, qualified });
       b.hasScope = true;
     }
   };
@@ -231,7 +234,7 @@ export function parse(code, desc = "") {
       const items = rest.split(/[,;\n]/).map((i) => i.trim()).filter(Boolean);
       const two = items.filter((i) => /^[A-Z0-9\-]{2,8} [A-Z0-9\-]{2,8}$/.test(i));
       if (items.length >= 4 && two.length >= 0.6 * items.length) {
-        two.forEach(add);
+        for (const t of two) add(t);
         rest = items.filter((i) => !two.includes(i)).join(" ");
       }
       for (const line of rest.split("\n")) {

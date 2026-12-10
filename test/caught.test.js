@@ -179,3 +179,25 @@ test("every answer's reader fits the column it is kept in", () => {
   ];
   for (const a of all) assert.ok(a.by.length <= 60, a.by);
 });
+
+test("a limit narrowed by anything else in its clause is a person's call, with the narrowing quoted", () => {
+  const pump = (code) => ask({ product: "Example Pump" }, { code }, "Example Pump", [{ serial: "5000" }])[0];
+  for (const code of [
+    "Model: Example Pump; All serial numbers less than or equal to 5000 except units already corrected",
+    "Model: Example Pump; All serial numbers less than or equal to 5000, excluding refurbished units",
+    "Model: Example Pump; All serial numbers less than or equal to 5000 other than loaners",
+    "Model: Example Pump; All serial numbers less than or equal to 5000 unless already serviced",
+    "Serial numbers not including refurbished units: less than or equal to 5000",
+  ]) {
+    const a = pump(code);
+    assert.equal(a.answer, "check", code);
+    assert.match(a.quote.text.slice(a.quote.from, a.quote.to), /except|excluding|other than|unless|not including/, code);
+  }
+  assert.equal(pump("Model: Example Pump; All serial numbers less than or equal to 5000").answer, "yes");
+});
+
+test("ids a list writes in pairs keep their label's kind, so a barcode's serial finds them", () => {
+  const list = { code: "Serial numbers: AB12 CD34, EF56 GH78, IJ90 KL12, MN34 OP56" };
+  const got = ask({ product: "Example Pump" }, list, "Example Pump", [{ serial: "(01)00840094455993(21)AB12CD34" }, { serial: "AB12CD34" }, { serial: "(01)00840094455993(10)AB12CD34" }]);
+  assert.deepEqual(got.map((a) => a.answer), ["yes", "yes", "check"]);
+});

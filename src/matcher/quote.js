@@ -134,6 +134,13 @@ function answered(recall, model, ident, answer, reading, parsed, kind) {
       const at = limitSpan(code, ident, from);
       if (at) return limited(span("condition", at.start, toSentenceEnd(code, at.start, at.end)), code, model, ident, parsed);
     }
+    // a limit something else in its clause narrows ("except units already corrected"): the whole clause
+    const narrowed = (blocksFor(parsed, model).mine ?? []).some((x) => x.limits.some((l) => l.value === i && l.qualified)) && limitSpan(code, ident, from);
+    if (narrowed) {
+      const start = Math.max(code.lastIndexOf("\n", narrowed.start - 1), code.lastIndexOf(";", narrowed.start - 1)) + 1;
+      const lead = code.slice(start, narrowed.start).match(/^\s*/u)[0].length;
+      return span("condition", start + lead, toSentenceEnd(code, start + lead, narrowed.end));
+    }
     if (on?.how === "groups") {
       const [a, z] = on.range, m = written().find((r) => norm(r[1]) === norm(a) && norm(r[3]) === norm(z));
       if (m) return { ...rangeSpan("groups", code, m), range: { from: a, to: z } };
