@@ -69,8 +69,8 @@ resolver.define("catch.examples", () => Promise.all(EXAMPLES.map(async (e) => ({
 resolver.define("catch.ask", withRecalls(({ payload }) => catchOut(payload ?? {})));
 
 // "Load a sample hospital", a step to a call: the list and the project are made as the admin who pressed the
-// button, and the rest is the app's own work, done in the queue.
-resolver.define("sample.step", guarded(async ({ payload, context }) => {
+// button, and the rest is the app's own work, done in the queue. Only a Jira admin starts it.
+resolver.define("sample.step", guarded(admin("load the sample hospital", async ({ payload, context }) => {
   const setup = (await kvs.get("setup")) ?? { sample: true };
   if (payload.step === "list" && !setup.list) setup.list = await makeList(asUser(), "Sample hospital: clinical equipment");
   if (payload.step === "project" && !setup.project) {
@@ -89,7 +89,7 @@ resolver.define("sample.step", guarded(async ({ payload, context }) => {
   await kvs.set("setup", setup);
   if (payload.step === "start" && !setup.ready) await start("load");
   return { done: true };
-}));
+})));
 
 // A hospital's own list: which list in Assets, which of its fields hold the serial, the model and the maker, and
 // the service project its tasks go to. Nothing is made, and nothing of the hospital's is ever deleted.
@@ -145,7 +145,8 @@ resolver.define("setup.remove", guarded(admin("stop the check on a list", async 
   return { done: true };
 })));
 
-resolver.define("run.status", async () => (await kvs.get("run")) ?? null);
+// How the last run went says what the hospital holds (its units, links and requests): for Jira admins only.
+resolver.define("run.status", seeing(async () => (await kvs.get("run")) ?? null));
 resolver.define("week.run", guarded(admin("run the weekly check", async () => { await start("week"); return { done: true }; })));
 resolver.define("results", withRecalls(seeing(async () => {
   const shown = await results();
@@ -198,18 +199,20 @@ resolver.define("task.notFound", withRecalls(guarded(seeing(async ({ payload }) 
   return recallPage(String(event));
 }))));
 
-// A request Jira no longer returns: the unit's task here goes, and the next check opens a new request for it.
+// A request Jira no longer returns (deleted, or out of the app's sight, which Jira doesn't tell apart): the next check
+// opens a new request for the unit. Its task keeps the old request, and what was recorded on it, until Jira has
+// opened the new one; the old request and what was recorded on it stay beside the unit for good.
 resolver.define("task.replace", withRecalls(guarded(admin("open a new request", async ({ payload }) => {
-  const { unit, event } = payload;
-  const [task] = await rows("SELECT issue_key FROM tasks WHERE unit_id = ? AND event = ?", String(unit), String(event));
+  const unit = String(payload.unit), event = String(payload.event);
+  const [task] = await rows("SELECT * FROM tasks WHERE unit_id = ? AND event = ?", unit, event);
   if (!task?.issue_key) return { problem: "This unit has no task for this recall." };
   const jira = await inJira([task]);
   if (jira === null) return { problem: "Jira didn't answer, so the app can't tell whether the request is gone. Try again in a moment." };
   if (jira[task.issue_key]) return { problem: `${task.issue_key} is in Jira, so the app keeps it.` };
-  await run("DELETE FROM tasks WHERE unit_id = ? AND event = ?", String(unit), String(event));
-  await run("DELETE FROM closed WHERE event = ?", String(event));
+  await run("REPLACE INTO replaced (unit_id, event, issue_key, task, replaced_by, replaced_at) VALUES (?, ?, ?, ?, ?, ?)", unit, event, task.issue_key, JSON.stringify(task), await me(), now());
+  await run("DELETE FROM closed WHERE event = ?", event);
   await start("check");
-  return recallPage(String(event));
+  return recallPage(event);
 }))));
 
 resolver.define("recall.close", withRecalls(guarded(admin("close a recall's record", async ({ payload }) => {
@@ -217,14 +220,24 @@ resolver.define("recall.close", withRecalls(guarded(admin("close a recall's reco
   const page = await recallPage(event);
   if (!page) return { problem: "No unit on the list is on this recall now, so there is nothing to record." };
   if (page.holds.length) return { problem: page.holds.map((h) => h.says).join(" ") };
-  // The record first, then the mark that the recall is closed: a close cut off between the two is closed again by
-  // the same press, onto the record already made for these same answers, so a retry never makes a second one.
+  // The close is named first, once (closures' key), then the record, then the mark that the recall is closed. A close
+  // cut off anywhere is closed again by the same press onto the same record, and two presses at once agree on one.
   const setup = await kvs.get("setup"), list = setup.sample ? "Sample hospital" : setup.name;
   const closure = createHash("sha1").update(JSON.stringify(page.units.map((u) => [u.unit.id, u.task && [u.task.key, u.task.outcome, u.task.note, u.task.by, u.task.at]]))).digest("hex");
   const [last] = await rows("SELECT closed_at, closed_by, body FROM records WHERE event = ? AND list = ? ORDER BY closed_at DESC LIMIT 1", event, list);
-  let at = now(), by = await me();
+  let at, by;
   if (last && JSON.parse(last.body).closure === closure) ({ closed_at: at, closed_by: by } = last);
-  else await run("INSERT INTO records (event, closed_at, closed_by, list, sample, body) VALUES (?, ?, ?, ?, ?, ?)", event, at, by, list, setup.sample ? 1 : 0, JSON.stringify({ ...page, holds: undefined, reopened: undefined, closure, closed: { event, closed_at: at, closed_by: by } }));
+  else {
+    const follows = last?.closed_at ?? "", named = () => rows("SELECT closed_at, closed_by FROM closures WHERE event = ? AND list = ? AND follows = ? AND closure = ?", event, list, follows, closure);
+    let [close] = await named();
+    if (!close) {
+      const refused = await run("INSERT INTO closures (event, list, follows, closure, closed_at, closed_by) VALUES (?, ?, ?, ?, ?, ?)", event, list, follows, closure, now(), await me()).then(() => null, (error) => error);
+      [close] = await named();                    // another press may have named it first: its close is this one
+      if (!close) throw refused;
+    }
+    ({ closed_at: at, closed_by: by } = close);
+    await run("REPLACE INTO records (event, closed_at, closed_by, list, sample, body) VALUES (?, ?, ?, ?, ?, ?)", event, at, by, list, setup.sample ? 1 : 0, JSON.stringify({ ...page, holds: undefined, reopened: undefined, closure, closed: { event, closed_at: at, closed_by: by } }));
+  }
   await run("REPLACE INTO closed (event, closed_at, closed_by) VALUES (?, ?, ?)", event, at, by);
   return recallPage(event);
 }))));

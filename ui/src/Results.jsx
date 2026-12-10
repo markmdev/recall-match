@@ -34,7 +34,7 @@ function Week({ week, ai, onDone }) {
     if (!busy) return;
     const again = setInterval(async () => {
       const now = await call("run.status");
-      setRun(now);
+      setRun(now?.problem ? { failed: now.problem } : now);
       if (now?.done) onDone();
     }, 1500);
     return () => clearInterval(again);
@@ -126,7 +126,7 @@ function Work({ recall, go }) {
       <p className="small">{first.unit.maker} {first.unit.model} · {recall.firm}</p>
       <ul className="units">
         {shown.map((u) => (
-          <li key={u.unit.id}><b>{u.unit.where}</b><span>SN <code>{u.unit.serial}</code></span><span className="owner">{u.unit.owner}</span><Answer answer={u.answer} />{u.task?.key ? <span className={u.task.unconfirmed ? "key problem" : "key"}>{u.task.key}{u.task.unconfirmed ? ": not done in Jira" : ""}</span> : (u.answer === "yes" || u.answer === "check") && <span className="key problem">no request</span>}</li>
+          <li key={u.unit.id}><b>{u.unit.where}</b><span>SN <code>{u.unit.serial}</code></span><span className="owner">{u.unit.owner}</span><Answer answer={u.answer} />{u.task?.key ? <span className={u.task.unconfirmed ? "key problem" : "key"}>{u.task.key}{u.task.unknown ? ": Jira didn't answer" : u.task.unconfirmed ? ": not done in Jira" : ""}</span> : (u.answer === "yes" || u.answer === "check") && <span className="key problem">no request</span>}</li>
         ))}
       </ul>
       {recall.units.length > shown.length && <p><Button appearance="subtle" spacing="compact" onClick={() => setAll(true)}>Show all {recall.units.length}</Button></p>}

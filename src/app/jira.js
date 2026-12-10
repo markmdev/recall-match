@@ -170,16 +170,26 @@ export async function reopenTask(client, issueKey) {
 }
 
 /**
- * Tells an open request again: tell(fields) gives the fields to change from its { summary, description }. A request
- * done in Jira is left as it is, and nothing is sent when Jira already says it. Returns { done } with the done status,
- * or { told } with the names of the fields changed.
+ * Tells an open request something in a comment, which changes nothing a person wrote on it. A request Jira holds as
+ * done gets none, and one Jira moved to done while the comment went in has it taken out again. body: the comment, in
+ * Jira's document format. since: when the app decided to add it; a comment with the same words added since (by a try
+ * cut off before the app noted it) is that comment, so a retry never adds a second. Returns { done } with the done
+ * status, or { comment } with the comment's id.
  */
-export async function retell(client, issueKey, tell) {
-  const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=summary,description,status`);
-  if (fields.status?.statusCategory?.key === "done") return { done: fields.status.name };
-  const change = tell(fields);
-  if (Object.keys(change).length) await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: change });
-  return { told: Object.keys(change) };
+export async function comment(client, issueKey, body, since) {
+  const status = async () => (await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=status`)).fields.status;
+  const before = await status();
+  if (before?.statusCategory?.key === "done") return { done: before.name };
+  const words = plain(body), from = new Date(since).getTime() - 60000;
+  const { comments } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}/comment?orderBy=-created&maxResults=100`);
+  const added = comments.find((c) => new Date(c.created).getTime() >= from && c.body && plain(c.body) === words)
+    ?? await rest(client, "POST", `/rest/api/3/issue/${issueKey}/comment`, { body });
+  const after = await status();
+  if (after?.statusCategory?.key === "done") {
+    await rest(client, "DELETE", `/rest/api/3/issue/${issueKey}/comment/${added.id}`);
+    return { done: after.name };
+  }
+  return { comment: String(added.id) };
 }
 
 /** Adds a paragraph at the head of an open task's description, and leaves the task where it is. */

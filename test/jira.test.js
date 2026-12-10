@@ -201,33 +201,49 @@ test("a request done in Jira with no move out of done is left as it was, and say
   assert.equal(client.calls.filter((c) => c.method === "POST").length, 0);
 });
 
-const { retell } = await import("../src/app/jira.js");
-const { description, retold, summary } = await import("../src/app/tasks.js");
+const { comment } = await import("../src/app/jira.js");
+const { answerChanged, description, summary } = await import("../src/app/tasks.js");
 const warmer = { id: "77", tag: "BME-1", type: "Infant warmer", maker: "GE", model: "Panda iRes", serial: "HDJP1", where: "NICU", owner: "NICU" };
 const z2358 = { number: "Z-2358-2026", class: "I", firm: "Datex-Ohmeda Inc", reason: "Heater fault.", id: "1" };
 const listed = { kind: "list", text: "Serials HDJP1, HDJP2", from: 8, to: 13, noun: "Serial", line: 1, lines: 1 };
-const request = (status, fields) => jira((call) => (call.method === "GET" ? answer(200, { fields: { status: { name: status.name, statusCategory: { key: status.key } }, ...fields } }) : answer(204)));
+const at = "2026-12-10T09:00:00.000Z", told = answerChanged(warmer, z2358, "yes", "check", null, at);
+/** A request in Jira: its fields, its comments, and its status, which done() can change at any call. */
+const request = ({ done = () => false } = {}) => {
+  const issue = { comments: [], next: 1 };
+  const client = jira((call, calls) => {
+    const status = done(calls.length) ? { name: "Closed", statusCategory: { key: "done" } } : { name: "Waiting for support", statusCategory: { key: "indeterminate" } };
+    if (call.method === "GET" && call.path.includes("/comment")) return answer(200, { comments: issue.comments });
+    if (call.method === "GET") return answer(200, { fields: { status } });
+    if (call.method === "POST") { const made = { id: String(issue.next++), created: new Date().toISOString(), body: call.body.body }; issue.comments.push(made); return answer(201, made); }
+    if (call.method === "DELETE") { issue.comments = issue.comments.filter((c) => !call.path.endsWith("/comment/" + c.id)); return answer(204); }
+    return answer(500, "no");
+  });
+  return { issue, client, writes: () => client.calls.filter((c) => c.method !== "GET").map((c) => c.method) };
+};
 
-test("a request told a changed answer: Jira gets one edit with only what changed, none when it already says it, none when it is done", async () => {
-  const opened = { summary: summary(warmer, "yes"), description: description(warmer, z2358, "yes", listed, "Stop using it.") };
-  const tell = (fields) => retold(fields, warmer, z2358, "yes", "check", null, "Stop using it.");
-  const open = request({ name: "Waiting for support", key: "indeterminate" }, opened);
-  assert.deepEqual(await retell(open, "RM-1", tell), { told: ["summary", "description"] });
-  const [put] = open.calls.filter((c) => c.method === "PUT");
-  assert.match(put.body.fields.summary, /^Look at this unit: Infant warmer, NICU, SN HDJP1$/);
-  const again = request({ name: "Waiting for support", key: "indeterminate" }, put.body.fields);
-  assert.deepEqual(await retell(again, "RM-1", tell), { told: [] });
-  assert.equal(again.calls.filter((c) => c.method === "PUT").length, 0, "Jira already says it");
-  const done = request({ name: "Closed", key: "done" }, opened);
-  assert.deepEqual(await retell(done, "RM-1", tell), { done: "Closed" });
-  assert.equal(done.calls.filter((c) => c.method === "PUT").length, 0, "a request done in Jira is never rewritten");
+test("a changed answer is a comment: nothing else on the request is written, and a retry finds it instead of adding a second", async () => {
+  const r = request();
+  assert.deepEqual(await comment(r.client, "RM-1", told, at), { comment: "1" });
+  assert.deepEqual(await comment(r.client, "RM-1", told, at), { comment: "1" }, "a try cut off before the app noted it is found by its words");
+  assert.deepEqual(r.writes(), ["POST"], "one comment, and no edit of the summary or description");
+  assert.match(r.issue.comments[0].body.content[0].content[1].text, /now says "Look at this unit" for this unit, where before it said "Affected"/);
 });
 
-test("a description a person rebuilt without the app's \"The unit:\" paragraph only gets the note at its head", () => {
-  const theirs = { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text: "Moved to bay 4, see the cart." }] }] };
-  const { summary: s, description: d } = retold({ summary: "Bay 4 warmer", description: theirs }, warmer, z2358, "check", "yes", listed, "");
-  assert.equal(s, undefined, "a summary that doesn't open with the app's words stays");
-  assert.equal(d.content.length, 2);
-  assert.match(d.content[0].content[1].text, /opened this request as "Look at this unit"\. It now says "Affected"/);
-  assert.deepEqual(d.content[1], theirs.content[0]);
+test("a request done in Jira gets no comment, and one moved to done while the comment went in has it taken out", async () => {
+  const done = request({ done: () => true });
+  assert.deepEqual(await comment(done.client, "RM-1", told, at), { done: "Closed" });
+  assert.deepEqual(done.writes(), []);
+  const racing = request({ done: (n) => n > 2 });        // closed by a person after the app read its status
+  assert.deepEqual(await comment(racing.client, "RM-1", told, at), { done: "Closed" });
+  assert.deepEqual(racing.writes(), ["POST", "DELETE"]);
+  assert.deepEqual(racing.issue.comments, [], "nothing of the app's is left on a done request");
+});
+
+test("the comment gives the new answer's own words; the request keeps the summary and description it was opened with", () => {
+  const opened = description(warmer, z2358, "yes", listed, "Stop using it.");
+  const affected = answerChanged(warmer, z2358, "check", "yes", listed, at);
+  const plain = (n) => (n.type === "text" ? n.text : (n.content ?? []).map(plain).join(""));
+  assert.deepEqual(affected.content.slice(1), opened.content.slice(0, 3), "the same reason a new request would give");
+  assert.match(plain(affected.content[0]), /^Answer changed: Recall Match's check on Dec 10, 2026 now says "Affected"/);
+  assert.match(summary(warmer, "yes"), /^Recalled: /);
 });

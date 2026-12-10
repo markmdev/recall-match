@@ -82,11 +82,22 @@ test("a request deleted in Jira holds its recall open, with a way to repair it",
   assert.match((await call("recall.close", { event: recall.event })).problem, new RegExp(`${gone} isn't in Jira`));
   assert.equal((await rows("SELECT * FROM closed WHERE event = ?", recall.event)).length, 0);
 
-  // The repair: the task goes, and the check opens a new request for the unit.
+  // The repair: the check opens a new request for the unit. Until Jira has opened it, the task keeps the old request
+  // and what was recorded on it; when Jira refuses, it still does.
+  const before = (await rows("SELECT * FROM tasks WHERE unit_id = ? AND event = ?", unit, recall.event))[0];
+  site.refuse.add(unit);
   await call("task.replace", { unit, event: recall.event });
   assert.equal((await settled()).failed, undefined);
-  const fresh = (await call("recall.page", { event: recall.event })).units.find((u) => u.unit.id === unit).task;
+  assert.deepEqual({ ...(await rows("SELECT * FROM tasks WHERE unit_id = ? AND event = ?", unit, recall.event))[0] }, { ...before }, "Jira refused: nothing recorded is lost");
+  const waiting = (await call("recall.page", { event: recall.event })).units.find((u) => u.unit.id === unit);
+  assert.equal(waiting.task.replacing, true);
+  assert.deepEqual(waiting.replaced.map((r) => [r.key, r.outcome, r.newKey]), [[gone, "removed", null]]);
+  site.refuse.delete(unit);
+  await call("week.run");
+  assert.equal((await settled()).failed, undefined);
+  const now = (await call("recall.page", { event: recall.event })).units.find((u) => u.unit.id === unit), fresh = now.task;
   assert.ok(fresh.key && fresh.key !== gone && site.issues.has(fresh.key) && !fresh.outcome);
+  assert.deepEqual(now.replaced.map((r) => [r.key, r.outcome, r.note, r.by, r.newKey]), [[gone, "removed", before.note, before.closed_by, fresh.key]], "the old request and what was recorded on it stay");
   await closeAll(recall.event);
   assert.equal((await call("recall.close", { event: recall.event })).problem, undefined);
 });
@@ -107,8 +118,8 @@ test("a request reopened in Jira after its recall closed puts the recall back in
 });
 
 test("closing a recall and keeping its record is one step: an interrupted write leaves it closable, and a retry keeps one record", async () => {
-  const [a, b] = (await call("recalls.mine")).filter((r) => r.open > 0 && !r.closed);
-  for (const [recall, start] of [[a, "INSERT INTO records"], [b, "REPLACE INTO closed"]]) {
+  const [a, b, c] = (await call("recalls.mine")).filter((r) => r.open > 0 && !r.closed);
+  for (const [recall, start] of [[a, "INSERT INTO closures"], [b, "REPLACE INTO records"], [c, "REPLACE INTO closed"]]) {
     await closeAll(recall.event);
     failOnce(start);
     assert.match((await call("recall.close", { event: recall.event })).problem, /interrupted/);
@@ -117,6 +128,30 @@ test("closing a recall and keeping its record is one step: an interrupted write 
     assert.ok((await call("recall.page", { event: recall.event })).closed);
     assert.equal((await rows("SELECT * FROM records WHERE event = ?", recall.event)).length, 1);
   }
+});
+
+test("two presses of Close at once make one record", async () => {
+  const [recall] = (await call("recalls.mine")).filter((r) => r.open > 0 && !r.closed);
+  await closeAll(recall.event);
+  // Both presses read the records before either names its close.
+  const prepare = sql.prepare;
+  let reads = 0, release;
+  const both = new Promise((ok) => { release = ok; });
+  sql.prepare = (query) => {
+    const statement = prepare(query);
+    if (!query.startsWith("SELECT closed_at, closed_by, body FROM records")) return statement;
+    const execute = statement.execute;
+    statement.execute = async () => { const read = await execute(); if (++reads === 2) release(); await both; return read; };
+    return statement;
+  };
+  try {
+    const [one, two] = await Promise.all([call("recall.close", { event: recall.event }), call("recall.close", { event: recall.event })]);
+    assert.ok(one.closed && two.closed);
+    assert.deepEqual(one.closed, two.closed);
+  } finally {
+    sql.prepare = prepare;
+  }
+  assert.equal((await rows("SELECT * FROM records WHERE event = ?", recall.event)).length, 1);
 });
 
 test("Not found yet on a request Jira holds as done reopens it there, or says it can't, and never claims it stays open", async () => {

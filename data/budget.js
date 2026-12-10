@@ -1,16 +1,15 @@
 // What a paid reading may cost, and the ledger that keeps the paid refresh under one total across all its runs.
 //
-// A request's worst case is priced before it starts, from the model's list price
-// (https://platform.claude.com/docs/en/about-claude/pricing):
-// - input: every byte of the prompt, the system prompt and what Claude Code adds around them (about 1.7 KB, measured
-//   against a local stand-in of the API; OVERHEAD allows 4 KB). A token is at least one byte, so bytes bound tokens.
-//   Each input token is priced as a one-hour cache write, twice the base price, the most an input token can cost.
-// - output: at most MAX_OUT tokens, thinking included. Claude Code sends that as the request's max_tokens when
-//   CLAUDE_CODE_MAX_OUTPUT_TOKENS is set. The longest shipped answer is about 70 KB of JSON.
+// A reading is one Messages API request, with no retry and no continuation, so its worst case is one request's. It is
+// priced before it starts, from the model's list price (https://platform.claude.com/docs/en/about-claude/pricing):
+// - input: every byte of the prompt and the system prompt, with OVERHEAD for the request's own framing. A token is at
+//   least one byte, so bytes bound tokens. Each input token is priced as a one-hour cache write, twice the base
+//   price, the most an input token can cost.
+// - output: the request's max_tokens, MAX_OUT, with no extended thinking. The longest shipped answer is about 70 KB.
 // That reservation is charged to data/spend.json before the request starts. When the request ends it is replaced by
-// the cost Claude Code reports, if that is a positive number no larger than the reservation. A missing, zero,
-// negative or unreadable cost keeps the reservation. A cost above it is charged as reported and stops the run, since
-// the bound it was priced on did not hold.
+// the cost of the usage the API reported, if that is a positive amount no larger than the reservation. A request
+// that reported no usage (refused, cut off, unreadable) keeps the reservation. A cost above it is charged as reported
+// and stops the run, since the bound it was priced on did not hold.
 import { closeSync, existsSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 
 /** Dollars per million tokens. Haiku 5.5 is priced at its over-100,000-token rate, the higher of its two. */
@@ -44,7 +43,18 @@ export function options({ budget, each, model, limit, dry }) {
   return { budget: Math.floor(budget * MICRO), each: Math.floor(each * MICRO) };
 }
 
-/** What to charge for a finished request, from the cost Claude Code reported. */
+/**
+ * What the usage a Messages response reported costs, in dollars, at list price: cache writes at twice the input
+ * price, the most they can cost, and cache reads at the input price. null when the usage isn't whole token counts.
+ */
+export function costOf(usage, model) {
+  const counts = ["input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"].map((name) => usage?.[name] ?? 0);
+  if (!usage || !counts.every((n) => Number.isSafeInteger(n) && n >= 0)) return null;
+  const [input, output, written, read] = counts, price = PRICES[model];
+  return ((input + read) * price.input + written * price.input * 2 + output * price.output) / MICRO;
+}
+
+/** What to charge for a finished request, from the cost of the usage it reported. */
 export function settle(reported, reserved) {
   if (typeof reported !== "number" || !Number.isFinite(reported) || reported <= 0) return { charged: reserved, trusted: false };
   const micro = Math.ceil(reported * MICRO);

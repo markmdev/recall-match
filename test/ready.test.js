@@ -36,7 +36,7 @@ const closeOne = async () => {
   return closed;
 };
 
-test("only a Jira admin confirms a model name, takes one back, runs the weekly check or closes a recall's record", async () => {
+test("only a Jira admin confirms a model name, takes one back, runs or loads, sees how a run went, or closes a recall's record", async () => {
   await loadSample();
   const panda = { maker: "GE Healthcare", model: "Panda iRes", recall: "Z-2358-2026" };
   const tasks = site.issues.size, run = await call("run.status");
@@ -45,8 +45,10 @@ test("only a Jira admin confirms a model name, takes one back, runs the weekly c
     assert.match((await call("links.decide", { link: panda, yes: true })).problem, /Jira admin/);
     assert.equal(site.issues.size, tasks);
     assert.match((await call("week.run")).problem, /Jira admin/);
-    assert.deepEqual(await call("run.status"), run);
+    assert.match((await call("run.status")).problem, /only to Jira admins/, "how a run went says what the hospital holds");
+    assert.match((await call("sample.step", { step: "start" })).problem, /Jira admin/);
     site.admin = true;
+    assert.deepEqual(await call("run.status"), run);
     assert.equal((await call("links.decide", { link: panda, yes: true })).problem, undefined);
     const recall = (await call("recalls.mine")).find((r) => r.open > 0);
     const page = await call("recall.page", { event: recall.event });

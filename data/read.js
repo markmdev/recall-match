@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Where code says it can't read a recall's lot and serial text, a model reads it, and code checks what it returns.
-// One headless `claude -p` request for each such recall, paid from an Anthropic API key, never a Claude
-// subscription; each reading is kept in data/readings/<recall number>.json.
+// One Messages API request for each such recall, paid from an Anthropic API key (never a Claude subscription), with
+// fixed bounds and no retry or continuation; each reading is kept in data/readings/<recall number>.json.
 //
 //   ANTHROPIC_KEY_FILE=<file holding the key> node data/read.js --budget USD [--each USD] [--limit N]
 //       [--model claude-sonnet-5-5] [--from data/raw/openfda.json | measure/sets.json] [--to data/readings]
@@ -12,13 +12,10 @@
 // request's worst case is priced and charged). A request starts only when its worst case fits what is left, and
 // never when that worst case is above --each (default $1). --dry-run counts what it would read and calls nothing.
 // Recalls that already have a reading are left alone, so it can be stopped and run again.
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parse } from "../src/matcher/parse.js";
 import { reading, request } from "../src/matcher/reading.js";
-import { Ledger, MAX_OUT, MODEL, SYSTEM, dollars, options, reservation } from "./budget.js";
+import { Ledger, MAX_OUT, MODEL, SYSTEM, costOf, dollars, options, reservation } from "./budget.js";
 
 const option = (name, otherwise) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : otherwise);
 const dry = process.argv.includes("--dry-run"), model = option("--model", MODEL), limit = Number(option("--limit", "100000")), AT_ONCE = 8;
@@ -56,41 +53,58 @@ if (budget - ledger.spent < smallest) {
 
 if (!process.env.ANTHROPIC_KEY_FILE || !existsSync(process.env.ANTHROPIC_KEY_FILE)) throw new Error("Set ANTHROPIC_KEY_FILE to a file holding an Anthropic API key: readings are paid from a key, never a subscription.");
 const key = readFileSync(process.env.ANTHROPIC_KEY_FILE, "utf8").trim();
-const config = mkdtempSync(join(tmpdir(), "recall-readings-"));     // a Claude Code with nobody's settings, sign-in or history
-const env = { ...process.env, ANTHROPIC_API_KEY: key, CLAUDE_CONFIG_DIR: config, CLAUDE_CODE_MAX_OUTPUT_TOKENS: String(MAX_OUT), CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" };
-delete env.ANTHROPIC_AUTH_TOKEN;
-delete env.CLAUDE_CODE_OAUTH_TOKEN;
+const API = (process.env.ANTHROPIC_BASE_URL ?? "https://api.anthropic.com").replace(/\/$/, "") + "/v1/messages";
 
-function claude(prompt, reserve) {
-  return new Promise((resolve) => {
-    const child = spawn("claude", ["-p", "--model", model, "--system-prompt", SYSTEM, "--strict-mcp-config", "--setting-sources", "", "--tools", "",
-      "--no-session-persistence", "--max-budget-usd", (reserve / 1e6).toFixed(6), "--output-format", "json"], { cwd: tmpdir(), stdio: ["pipe", "pipe", "pipe"], env });
-    let out = "", err = "";
-    child.stdout.on("data", (d) => { out += d; });
-    child.stderr.on("data", (d) => { err += d; });
-    const timer = setTimeout(() => child.kill(), 900000);
-    child.on("close", () => { clearTimeout(timer); resolve({ out, err }); });
-    child.on("error", () => {});
-    child.stdin.on("error", () => {});
-    child.stdin.end(prompt);
-  });
+/**
+ * One Messages request, streamed, and never sent again: { text, stop, usage, error }. usage is the response's own
+ * count, whole only when the stream reached its end; a request cut off or refused has none.
+ */
+async function ask(prompt) {
+  const got = { text: "", stop: null, usage: null, error: null };
+  let started = null;
+  try {
+    const response = await fetch(API, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model, max_tokens: MAX_OUT, system: SYSTEM, messages: [{ role: "user", content: prompt }], stream: true }),
+      signal: AbortSignal.timeout(900000),
+    });
+    if (!response.ok) throw new Error(`the API answered ${response.status}: ${(await response.text()).slice(0, 200)}`);
+    let buffer = "";
+    for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+      buffer += chunk;
+      let end;
+      while ((end = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, end).trim();
+        buffer = buffer.slice(end + 1);
+        if (!line.startsWith("data:")) continue;
+        const event = JSON.parse(line.slice(5));
+        if (event.type === "message_start") started = event.message.usage ?? {};
+        else if (event.type === "content_block_delta" && event.delta?.type === "text_delta") got.text += event.delta.text;
+        else if (event.type === "message_delta") { got.stop = event.delta?.stop_reason ?? null; if (started) got.usage = { ...started, ...event.usage }; }
+        else if (event.type === "error") throw new Error(`the API stopped: ${JSON.stringify(event.error).slice(0, 200)}`);
+      }
+    }
+    if (!got.stop) { got.usage = null; throw new Error("the answer stopped before its end"); }
+  } catch (error) {
+    got.error = String(error.message ?? error);
+  }
+  return got;
 }
 
 let stop = null;
 async function read(recall) {
   const entry = ledger.charge(recall.number, model, recall.reserve);
   const { prompt, short } = request(recall);
-  const { out, err } = await claude(prompt, recall.reserve);
-  let answer = null;
-  try { answer = JSON.parse(out); } catch {}
-  const cost = ledger.finish(entry, answer?.total_cost_usd);
+  const answer = await ask(prompt);
+  const cost = ledger.finish(entry, answer.usage ? costOf(answer.usage, model) : null);
   if (cost.over) stop = `${recall.number} reported ${dollars(cost.charged)}, above its worst case of ${dollars(recall.reserve)}, so the run stopped starting requests. Check the price table in data/budget.js.`;
   try {
-    if (!answer) throw new Error("Claude Code's output wasn't JSON");
-    if (answer.is_error) throw new Error(`Claude Code reported ${answer.subtype ?? "an error"}`);
-    return { ...reading(answer.result, recall, short), model };
+    if (answer.error) throw new Error(answer.error);
+    if (answer.stop !== "end_turn") throw new Error(`the answer ended with ${answer.stop}, not at its end`);
+    return { ...reading(answer.text, recall, short), model };
   } catch (error) {
-    return { error: String(error.message).slice(0, 200), raw: out.slice(0, 300) + err.slice(0, 300) };
+    return { error: String(error.message).slice(0, 200), raw: answer.text.slice(0, 300) };
   }
 }
 
@@ -110,7 +124,6 @@ try {
   }));
 } finally {
   ledger.release();
-  rmSync(config, { recursive: true, force: true });
 }
 console.log(`Spent ${dollars(ledger.spent)} of the ${dollars(budget)} budget, across every run.`);
 if (stop) { console.log(stop); process.exitCode = 1; }

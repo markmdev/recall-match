@@ -4,9 +4,9 @@ import { check, linkKey } from "../check/check.js";
 import { readUnits } from "./assets.js";
 import { listKey, onListAgain, put, rememberUnits, rows, run } from "./db.js";
 import { asApp, asUser } from "./http.js";
-import { closeTask, openTasks, retell } from "./jira.js";
+import { closeTask, comment, openTasks } from "./jira.js";
 import { fresh, recalls, textOf } from "./recalls.js";
-import { description, done, dueOn, retold, summary } from "./tasks.js";
+import { answerChanged, description, done, dueOn, summary } from "./tasks.js";
 import { bringNew, readUnread } from "./week.js";
 
 export const ORDER = { no: 0, check: 1, yes: 2 };
@@ -41,7 +41,9 @@ export async function ask(setup, units, lines) {
   await put("answers", ["unit_id", "recall", "event", "answer", "read_by", "quote"], answers.map((a) => [a.unit.id, a.recall, store.get(a.recall).event, a.answer, a.by, a.quote ? JSON.stringify(a.quote) : null]));
 
   const strongest = strongestOf(store, answers);
-  const have = new Set((await rows("SELECT unit_id, event FROM tasks")).map((t) => t.unit_id + " " + t.event));
+  // A task whose request someone asked to replace keeps it until Jira opens the new one.
+  const replacing = new Map((await rows("SELECT r.unit_id, r.event, r.issue_key FROM replaced r JOIN tasks t ON t.unit_id = r.unit_id AND t.event = r.event AND t.issue_key = r.issue_key")).map((r) => [r.unit_id + " " + r.event, r.issue_key]));
+  const have = new Set((await rows("SELECT unit_id, event FROM tasks")).map((t) => t.unit_id + " " + t.event).filter((key) => !replacing.has(key)));
   const fresh = [...strongest.values()].filter((a) => a.answer !== "no" && !have.has(a.unit.id + " " + a.event));
   let opened = [], refused = [];
   if (fresh.length) {
@@ -54,6 +56,7 @@ export async function ask(setup, units, lines) {
     refused = fresh.map((a, n) => made[n]?.refused && { unit: a.unit.id, event: a.event, why: made[n].refused }).filter(Boolean);
     await put("tasks", ["unit_id", "event", "recall", "answer", "issue_key", "issue_id", "opened_at", "due"],
       opened.map((t) => [t.unit.id, t.event, t.recall, t.answer, t.key, t.id, now.toISOString(), dueOn(store.get(t.recall).class, now)]));
+    for (const t of opened.filter((t) => replacing.has(t.unit.id + " " + t.event))) await run("UPDATE replaced SET new_key = ? WHERE unit_id = ? AND event = ? AND issue_key = ?", t.key, t.unit.id, t.event, replacing.get(t.unit.id + " " + t.event));
   }
   // A recall with a unit still to deal with, or one whose request Jira refused, is not closed.
   await run("DELETE FROM closed WHERE event IN (SELECT event FROM tasks WHERE outcome IS NULL)");
@@ -75,29 +78,34 @@ const SAID = new Set(["yes", "check"]);
 
 /**
  * Each open request whose unit's answer changed between Affected and Look at this unit since the request last said
- * it is told the new one in Jira, in place (tasks.js says what changes), and then the task keeps the answer its
- * request now says. Jira is told first: a check cut off before the task is written tells it again, and Jira, which
- * already says it, gets no edit. A request done in Jira, or one Jira won't edit, keeps its answer, and the recall
- * page says so; a closed task is never told again, nor is a recall's record. Only the whole check tells them: it has
- * every line of each recall in hand, where asking one line (after a model name is confirmed) could find a weaker
- * answer than the recall's. Returns how many were told.
+ * it gets a comment that says so, and why: its summary and description are never changed after it is opened. The
+ * change is kept first (the task's answer, the one before, when, and the comment, pending), then the comment goes to
+ * Jira, then it is noted as added. A check cut off between the two adds the same pending comment next time, or finds
+ * the one Jira already took, before it looks for new changes, so Jira and the app never part silently. A request
+ * done in Jira gets no comment, and the recall page says so; a closed task is never told again, nor is a recall's
+ * record. Only the whole check tells them: it has every line of each recall in hand, where asking one line (after a
+ * model name is confirmed) could find a weaker answer than the recall's. Returns how many comments Jira took.
  */
 async function tellAgain(store, strongest) {
-  const open = await rows("SELECT unit_id, event, answer, issue_key FROM tasks WHERE outcome IS NULL AND issue_key IS NOT NULL");
-  const at = new Date().toISOString();
+  const open = await rows("SELECT unit_id, event, answer, issue_key, answer_changed_at, comment_state, comment_body FROM tasks WHERE outcome IS NULL AND issue_key IS NOT NULL");
   let told = 0;
-  for (const t of open) {
-    const now = strongest.get(t.unit_id + " " + t.event);
-    if (!now || !SAID.has(t.answer) || !SAID.has(now.answer) || now.answer === t.answer) continue;
-    const recall = store.get(now.recall);
+  const send = async (t, at, body) => {
     try {
-      const said = await retell(asApp(), t.issue_key, (fields) => retold(fields, now.unit, recall, t.answer, now.answer, now.quote, store.text(now.recall).action));
-      if (said.done) continue;
-      await run("UPDATE tasks SET answer = ?, answer_was = ?, answer_changed_at = ? WHERE unit_id = ? AND event = ? AND answer = ?", now.answer, t.answer, at, t.unit_id, t.event, t.answer);
-      told++;
+      const said = await comment(asApp(), t.issue_key, body, at);
+      await run("UPDATE tasks SET comment_state = ?, comment_problem = NULL WHERE unit_id = ? AND event = ? AND answer_changed_at = ?", said.done ? "done" : "added", t.unit_id, t.event, at);
+      if (!said.done) told++;
     } catch (error) {
       console.error("request", t.issue_key, "wasn't told its unit's new answer", String(error.message ?? error).slice(0, 300));
+      await run("UPDATE tasks SET comment_problem = ? WHERE unit_id = ? AND event = ? AND answer_changed_at = ?", String(error.message ?? error).slice(0, 300), t.unit_id, t.event, at);
     }
+  };
+  for (const t of open) {
+    if (t.comment_state === "pending") await send(t, t.answer_changed_at, JSON.parse(t.comment_body));
+    const now = strongest.get(t.unit_id + " " + t.event);
+    if (!now || !SAID.has(t.answer) || !SAID.has(now.answer) || now.answer === t.answer) continue;
+    const at = new Date().toISOString(), body = answerChanged(now.unit, store.get(now.recall), t.answer, now.answer, now.quote, at);
+    await run("UPDATE tasks SET answer = ?, answer_was = ?, answer_changed_at = ?, comment_state = 'pending', comment_body = ?, comment_problem = NULL WHERE unit_id = ? AND event = ? AND answer = ?", now.answer, t.answer, at, JSON.stringify(body), t.unit_id, t.event, t.answer);
+    await send(t, at, body);
   }
   return told;
 }

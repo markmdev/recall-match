@@ -48,14 +48,17 @@ export const closeTask = async (client, key, paragraph) => {
   issue.done = true;
   return { status: "Closed", moved: true, noted: true };
 };
-// site.edits: how many times a request was told again, as Jira would count its edits.
-site.edits = 0;
-export const retell = async (client, key, tell) => {
+// Each request's comments, as Jira keeps them; site.posted counts the comments ever added.
+site.posted = 0;
+export const comment = async (client, key, body) => {
   const issue = site.issues.get(key);
+  if (site.down.has(key)) throw new Error("Jira didn't answer");
   if (issue.done) return { done: "Closed" };
-  const change = tell({ summary: issue.summary, description: issue.description });
-  if (Object.keys(change).length) { Object.assign(issue, structuredClone(change)); site.edits++; }
-  return { told: Object.keys(change) };
+  const same = (issue.comments ??= []).find((c) => JSON.stringify(c.body) === JSON.stringify(body));     // added by a try cut off after
+  if (same) return { comment: same.id };
+  const id = String(++site.posted);
+  issue.comments.push({ id, body: structuredClone(body) });
+  return { comment: id };
 };
 export const noteTask = async (client, key, paragraph) => { site.issues.get(key).notes.unshift(paragraph); };
 // site.noReopen: done tasks whose workflow offers no move back out of done.

@@ -80,7 +80,8 @@ async function firstThings(units, answers, tasks, jira) {
     e.numbers.add(a.recall);
     const t = task.get(a.unit_id + " " + a.event);
     // Work left: a unit with no request or an open one, and one whose recorded close Jira no longer confirms.
-    if ((a.answer !== "no" || t) && (!t?.outcome || (jira && !confirmed(t, jira)))) e.units.push({ unit: unit.of(a.unit_id), answer: unit.answer(a.unit_id, a.answer), recall: a.recall, quote: a.quote, task: t ? { key: t.issue_key, due: t.due, unconfirmed: Boolean(t.outcome) } : null });
+    // When Jira couldn't be asked, a recorded close is unknown, not done.
+    if ((a.answer !== "no" || t) && (!t?.outcome || !confirmed(t, jira))) e.units.push({ unit: unit.of(a.unit_id), answer: unit.answer(a.unit_id, a.answer), recall: a.recall, quote: a.quote, task: t ? { key: t.issue_key, due: t.due, unconfirmed: Boolean(t.outcome), unknown: Boolean(t.outcome) && jira === null } : null });
     events.set(a.event, e);
   }
   const rank = { yes: 0, check: 1 };
@@ -206,8 +207,9 @@ export function holdsOf(units, jira) {
  * task, and what keeps its record from closing. live: also ask Jira where each task stands.
  */
 export async function recallPage(event, { live = true } = {}) {
-  const [answers, tasks, units, closed] = await Promise.all([
+  const [answers, tasks, units, closed, replaced] = await Promise.all([
     rows("SELECT * FROM answers WHERE event = ?", event), rows("SELECT * FROM tasks WHERE event = ?", event), rows("SELECT * FROM units"), rows("SELECT * FROM closed WHERE event = ?", event),
+    rows("SELECT * FROM replaced WHERE event = ? ORDER BY replaced_at", event),
   ]);
   if (!answers.length && !tasks.length) return null;
   const store = recalls(), unit = await unitsBy(units), task = new Map(tasks.map((t) => [t.unit_id, t]));
@@ -217,10 +219,12 @@ export async function recallPage(event, { live = true } = {}) {
   const shown = [...standing(answers, tasks).values()].map(parsed).map((a) => {
     const t = task.get(a.unit_id), answer = unit.answer(a.unit_id, a.answer), jira = t?.issue_key && jiraNow?.[t.issue_key];
     return { unit: unit.of(a.unit_id), answer, recall: a.recall, quote: a.quote, noRequest: !t && (answer === "yes" || answer === "check"),
-      task: t ? { key: t.issue_key, due: t.due, opened: t.opened_at, answer: t.answer, answerWas: t.answer_was ?? null, answerChanged: t.answer_changed_at ?? null, outcome: t.outcome, note: t.note, by: t.closed_by, at: t.closed_at,
+      task: t ? { key: t.issue_key, due: t.due, opened: t.opened_at, answer: t.answer, answerWas: t.answer_was ?? null, answerChanged: t.answer_changed_at ?? null, comment: t.comment_state ?? null, commentProblem: t.comment_problem ?? null, outcome: t.outcome, note: t.note, by: t.closed_by, at: t.closed_at,
         jira: t.jira_status ?? null, moved: t.jira_moved == null ? null : Boolean(Number(t.jira_moved)),
         searched: t.searched_at ? { by: t.searched_by, at: t.searched_at, note: t.searched_note, reopened: t.searched_reopened ?? null } : null,
-        doneInJira: Boolean(jira?.done), statusInJira: jira?.status ?? null, missingInJira: Boolean(live && jiraNow && t.issue_key && !jira) } : null };
+        doneInJira: Boolean(jira?.done), statusInJira: jira?.status ?? null, missingInJira: Boolean(live && jiraNow && t.issue_key && !jira),
+        replacing: replaced.some((r) => r.unit_id === a.unit_id && r.issue_key === t.issue_key) } : null,
+      replaced: replaced.filter((r) => r.unit_id === a.unit_id).map((r) => { const was = JSON.parse(r.task); return { key: r.issue_key, outcome: was.outcome ?? null, note: was.note ?? null, by: was.closed_by ?? null, at: was.closed_at ?? null, searched: was.searched_at ? { by: was.searched_by, at: was.searched_at, note: was.searched_note } : null, replacedBy: r.replaced_by, replacedAt: r.replaced_at, newKey: r.new_key ?? null }; }) };
   }).sort((a, b) => rank[a.answer] - rank[b.answer] || (a.unit.where < b.unit.where ? -1 : 1));
   const holds = live ? holdsOf(shown, jiraNow) : [];
   return {

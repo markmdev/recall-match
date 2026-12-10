@@ -44,7 +44,7 @@ function Close({ row, event, onDone }) {
 /** Where a closed task stood in Jira when what was done was recorded. */
 const inJira = (t) => (!t.jira ? "" : t.moved === false ? `already ${t.jira} in Jira when this was recorded` : `moved to ${t.jira} in Jira`);
 
-/** Takes out a unit's task whose request Jira no longer returns, so the next check opens a new one. */
+/** Asks for a new request in place of one Jira no longer returns: the next check opens it, and the old one stays beside the unit. */
 function Replace({ u, event, onDone }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
@@ -56,15 +56,23 @@ function Replace({ u, event, onDone }) {
   };
   return (
     <p className="problem stuck">
-      {u.task.key} isn't in Jira any more, or the app can't see it{u.task.outcome ? `, so Jira can't confirm "${RECORDED[u.task.outcome]}"` : ""}. Restore it from Jira's trash, or open a new request: the app checks the list again and opens one, and what was recorded on {u.task.key} here goes with it. <Button spacing="compact" onClick={replace} isLoading={busy}>Open a new request</Button>
+      {u.task.key} isn't in Jira any more, or the app can't see it{u.task.outcome ? `, so Jira can't confirm "${RECORDED[u.task.outcome]}"` : ""}. Restore it from Jira's trash, or open a new request: the app checks the list again and opens one, and keeps {u.task.key} and what was recorded on it here. <Button spacing="compact" onClick={replace} isLoading={busy}>Open a new request</Button>
       {problem && <> {problem}</>}
     </p>
   );
 }
 
+/** What became of the comment that tells a request its unit's answer changed. */
+const COMMENT = {
+  added: (t) => `Recall Match added a comment to ${t.key} in Jira saying so, and why. Its summary and description still give the earlier answer.`,
+  done: (t) => `${t.key} was already done in Jira, so Recall Match added no comment to it.`,
+  pending: (t) => `Recall Match hasn't added a comment to ${t.key} in Jira yet${t.commentProblem ? `: ${t.commentProblem}` : ""}. The next check tries again.`,
+};
+
 /** A unit's task as it stands: closed with what was done, searched for and not found, or open, and where Jira has it. */
 function TaskRow({ u, event, onDone }) {
   const t = u.task, link = <a href={"/browse/" + t.key} onClick={(e) => { e.preventDefault(); router.open("/browse/" + t.key); }}>{t.key}</a>;
+  if (t.missingInJira && t.replacing) return <div className="task">{link}<p className="problem stuck">{t.key} isn't in Jira any more, or the app can't see it. A new request opens on the next check, and {t.key} stays here with what was recorded on it.</p></div>;
   if (t.missingInJira) return <div className="task">{link}<Replace u={u} event={event} onDone={onDone} /></div>;
   const reopened = Boolean(t.outcome && t.statusInJira && !t.doneInJira);
   if (t.outcome && !reopened) {
@@ -145,8 +153,9 @@ export function RecallPage({ event, go }) {
             <p><Unit unit={u.unit} /></p>
             <Verdict answer={u.answer} quote={u.quote} id={u.unit.serial} />
             {u.task && !u.task.outcome && u.task.answer && u.task.answer !== u.answer && <p className="small later">Opened under an earlier answer: {ANSWER[u.task.answer]}. {NO_LINE[u.answer] ? "Its Jira request keeps that answer." : "Its Jira request keeps that answer and stays open until someone says what was done."}</p>}
-            {u.task && !u.task.outcome && u.task.answerWas && u.task.answer === u.answer && <p className="small later">Changed from {ANSWER[u.task.answerWas]} on {date(u.task.answerChanged)}. Recall Match updated {u.task.key} in Jira to say so, with a note of what changed.</p>}
+            {u.task && !u.task.outcome && u.task.answerWas && u.task.answer === u.answer && <p className="small later">Changed from {ANSWER[u.task.answerWas]} on {date(u.task.answerChanged)}. {COMMENT[u.task.comment](u.task)}</p>}
             {u.task && <TaskRow u={u} event={event} onDone={setChanged} />}
+            {(u.replaced ?? []).map((r) => <p key={r.key} className="small later">Replaced {r.key}{r.newKey ? ` with ${r.newKey}` : ""} on {date(r.replacedAt)}, by {r.replacedBy}: Jira no longer returned it.{r.outcome ? ` Recorded on it: ${RECORDED[r.outcome]}${r.note ? ` (${r.note})` : ""}, by ${r.by} on ${date(r.at)}.` : r.searched ? ` Recorded on it: not found (${r.searched.note}), by ${r.searched.by} on ${date(r.searched.at)}.` : ""}</p>)}
             {u.noRequest && <p className="problem stuck">No request in Jira: Jira refused to open one for this unit, or its request was replaced. The next check asks Jira again; a Jira admin can run it now under Result.</p>}
           </article>
         ))}
