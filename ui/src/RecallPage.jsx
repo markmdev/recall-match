@@ -3,9 +3,12 @@ import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useState } from "react";
 import { OUTCOMES } from "../../src/app/outcomes.js";
-import { NO_LINE } from "../../src/check/words.js";
+import { ANSWER, NO_LINE } from "../../src/check/words.js";
 import { call, useCall } from "./api.js";
 import { Answer, RecallClass, Unit, Verdict, count, date } from "./parts.jsx";
+
+/** A Not affected row's line marks what the list does name, never the unit: it is labelled so, and not marked as a match. */
+const NEAR = { nearest: "Nearest on the list", outside: "The range on the list", list: "The list starts", missing: "The list" };
 
 const SHORT = { removed: "removed from use", corrected: "corrected", returned: "returned", clear: "found clear", missing: "not found" };
 
@@ -48,7 +51,7 @@ export function Record({ r }) {
             <tr key={u.unit.id}>
               <td>{u.unit.tag}<br />{u.unit.type}, {u.unit.where}<br />SN {u.unit.serial}</td>
               <td><Answer answer={u.answer} /></td>
-              <td className="line">{u.quote ? <>{u.quote.text.slice(0, u.quote.from)}<mark>{u.quote.text.slice(u.quote.from, u.quote.to)}</mark>{u.quote.text.slice(u.quote.to)}</> : NO_LINE[u.answer] ?? "The list doesn't name this serial."}</td>
+              <td className="line">{u.quote ? <>{NEAR[u.quote.kind] && <span className="near-label">{NEAR[u.quote.kind]}</span>}{u.quote.text.slice(0, u.quote.from)}<mark className={NEAR[u.quote.kind] ? "near" : undefined}>{u.quote.text.slice(u.quote.from, u.quote.to)}</mark>{u.quote.text.slice(u.quote.to)}</> : NO_LINE[u.answer] ?? "The list doesn't name this serial."}</td>
               <td>{u.task ? <>{OUTCOMES[u.task.outcome]}{u.task.note && <><br />{u.task.note}</>}<br />{u.task.key}</> : "Nothing to do: not on the recall's list"}</td>
               <td>{u.task ? <>{u.task.by}<br />{date(u.task.at)}</> : ""}</td>
             </tr>
@@ -92,7 +95,7 @@ export function RecallPage({ event, go }) {
           <article key={u.unit.id} className="unit-row">
             <p><Unit unit={u.unit} /></p>
             <Verdict answer={u.answer} quote={u.quote} id={u.unit.serial} />
-            {u.answer === "no" && u.task && !u.task.outcome && <p className="small later">Its task was opened on an earlier answer and stays open until someone says what was done.</p>}
+            {u.task && !u.task.outcome && u.task.answer && u.task.answer !== u.answer && <p className="small later">Opened under an earlier answer: {ANSWER[u.task.answer]}. {NO_LINE[u.answer] ? "Its Jira request keeps that answer." : "Its Jira request keeps that answer and stays open until someone says what was done."}</p>}
             {u.task && (
               <div className="task">
                 <a href={"/browse/" + u.task.key} onClick={(e) => { e.preventDefault(); router.open("/browse/" + u.task.key); }}>{u.task.key}</a>

@@ -1,0 +1,676 @@
+{
+ "fresh": {
+  "confirmed": {
+   "set": "fresh",
+   "recalls": 40,
+   "devices": 126,
+   "tally": {
+    "yes yes": 53,
+    "no no": 50,
+    "no check": 6,
+    "check check": 5,
+    "yes check": 6,
+    "check yes": 5,
+    "check no": 1
+   },
+   "linking": {
+    "should link, exact": 82,
+    "should not link, named by a person": 4,
+    "should not link, none": 22,
+    "should link, named by a person": 16,
+    "should link, none": 2
+   },
+   "wrong": [
+    {
+     "recall": "Z-2303-2026",
+     "maker": "BD",
+     "model": "Pyxis MedStation ES",
+     "id": "4410287",
+     "link": false,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "no",
+     "why": "“BD Pyxis MedBank Tower” and “REF: 1145-00”. The recall names only the MedBank Tower; the MedStation ES is another Pyxis cabinet."
+    },
+    {
+     "recall": "Z-0910-2026",
+     "maker": "STERIS",
+     "model": "7053HP",
+     "id": "3621625012",
+     "link": true,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“3621625010, 3621625011, 3621625013”. The list skips 3621625012, so this washer is not named."
+    },
+    {
+     "recall": "Z-0300-2027",
+     "maker": "Philips",
+     "model": "722285",
+     "id": "8",
+     "link": true,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“Model Number: 722285. ... Serial Number: 7.” Only serial 7 is recalled."
+    },
+    {
+     "recall": "Z-2360-2026",
+     "maker": "Abiomed",
+     "model": "Automated Impella Controller",
+     "id": "IC6531",
+     "link": true,
+     "linked": "exact",
+     "expect": "yes",
+     "answer": "check",
+     "why": "“Product Code: 0042-0000-AU; ... Serial Numbers: IC5341, IC5523, IC5677, IC6531”. The serial is listed, and the list is the units with “software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above”."
+    },
+    {
+     "recall": "Z-2360-2026",
+     "maker": "Abiomed",
+     "model": "AIC",
+     "id": "IC3320",
+     "link": true,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“All products below with software versions 6.0.1, 6.0.2, 6.0.3, 7.1 and above.” IC3320 is in none of the lists in the 60,000 characters given (IC3319 and IC3321 are); the cut-off rest lists Impella Connect controllers, whose serials elsewhere start near IC7182, so it is very unlikely to be there."
+    },
+    {
+     "recall": "Z-1479-2026",
+     "maker": "Olympus",
+     "model": "ShockPulse-SE Transducer",
+     "id": "7712044",
+     "link": false,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "no",
+     "why": "“Product Name: ShockPulse-SE Lithotripsy System - Generator”. The recall's product is the generator; the transducer is a separate item it does not recall, though the reason mentions its plug."
+    },
+    {
+     "recall": "Z-1487-2026",
+     "maker": "Getinge",
+     "model": "CS300",
+     "id": "1045626",
+     "link": true,
+     "linked": "exact",
+     "expect": "check",
+     "answer": "yes",
+     "why": "“CS300 IABP. Software Version CS300 IABP C.01.” with “All Serial No.” Every serial is in, but the recall names software C.01 and the row does not say which software this pump runs, so a person should look. Hard to tell: the version may simply describe all CS300 pumps."
+    },
+    {
+     "recall": "Z-1487-2026",
+     "maker": "Datascope",
+     "model": "CS300 IABP",
+     "id": "1051173",
+     "link": true,
+     "linked": "exact",
+     "expect": "check",
+     "answer": "yes",
+     "why": "“Software Version CS300 IABP C.01.” The recall covers “All Serial No.” of the CS300 with software C.01; the row gives no software version."
+    },
+    {
+     "recall": "Z-1967-2026",
+     "maker": "Philips",
+     "model": "Achieva 3.0T",
+     "id": "38066",
+     "link": true,
+     "linked": "none",
+     "expect": "check",
+     "answer": "check",
+     "why": "“Philips SmartPath to dStream for XR and 3.0T with MR Elastography (MRE)” with “Model Number (REF): 782113. ... Serial Numbers: 38066”. The listed serials belong to the SmartPath upgrade, not to the scanner the row names, so a person should confirm this 3.0T carries that upgrade."
+    },
+    {
+     "recall": "Z-1018-2026",
+     "maker": "Canon Medical",
+     "model": "Vantage Orian",
+     "id": "A2B1872045",
+     "link": false,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "no",
+     "why": "“VANTAGE TITAN 3T” and “Model MRT-3010/MEXL-3010”. The Vantage Orian is a 1.5T Canon MR the recall does not name."
+    },
+    {
+     "recall": "Z-0201-2027",
+     "maker": "Beckman Coulter",
+     "model": "SW 40 Ti",
+     "id": "25U15500",
+     "link": true,
+     "linked": "named by a person",
+     "expect": "yes",
+     "answer": "check",
+     "why": "“Serial Numbers: 24U15260 to 26U15764;”. 25U15500 lies inside the range by year and by number."
+    },
+    {
+     "recall": "Z-0201-2027",
+     "maker": "Beckman Coulter",
+     "model": "331302",
+     "id": "26U15765",
+     "link": true,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“Serial Numbers: 24U15260 to 26U15764;”. 26U15765 is one past the end of the range."
+    },
+    {
+     "recall": "Z-2669-2026",
+     "maker": "Laborie",
+     "model": "Solar GI HRM",
+     "id": "2203117",
+     "link": true,
+     "linked": "exact",
+     "expect": "check",
+     "answer": "yes",
+     "why": "“Solar GI System (Water Perfusion)”. The recall covers only the water-perfusion catalog numbers; the row does not say whether this HRM system is one of them."
+    },
+    {
+     "recall": "Z-2822-2026",
+     "maker": "Werfen",
+     "model": "GEM Premier 5000",
+     "id": "18093307",
+     "link": true,
+     "linked": "none",
+     "expect": "check",
+     "answer": "no",
+     "why": "“Bar Code Reader (BCR) wands, used with the GEM Premier 5000 and GEM Premier 7000 systems” and “Bar Code Reader (BCR) Wand that received a configuration update on or after 8 April 2026.” The analyzer itself is not listed, but its wand may be affected, so a person should look."
+    },
+    {
+     "recall": "Z-3307-2026",
+     "maker": "Philips",
+     "model": "Ingenia Elition 3.0T",
+     "id": "44017",
+     "link": false,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "no",
+     "why": "“Ingenia Blue Seal SE and Blue Seal XE”. The Elition is another Philips MR the recall does not name."
+    },
+    {
+     "recall": "Z-1032-2026",
+     "maker": "Securitas Healthcare",
+     "model": "Arial Call Station CSK200-900MR",
+     "id": "000CCC0E6CC9",
+     "link": true,
+     "linked": "named by a person",
+     "expect": "yes",
+     "answer": "check",
+     "why": "“Serial Numbers:000CCC0E6CC9”. The first serial on the list."
+    },
+    {
+     "recall": "Z-1032-2026",
+     "maker": "Securitas",
+     "model": "CSK200-900MR",
+     "id": "000ccc0e45de",
+     "link": true,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“All units of the Affected Device Models sold between January 1st, 2023 and June 26th, 2024.” The list (1,898 lines for the “1898 units”) has 000CCC0E45DD and 000CCC0E45DF but not 000CCC0E45DE."
+    },
+    {
+     "recall": "Z-1032-2026",
+     "maker": "Securitas Healthcare",
+     "model": "Arial 900 MHz Call Station",
+     "id": "000CCC0E4A16",
+     "link": true,
+     "linked": "exact",
+     "expect": "yes",
+     "answer": "check",
+     "why": "“000CCC0E4A16” is on the list of “Arial 900 MHz Call Station, Model Number CSK200-900MR”."
+    },
+    {
+     "recall": "Z-1591-2026",
+     "maker": "Abiomed",
+     "model": "Impella Optical Controller",
+     "id": "IC5635",
+     "link": true,
+     "linked": "exact",
+     "expect": "yes",
+     "answer": "check",
+     "why": "“Product Code: 0042-0010-EU; ... Serial Numbers: IC5403, IC5404, IC5635”. Listed; the 62 listed serials are the “62 units” with “software version 8.2.2 through 8.5”."
+    },
+    {
+     "recall": "Z-1591-2026",
+     "maker": "Abiomed",
+     "model": "AIC",
+     "id": "IC 1140",
+     "link": true,
+     "linked": "exact",
+     "expect": "yes",
+     "answer": "check",
+     "why": "“Product Code: 0042-0000-US; ... Serial Numbers: IC1140.” Listed; the row has a space after IC."
+    },
+    {
+     "recall": "Z-1591-2026",
+     "maker": "Abiomed",
+     "model": "Automated Impella Controller",
+     "id": "IC5637",
+     "link": true,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“IC5635, IC5636, IC5666”. IC5637 is under no product code."
+    },
+    {
+     "recall": "Z-1352-2026",
+     "maker": "Olympus",
+     "model": "UHI-4",
+     "id": "7108832",
+     "link": true,
+     "linked": "named by a person",
+     "expect": "check",
+     "answer": "yes",
+     "why": "“Model Number: UHI”. The recall names model “UHI” with no generation, and only “18 units”; whether this UHI-4 is that model a person should look. Hard to tell from the text."
+    },
+    {
+     "recall": "Z-0127-2027",
+     "maker": "Ventec Life Systems",
+     "model": "VOCSN",
+     "id": "138552",
+     "link": true,
+     "linked": "exact",
+     "expect": "check",
+     "answer": "yes",
+     "why": "“VOCSN (Japan)” with “Model Number: PRT-01100-100”. The recall covers only the Japan model; the row says VOCSN without a part number, so a person should look which one it is."
+    }
+   ]
+  },
+  "unconfirmed": {
+   "set": "fresh",
+   "recalls": 40,
+   "devices": 126,
+   "tally": {
+    "yes yes": 43,
+    "no waiting": 6,
+    "no no": 44,
+    "no check": 6,
+    "yes waiting": 12,
+    "check waiting": 2,
+    "yes check": 4,
+    "check check": 4,
+    "check yes": 4,
+    "check no": 1
+   },
+   "linking": {
+    "should link, exact": 82,
+    "should not link, waiting for a name": 4,
+    "should not link, none": 22,
+    "should link, waiting for a name": 16,
+    "should link, none": 2
+   }
+  }
+ },
+ "fresh-2": {
+  "confirmed": {
+   "set": "fresh-2",
+   "recalls": 40,
+   "devices": 135,
+   "tally": {
+    "yes yes": 55,
+    "no no": 49,
+    "check check": 11,
+    "yes check": 4,
+    "check yes": 4,
+    "yes no": 3,
+    "no check": 6,
+    "check no": 3
+   },
+   "linking": {
+    "should link, named by a person": 18,
+    "should link, exact": 88,
+    "should not link, none": 14,
+    "should not link, named by a person": 6,
+    "should link, none": 8,
+    "should not link, exact": 1
+   },
+   "wrong": [
+    {
+     "recall": "Z-1581-2026",
+     "maker": "Elekta",
+     "model": "Leksell Gamma Knife Icon",
+     "id": "8099",
+     "link": true,
+     "linked": "exact",
+     "expect": "yes",
+     "answer": "check",
+     "why": "“LGK Icon/30004749-LGK001/8099”. 8099 is listed under the Icon."
+    },
+    {
+     "recall": "Z-3236-2026",
+     "maker": "Philips",
+     "model": "Ingenia 1.5T CX",
+     "id": "61040",
+     "link": true,
+     "linked": "named by a person",
+     "expect": "check",
+     "answer": "yes",
+     "why": "“781315(1.5T); ... 61039, 61040, 61041”. 61040 is listed under the plain 1.5T, not the 1.5T CX the row names, so a person should look which system this is."
+    },
+    {
+     "recall": "Z-3236-2026",
+     "maker": "Philips",
+     "model": "Ingenia Ambition 1.5T",
+     "id": "47512",
+     "link": false,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "no",
+     "why": "“Ingenia 1.5T, Ingenia 1.5T CX and Ingenia 1.5T S”. The Ingenia Ambition is another Philips MR system the recall does not name."
+    },
+    {
+     "recall": "Z-0932-2026",
+     "maker": "Getinge",
+     "model": "Cardiosave Hybrid",
+     "id": "6003187",
+     "link": false,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "no",
+     "why": "“Cardiosave Rescue” with “Model: 0998-00-0800-83”. The recall names only the Rescue; the Cardiosave Hybrid is the other Cardiosave balloon pump."
+    },
+    {
+     "recall": "Z-1810-2026",
+     "maker": "Link Bio",
+     "model": "87-9136",
+     "id": "CW0123",
+     "link": true,
+     "linked": "none",
+     "expect": "yes",
+     "answer": "no",
+     "why": "“Product Code: 87-9136” and “All serial numbers of the CORE Workstation are affected.” The row holds the product code."
+    },
+    {
+     "recall": "Z-1810-2026",
+     "maker": "LinkBio",
+     "model": "CORE Shoulder System",
+     "id": "CW0131",
+     "link": true,
+     "linked": "exact",
+     "expect": "check",
+     "answer": "yes",
+     "why": "“LinkBio CORE Workstation, a component of the CORE Shoulder System.” Only the workstation is recalled; the row names the whole shoulder system, so a person should look whether this unit is the workstation."
+    },
+    {
+     "recall": "Z-0961-2026",
+     "maker": "Abbott",
+     "model": "Alinity ci",
+     "id": "SCM01035",
+     "link": true,
+     "linked": "exact",
+     "expect": "yes",
+     "answer": "check",
+     "why": "“Serial Numbers: SCM01010 SCM01012 SCM01016 SCM01035”. Listed."
+    },
+    {
+     "recall": "Z-0961-2026",
+     "maker": "Abbott",
+     "model": "03R70-01",
+     "id": "SCM1124",
+     "link": true,
+     "linked": "exact",
+     "expect": "yes",
+     "answer": "check",
+     "why": "“REF: 03R70-01, 03R70-20” and “SCM01124”. The same serial with its zero after SCM dropped."
+    },
+    {
+     "recall": "Z-0961-2026",
+     "maker": "Abbott",
+     "model": "Alinity ci-series SCM",
+     "id": "SCM01036",
+     "link": true,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "check",
+     "why": "“SCM01035 SCM01043”. The list runs in serial order and skips from SCM01035 to SCM01043 (checked against the 60,000 characters given; the cut part holds only later serials)."
+    },
+    {
+     "recall": "Z-1649-2026",
+     "maker": "Philips Respironics",
+     "model": "Trilogy Evo",
+     "id": "TV0118820365",
+     "link": false,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“Philips Respironics Trilogy Evo Universal”. The recall names only the Universal; the plain Trilogy Evo is another model. Hard to tell: the code text reads “All Model No.”"
+    },
+    {
+     "recall": "Z-2228-2026",
+     "maker": "Philips",
+     "model": "Allura Xper FD10C",
+     "id": "47",
+     "link": true,
+     "linked": "exact",
+     "expect": "check",
+     "answer": "yes",
+     "why": "“Allura Xper FD10F; Model: 722002; UDI-DI: N/A; Serial Numbers: 0, 81, 47;” 47 is listed under the FD10F, not the FD10C the row names, so a person should look which system this is."
+    },
+    {
+     "recall": "Z-2228-2026",
+     "maker": "Philips",
+     "model": "Allura Xper FD10C",
+     "id": "12",
+     "link": true,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“Allura Xper FD10C; Model: 722001; UDI-DI: N/A; Serial Numbers: 170, 242, 267, 142, 206, 316, 9, 306, 103, 33, 220;” 12 is not on it, nor on any other list in the 60,000 characters given (the text is cut)."
+    },
+    {
+     "recall": "Z-1040-2026",
+     "maker": "Brainlab",
+     "model": "AIRO Mobile Intraoperative CT",
+     "id": "AIRO-1158",
+     "link": true,
+     "linked": "none",
+     "expect": "check",
+     "answer": "no",
+     "why": "“Detachable 10in Pend FRU-1 Pend component for the AIRO” with “(21) AIRO-XXXX; Serial No. 2232206713”. The listed serials are the pendants', not the CT's, so a person should look whether this AIRO carries one of them."
+    },
+    {
+     "recall": "Z-1113-2026",
+     "maker": "Philips",
+     "model": "Azurion 7 M12",
+     "id": "19",
+     "link": true,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“Serial Numbers: 239, 100, 233, 240, 176”. 19 is on no Azurion list in the recall."
+    },
+    {
+     "recall": "Z-0315-2027",
+     "maker": "Arjo",
+     "model": "Carevo",
+     "id": "P0351700",
+     "link": true,
+     "linked": "none",
+     "expect": "yes",
+     "answer": "no",
+     "why": "“P0351699 P0351700”. Listed."
+    },
+    {
+     "recall": "Z-0315-2027",
+     "maker": "Arjo",
+     "model": "Carevo Shower Trolley",
+     "id": "P0351705",
+     "link": true,
+     "linked": "none",
+     "expect": "no",
+     "answer": "no",
+     "why": "“P0351704” then “P0359775”. P0351705 is not listed."
+    },
+    {
+     "recall": "Z-2310-2026",
+     "maker": "Intuitive Surgical",
+     "model": "da Vinci 5",
+     "id": "1011337",
+     "link": true,
+     "linked": "exact",
+     "expect": "check",
+     "answer": "yes",
+     "why": "“ASSY,DV5 TOWER,IS5000” with “Part Number: 470653-01 Serial Numbers: ... 1011337”. The listed serials are the NIR handheld camera's, not the system's the row names, so a person should look whether this da Vinci 5 carries that camera."
+    },
+    {
+     "recall": "Z-2310-2026",
+     "maker": "Intuitive Surgical",
+     "model": "da Vinci SP",
+     "id": "SP0277",
+     "link": false,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "no",
+     "why": "“Brand Name: Da Vinci 5 ... Model/Catalog Number: 380746”. The da Vinci SP is another Intuitive system the recall does not name."
+    },
+    {
+     "recall": "Z-0912-2026",
+     "maker": "Nipro",
+     "model": "Surdial X",
+     "id": "18EX0214",
+     "link": false,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "no",
+     "why": "“Hemodialysis System, Surdial DX”. The Surdial X is Nipro's earlier dialysis machine, which the recall does not name."
+    },
+    {
+     "recall": "Z-3193-2026",
+     "maker": "Capintec",
+     "model": "Captus 4000e",
+     "id": "941399",
+     "link": true,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“Serial Numbers 940548 through 941398”. 941399 is one past the end of the range."
+    },
+    {
+     "recall": "Z-0873-2026",
+     "maker": "Olympus",
+     "model": "OER-Elite",
+     "id": "1802256",
+     "link": false,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "no",
+     "why": "“Model: OER-Pro”. The OER-Elite is another Olympus endoscope reprocessor the recall does not name."
+    },
+    {
+     "recall": "Z-0940-2026",
+     "maker": "Natus",
+     "model": "MADSEN AccuScreen Probe 8-69-41100",
+     "id": "1008925",
+     "link": true,
+     "linked": "none",
+     "expect": "yes",
+     "answer": "no",
+     "why": "“Part Number: 8-69-41100; ... Serial Numbers: 1008852, 1008888, 1008916, 1008925”. Listed."
+    },
+    {
+     "recall": "Z-0940-2026",
+     "maker": "Natus",
+     "model": "8-69-41100",
+     "id": "1008926",
+     "link": true,
+     "linked": "none",
+     "expect": "no",
+     "answer": "no",
+     "why": "“1008925,” then “1008935”. 1008926 is not listed."
+    },
+    {
+     "recall": "Z-0940-2026",
+     "maker": "Natus",
+     "model": "MADSEN AccuScreen",
+     "id": "1009054",
+     "link": true,
+     "linked": "none",
+     "expect": "check",
+     "answer": "no",
+     "why": "“MADSEN ACCUSCREEN TEOAE/DPOAE/ABR Probe (P/N 8-69-41100)” and “1009054”. The serials are the probe's; the row names the AccuScreen itself, so a person should look whether this unit is the probe."
+    },
+    {
+     "recall": "Z-3030-2026",
+     "maker": "Fujifilm",
+     "model": "Synapse 3D",
+     "id": "CV-00511733",
+     "link": false,
+     "linked": "named by a person",
+     "expect": "no",
+     "answer": "no",
+     "why": "“FUJIFILM Synapse PACS software v7.4.310”. Synapse 3D is another Fujifilm imaging product the recall does not name."
+    },
+    {
+     "recall": "Z-1216-2026",
+     "maker": "Philips",
+     "model": "781270",
+     "id": "38113",
+     "link": true,
+     "linked": "exact",
+     "expect": "yes",
+     "answer": "check",
+     "why": "“Product Code (REF): 781270. ... Serial Numbers: 24066, 38113, 17356.” Listed."
+    },
+    {
+     "recall": "Z-1216-2026",
+     "maker": "Philips",
+     "model": "SmartPath to dStream",
+     "id": "38114",
+     "link": true,
+     "linked": "exact",
+     "expect": "no",
+     "answer": "check",
+     "why": "“Serial Numbers: 24066, 38113, 17356.” Only three units are recalled; 38114 is not one of them."
+    },
+    {
+     "recall": "Z-1216-2026",
+     "maker": "Philips",
+     "model": "Ingenia 3.0T",
+     "id": "24066",
+     "link": true,
+     "linked": "none",
+     "expect": "check",
+     "answer": "check",
+     "why": "“SmartPath to dStream for XR and 3.0T” with “MR systems with SW version R11.1 and R12.1” and “Serial Numbers: 24066”. The listed serials belong to the SmartPath upgrade, not to the scanner the row names, so a person should confirm this 3.0T carries that upgrade."
+    },
+    {
+     "recall": "Z-2957-2026",
+     "maker": "Kico",
+     "model": "ARVIS",
+     "id": "6006A1036",
+     "link": true,
+     "linked": "exact",
+     "expect": "check",
+     "answer": "no",
+     "why": "“6006A1036C3”. The listed serial carries a C3 the row lacks, so a person should look whether this is the same unit."
+    }
+   ]
+  },
+  "unconfirmed": {
+   "set": "fresh-2",
+   "recalls": 40,
+   "devices": 135,
+   "tally": {
+    "yes waiting": 8,
+    "no no": 37,
+    "check waiting": 3,
+    "yes check": 4,
+    "check check": 9,
+    "yes yes": 47,
+    "no waiting": 13,
+    "yes no": 3,
+    "check yes": 3,
+    "no check": 5,
+    "check no": 3
+   },
+   "linking": {
+    "should link, waiting for a name": 18,
+    "should link, exact": 88,
+    "should not link, none": 14,
+    "should not link, waiting for a name": 6,
+    "should link, none": 8,
+    "should not link, exact": 1
+   }
+  }
+ }
+}

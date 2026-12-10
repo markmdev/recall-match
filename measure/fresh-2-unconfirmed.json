@@ -1,0 +1,20 @@
+{
+ "set": "fresh-2",
+ "of": "measure/fresh-2-result.json",
+ "replayed": "2026-12-10",
+ "on": "9ce9df8",
+ "how": "The first run of 1 December 2026, replayed on 10 December 2026 on commit 9ce9df8, the code of that first run, with no model name confirmed by anyone: a unit whose name waits for a person is \"waiting\". The first run's own file is left as it was committed.",
+ "tally": {
+  "check check": 9,
+  "check no": 3,
+  "check waiting": 3,
+  "check yes": 3,
+  "no check": 5,
+  "no no": 37,
+  "no waiting": 13,
+  "yes check": 2,
+  "yes no": 3,
+  "yes waiting": 8,
+  "yes yes": 49
+ }
+}

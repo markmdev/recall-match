@@ -2,7 +2,7 @@ import Button from "@atlaskit/button/new";
 import Spinner from "@atlaskit/spinner";
 import React, { useEffect, useState } from "react";
 import { call } from "./api.js";
-import { first, fresh } from "./fresh.js";
+import { first, fresh, now } from "./fresh.js";
 import { Own } from "./Own.jsx";
 import { count, date } from "./parts.jsx";
 
@@ -50,7 +50,7 @@ export function Start({ home, reload, go }) {
     <section className="start">
       <h2 className="claim">Recall Match holds each FDA device recall against your hospital's equipment list in Jira Service Management, down to the serial number.</h2>
       <p className="lead">It opens a service desk task for each unit it finds, with the recall's own words, and asks a person wherever the recall's list can't decide.</p>
-      <p className="measured">Measured {date(fresh.on)} on {fresh.recalls} equipment recalls drawn at random from the past year ({count(fresh.units, "unit")}, written the way a hospital's list holds them): of {fresh.named.all} units the recalls named, it found {fresh.named.yes}, sent {fresh.named.check} to a person and missed {fresh.named.no}. Of {fresh.unnamed.all} units the recalls didn't name, it flagged {fresh.unnamed.yes || "none"}. <span className="before">The first such measure, {date(first.on)}: it found {first.named.yes} of {first.named.all}, sent {first.named.check} to a person and missed {first.named.no}; it flagged {first.unnamed.yes || "none"} of {first.unnamed.all}.</span></p>
+      <p className="measured">Measured {date(fresh.on)} on {fresh.recalls} equipment recalls drawn at random from the past year ({count(fresh.units, "unit")}, written the way a hospital's list holds them), on its first run: of {fresh.named.all} units the recalls named, it found {fresh.named.yes}, sent {fresh.named.check} to a person and missed {fresh.named.no}; {fresh.named.yes - fresh.alone.yes} of the {fresh.named.yes} were found only once a person confirmed a model name. Of {fresh.unnamed.all} units the recalls didn't name, it called {fresh.unnamed.yes || "none"} affected and sent {fresh.unnamed.check} to a person. Of {fresh.open.all} units whose recall's words leave them to a person, it sent {fresh.open.check} to a person, called {fresh.open.yes} affected and cleared {fresh.open.no}. <span className="before">This build, on the same units: found {now.named.yes}, sent {now.named.check} to a person, missed {now.named.no}; called {now.unnamed.yes || "none"} of the {now.unnamed.all} affected. The first such measure, {date(first.on)}: it found {first.named.yes} of {first.named.all}, sent {first.named.check} to a person and missed {first.named.no}; it called {first.unnamed.yes || "none"} of {first.unnamed.all} affected and sent {first.unnamed.check} to a person.</span></p>
       <p className="small">{count(home.events, "FDA device recall")} ({count(home.lines, "product line")}) posted from {date(home.from)} to {date(home.to)} are read and ready.</p>
 
       {ready ? (

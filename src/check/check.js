@@ -4,9 +4,11 @@
 //   3. a unit whose serial a recall of its maker lists for another product goes to a person
 import { decide, listedIn, withoutSuffix } from "../matcher/decide.js";
 import { firmWithin, linker, makerNames, namesMaker } from "../matcher/link.js";
-import { has, norm, once, parse } from "../matcher/parse.js";
+import { barcode, gtinOk, gtinsOf, has, listKinds, norm, once, parse } from "../matcher/parse.js";
 import { excerpt, quote } from "../matcher/quote.js";
 import { UNKNOWN } from "./words.js";
+
+const ORDER = { no: 0, check: 1, yes: 2 };
 
 export const linkKey = (maker, model, recall) => [maker, model, recall].join("\u0001");
 
@@ -56,18 +58,62 @@ export function ask(recall, text, as, units, parsed = parse(text.code, recall.pr
   return units.map((unit) => {
     if (!named) return { unit, answer: "unnamed", by: "the recall doesn't name this model", quote: null };
     if (!unit.serial || UNKNOWN.test(String(unit.serial).trim())) return { unit, answer: "check", by: "no serial on the list", quote: null };
-    const serial = withoutSuffix(text.code, unit.serial);
-    const { answer, by } = decide(about, as, serial, reading, parsed);
-    const found = quote(about, as, serial, answer, reading, parsed);
-    return { unit, answer, by, quote: found && { ...found, ...excerpt(found.in === "product" ? recall.product : text.code, found.start, found.end) } };
+    const read = barcode(unit.serial);
+    if (!read) {
+      const id = withoutSuffix(text.code, unit.serial), { answer, by } = decide(about, as, id, reading, parsed);
+      const found = quote(about, as, id, answer, reading, parsed);
+      return { unit, answer, by, quote: found && { ...found, ...excerpt(found.in === "product" ? recall.product : text.code, found.start, found.end) } };
+    }
+    return scanned(recall, text, about, as, unit, read, reading, parsed);
   });
+}
+
+/** An id kind as a barcode carries it, and the words for it. */
+const AIS = [["serial", "Serial", "21"], ["lot", "Lot", "10"]];
+
+/**
+ * A GS1 barcode typed where a serial goes. Its serial (21) is asked only of the recall's serials, its lot (10) only of
+ * its lots, and the stronger answer stands. A product code (01) the recall gives another product, or no id of the
+ * kind the model's list is written in, leaves the unit to a person.
+ */
+function scanned(recall, text, about, as, unit, read, reading, parsed) {
+  const quoted = (found, extra) => found && { ...found, ...extra, ...excerpt(found.in === "product" ? recall.product : text.code, found.start, found.end) };
+  // on equal answers, the kind the model's list is written in speaks for the unit
+  const listed = listKinds(parsed, as);
+  let best = null;
+  for (const [kind, noun] of AIS) {
+    const id = read[kind];
+    if (!id) continue;
+    const said = decide(about, as, id, reading, parsed, kind);
+    if (!best || ORDER[said.answer] > ORDER[best.answer] || (ORDER[said.answer] === ORDER[best.answer] && listed.has(kind) && !listed.has(best.kind))) best = { ...said, kind, noun, id };
+  }
+  const { kind, noun, id } = best;
+  // the product code: one the recall gives another product while it gives this model its own
+  const { own, others } = gtinsOf(parsed, as), gtin = norm(read.gtin);
+  if (gtinOk(read.gtin) && !own.has(gtin) && (own.size || others.has(gtin))) {
+    const where = (g) => new RegExp(`(?<!\\d)0*${g}(?!\\d)`, "u").exec(text.code);
+    const mineAt = [...own].map((g) => where(g)).find(Boolean), theirs = mineAt ? null : where(gtin);
+    const at = mineAt ?? theirs, found = at && { kind: "gtin", in: "code", start: at.index, end: at.index + at[0].length };
+    const extra = { read: id, noun, gtin: read.gtin, ...(mineAt ? { own: mineAt[0] } : {}) };
+    return { unit, answer: "check", by: "code: barcode product code isn't this model's", read: id,
+      quote: found ? quoted(found, extra) : { kind: "gtin", ...extra } };
+  }
+  // the model's list is written in a kind of id the barcode doesn't carry
+  const missing = best.answer === "no" && AIS.find(([k]) => !read[k] && listed.has(k));
+  if (missing) {
+    const found = quote(about, as, id, "no", reading, parsed, kind);
+    return { unit, answer: "check", by: `code: barcode has no ${missing[0]}; listed by ${missing[0]}`, read: id,
+      quote: found ? quoted(found, { kind: "missing", missing: missing[0], ai: missing[2], read: id, noun }) : { kind: "missing", missing: missing[0], ai: missing[2], read: id, noun } };
+  }
+  const found = quote(about, as, id, best.answer, reading, parsed, kind);
+  return { unit, answer: best.answer, by: `${best.by}; barcode ${kind}`, read: id, readKind: kind, quote: quoted(found, { read: id, noun }) };
 }
 
 /** A unit cleared by its own line whose serial another line of the same notice lists: someone looks at it. */
 export async function elsewhere(said, recall, siblings, text) {
   for (const other of siblings ?? []) {
     if (other.number === recall.number) continue;
-    const t = await text(other.number), at = listedIn(t, said.unit.serial);
+    const t = await text(other.number), at = listedIn(t, said.read ?? said.unit.serial, said.readKind ?? null);
     if (at) return { ...said, answer: "check", by: said.by + ", then found on " + other.number, quote: { kind: "sibling", recall: other.number, in: "code", start: at.start, end: at.end, ...excerpt(t.code, at.start, at.end) } };
   }
   return said;

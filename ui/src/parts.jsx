@@ -2,6 +2,9 @@ import Lozenge from "@atlaskit/lozenge";
 import React from "react";
 import { ANSWER, where, why } from "../../src/check/words.js";
 
+// quotes that show the recall's words beside the unit, not the unit itself on its list
+const NEUTRAL = new Set(["nearest", "outside", "missing", "gtin"]);
+
 const LOOK = { yes: "removed", check: "moved", no: "success", unnamed: "default", none: "default", gone: "default" };
 
 export const Answer = ({ answer }) => <Lozenge appearance={LOOK[answer]} isBold={answer === "yes"}>{ANSWER[answer]}</Lozenge>;
@@ -16,7 +19,7 @@ export function Quote({ quote }) {
   const found = text.slice(from, to);
   return (
     <figure className="quote">
-      <blockquote>{text.slice(0, from)}{quote.kind === "list" ? found : <mark>{found}</mark>}{text.slice(to)}</blockquote>
+      <blockquote>{text.slice(0, from)}{quote.kind === "list" ? found : <mark className={NEUTRAL.has(quote.kind) ? "near" : undefined}>{found}</mark>}{text.slice(to)}</blockquote>
       <figcaption>{where(quote)}</figcaption>
     </figure>
   );

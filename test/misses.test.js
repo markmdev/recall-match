@@ -55,6 +55,8 @@ test("the form offers a model wherever the recall names one", () => {
   assert.ok(offered("Z-0936-2026").includes("M204441"));
 });
 
+// "Serial Numbers:131-2-00580 through 262-3-20277": the end is read whole, though "2-00580" looks like a date. A
+// serial between the ends is a unit to look at, since nothing says the maker counts across the first two groups.
 test("a date pattern inside a serial doesn't cut a range's end short", () => {
-  assert.deepEqual(answers("Z-2968-2026", "Blanketrol II", "200-1-12345", "131-2-00580", "300-1-12345"), ["yes", "yes", "no"]);
+  assert.deepEqual(answers("Z-2968-2026", "Blanketrol II", "200-1-12345", "131-2-00580", "262-3-20277", "300-1-12345"), ["check", "yes", "yes", "no"]);
 });
