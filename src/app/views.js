@@ -7,7 +7,7 @@ import { asApp } from "./http.js";
 import { states } from "./jira.js";
 import { LIMIT_USD, used } from "./reader.js";
 import { brief, checkedUpTo, recalls, textOf } from "./recalls.js";
-import { ORDER, unitOf } from "./run.js";
+import { ORDER, stillAsked, unitOf } from "./run.js";
 import { fdaPage } from "./tasks.js";
 
 export const parsed = (a) => ({ ...a, quote: a.quote ? JSON.parse(a.quote) : null });
@@ -224,7 +224,7 @@ export async function recallPage(event, { live = true } = {}) {
         jira: t.jira_status ?? null, moved: t.jira_moved == null ? null : Boolean(Number(t.jira_moved)),
         searched: t.searched_at ? { by: t.searched_by, at: t.searched_at, note: t.searched_note, reopened: t.searched_reopened ?? null } : null,
         doneInJira: Boolean(jira?.done), statusInJira: jira?.status ?? null, missingInJira: Boolean(live && jiraNow && t.issue_key && !jira),
-        replacing: replaced.some((r) => r.unit_id === a.unit_id && r.issue_key === t.issue_key), jiraMissing: Boolean(Number(t.jira_missing)) } : null,
+        replacing: replaced.some((r) => r.unit_id === a.unit_id && r.issue_key === t.issue_key && stillAsked(t, r)), jiraMissing: Boolean(Number(t.jira_missing)) } : null,
       replaced: replaced.filter((r) => r.unit_id === a.unit_id).map((r) => { const was = JSON.parse(r.task); return { key: r.issue_key, outcome: was.outcome ?? null, note: was.note ?? null, by: was.closed_by ?? null, at: was.closed_at ?? null, searched: was.searched_at ? { by: was.searched_by, at: was.searched_at, note: was.searched_note } : null, replacedBy: r.replaced_by, replacedAt: r.replaced_at, newKey: r.new_key ?? null }; }) };
   }).sort((a, b) => rank[a.answer] - rank[b.answer] || (a.unit.where < b.unit.where ? -1 : 1));
   // A request gone from Jira: a new one is offered, or promised once asked for, only for a unit still on the list;

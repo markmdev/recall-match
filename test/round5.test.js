@@ -87,7 +87,7 @@ test("a request restored from Jira's trash and closed there again stops counting
 test("what was done, recorded after a replacement was asked for, isn't overwritten when the unit comes back to the list", async () => {
   const recall = (await call("recalls.mine")).find((r) => r.open > 1 && !r.closed);
   const target = (await call("recall.page", { event: recall.event })).units.find((u) => u.task && !u.task.outcome);
-  const unit = target.unit.id, key = target.task.key, back = site.sample.find((u) => u.id === unit);
+  const unit = target.unit.id, key = target.task.key, back = site.sample.find((u) => u.id === unit), saved = site.issues.get(key);
   site.issues.delete(key);
   site.sample = site.sample.filter((u) => u.id !== unit);
   assert.equal((await call("task.replace", { unit, event: recall.event })).problem, undefined);
@@ -97,6 +97,11 @@ test("what was done, recorded after a replacement was asked for, isn't overwritt
   assert.equal((await week()).failed, undefined);
   const after = await unitOn(recall.event, unit);
   assert.deepEqual([after.task.key, after.task.outcome, after.task.note], [key, "corrected", "Repaired by the vendor."]);
+  site.issues.set(key, saved);
+  assert.equal((await call("task.close", { unit, event: recall.event, outcome: "returned", note: "Sent back to the maker." })).problem, undefined);
+  site.issues.delete(key);
+  const again = await unitOn(recall.event, unit);
+  assert.deepEqual([again.task.offerReplace, again.task.promisedReplace], [true, false], "the settled ask isn't shown as pending: a new one can be made");
 });
 
 test("a pending comment Jira didn't take stays until it lands; if the answer comes back first, nothing is posted", async () => {

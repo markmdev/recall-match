@@ -9,6 +9,10 @@ import { fresh, recalls, textOf } from "./recalls.js";
 import { answerChanged, description, done, dueOn, summary } from "./tasks.js";
 import { bringNew, readUnread } from "./week.js";
 
+/** Whether an ask to replace a task's request still stands: what was done, recorded after the ask, settles it, so no
+ * new request is opened over it and the page doesn't promise one. The ask itself stays on record. */
+export const stillAsked = (task, ask) => !(task.closed_at && task.closed_at > ask.replaced_at);
+
 export const ORDER = { no: 0, check: 1, yes: 2 };
 const UNIT = ["id", "object_key", "tag", "kind", "maker", "model", "serial", "place", "owner"];
 export const unitOf = (row) => ({ id: row.id, key: row.object_key, tag: row.tag, type: row.kind, maker: row.maker, model: row.model, serial: row.serial, where: row.place, owner: row.owner });
@@ -41,9 +45,8 @@ export async function ask(setup, units, lines) {
   await put("answers", ["unit_id", "recall", "event", "answer", "read_by", "quote"], answers.map((a) => [a.unit.id, a.recall, store.get(a.recall).event, a.answer, a.by, a.quote ? JSON.stringify(a.quote) : null]));
 
   const strongest = strongestOf(store, answers);
-  // A task whose request someone asked to replace keeps it until Jira opens the new one. What was done, recorded after
-  // the ask, settles it: no new request is opened over it, and the ask stays on record.
-  const replacing = new Map((await rows("SELECT r.unit_id, r.event, r.issue_key FROM replaced r JOIN tasks t ON t.unit_id = r.unit_id AND t.event = r.event AND t.issue_key = r.issue_key WHERE t.closed_at IS NULL OR t.closed_at <= r.replaced_at")).map((r) => [r.unit_id + " " + r.event, r.issue_key]));
+  // A task whose request someone asked to replace keeps it until Jira opens the new one.
+  const replacing = new Map((await rows("SELECT r.unit_id, r.event, r.issue_key, r.replaced_at, t.closed_at FROM replaced r JOIN tasks t ON t.unit_id = r.unit_id AND t.event = r.event AND t.issue_key = r.issue_key")).filter((r) => stillAsked(r, r)).map((r) => [r.unit_id + " " + r.event, r.issue_key]));
   const have = new Set((await rows("SELECT unit_id, event FROM tasks")).map((t) => t.unit_id + " " + t.event).filter((key) => !replacing.has(key)));
   const fresh = [...strongest.values()].filter((a) => a.answer !== "no" && !have.has(a.unit.id + " " + a.event));
   let opened = [], refused = [];
