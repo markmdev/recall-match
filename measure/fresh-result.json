@@ -306,5 +306,21 @@
    "answer": "yes",
    "why": "“VOCSN (Japan)” with “Model Number: PRT-01100-100”. The recall covers only the Japan model; the row says VOCSN without a part number, so a person should look which one it is."
   }
- ]
+ ],
+ "unconfirmed": {
+  "how": "The same run replayed on 10 December 2026 on the code of that first run, with no model name confirmed by anyone: a unit whose name waits for a person is \"waiting\".",
+  "tally": {
+   "yes yes": 41,
+   "no waiting": 6,
+   "no no": 44,
+   "no check": 6,
+   "yes waiting": 11,
+   "check waiting": 1,
+   "yes check": 3,
+   "check check": 2,
+   "check yes": 5,
+   "check no": 3,
+   "yes no": 4
+  }
+ }
 }
