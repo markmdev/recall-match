@@ -48,11 +48,11 @@ test("only a Jira admin confirms a model name, takes one back, runs the weekly c
     assert.deepEqual(await call("run.status"), run);
     site.admin = true;
     assert.equal((await call("links.decide", { link: panda, yes: true })).problem, undefined);
-    site.admin = false;
-    assert.match((await call("links.undo", panda)).problem, /Jira admin/);
     const recall = (await call("recalls.mine")).find((r) => r.open > 0);
     const page = await call("recall.page", { event: recall.event });
     for (const u of page.units.filter((u) => u.task && !u.task.outcome)) await call("task.close", { unit: u.unit.id, event: recall.event, outcome: "removed" });
+    site.admin = false;
+    assert.match((await call("links.undo", panda)).problem, /Jira admin/);
     assert.match((await call("recall.close", { event: recall.event })).problem, /Jira admin/);
     assert.equal((await rows("SELECT * FROM closed WHERE event = ?", recall.event)).length, 0);
   } finally {
@@ -61,7 +61,7 @@ test("only a Jira admin confirms a model name, takes one back, runs the weekly c
   await call("setup.remove");
 });
 
-test("stopping a hospital's own list keeps each closed recall's record, and removing the sample takes only the sample's", async () => {
+test("stopping a hospital's own list keeps each closed recall's record, and removing the sample keeps the sample's too, labelled", async () => {
   await useOwn();
   const closed = await closeOne();
   await call("setup.remove");
@@ -74,10 +74,16 @@ test("stopping a hospital's own list keeps each closed recall's record, and remo
   assert.ok(record.units.filter((u) => u.task).every((u) => u.task.note === "Tagged out of service."));
 
   await loadSample();
-  await closeOne();
+  const onSample = await closeOne();
   assert.equal((await call("records")).length, 2);
   await call("setup.remove");
-  assert.deepEqual((await call("records")).map((r) => r.event), [closed.event]);
+  const left = await call("records");
+  assert.deepEqual(left.map((r) => [r.event, r.sample, r.list]).sort(), [[closed.event, false, "Clinical engineering"], [onSample.event, true, "Sample hospital"]].sort());
+  const sampled = left.find((r) => r.sample);
+  const fromSample = await call("record", { event: sampled.event, at: sampled.at });
+  assert.equal(fromSample.sample, true);
+  assert.ok(fromSample.units.some((u) => u.task?.outcome === "removed"));
+  assert.ok((await call("home")).records >= 2, "the Records page stays in reach with no list checked");
 });
 
 test("the weekly check's last run stays known when a list is removed and another checked", async () => {

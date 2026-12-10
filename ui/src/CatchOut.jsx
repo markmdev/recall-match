@@ -44,7 +44,7 @@ export function CatchOut() {
   return (
     <section className="catch">
       <h2>Try to catch it out</h2>
-      <p className="lead">Pick any real recall from the last 12 months. Type a device of your own: a serial the recall's list names, and one it doesn't. Each comes back with its answer and the regulator's own line.</p>
+      <p className="lead">Pick any real recall the app has. Type a device of your own: a serial the recall's list names, and one it doesn't. Each comes back with its answer and the regulator's own line.</p>
 
       <div className="examples">
         {examples ? examples.map((e) => (

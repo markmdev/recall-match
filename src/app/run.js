@@ -7,7 +7,7 @@ import { asApp, asUser } from "./http.js";
 import { closeTask, openTasks } from "./jira.js";
 import { fresh, recalls, textOf } from "./recalls.js";
 import { description, done, dueOn, summary } from "./tasks.js";
-import { bringNew } from "./week.js";
+import { bringNew, readUnread } from "./week.js";
 
 export const ORDER = { no: 0, check: 1, yes: 2 };
 const UNIT = ["id", "object_key", "tag", "kind", "maker", "model", "serial", "place", "owner"];
@@ -26,7 +26,8 @@ export async function readList(setup) {
 /**
  * Asks these recall lines about these units, keeps the links and answers, and opens a task for each unit of each
  * recall the FDA posted (an event, which may have several product lines) that has none yet: the strongest answer
- * among its lines, with that line quoted. Returns { links, answers, opened }.
+ * among its lines, with that line quoted. Returns { links, answers, opened, refused }: refused, each unit whose
+ * request Jira wouldn't open, with what Jira said. It has no task, so the next check asks Jira again.
  */
 export async function ask(setup, units, lines) {
   const store = recalls();
@@ -46,33 +47,40 @@ export async function ask(setup, units, lines) {
   }
   const have = new Set((await rows("SELECT unit_id, event FROM tasks")).map((t) => t.unit_id + " " + t.event));
   const fresh = [...strongest.values()].filter((a) => a.answer !== "no" && !have.has(a.unit.id + " " + a.event));
-  let opened = [];
+  let opened = [], refused = [];
   if (fresh.length) {
     const now = new Date();
     const made = await openTasks(asApp(), setup.project, fresh.map((a) => {
       const recall = store.get(a.recall);       // its texts are at hand: the check has just read them
       return { summary: summary(a.unit, a.answer), description: description(a.unit, recall, a.answer, a.quote, store.text(a.recall).action), due: dueOn(recall.class, now), labels: ["recall-match", `recall-${a.recall}`], recallClass: recall.class, owner: a.unit.owner, unit: { id: a.unit.id, title: [a.unit.tag, a.unit.type || a.unit.model, a.unit.where].filter(Boolean).join(" · ") } };
     }));
-    opened = fresh.map((a, n) => made[n] && { unit: a.unit, event: a.event, recall: a.recall, answer: a.answer, key: made[n].key, id: made[n].id }).filter(Boolean);
+    opened = fresh.map((a, n) => made[n]?.key && { unit: a.unit, event: a.event, recall: a.recall, answer: a.answer, key: made[n].key, id: made[n].id }).filter(Boolean);
+    refused = fresh.map((a, n) => made[n]?.refused && { unit: a.unit.id, event: a.event, why: made[n].refused }).filter(Boolean);
     await put("tasks", ["unit_id", "event", "recall", "answer", "issue_key", "issue_id", "opened_at", "due"],
       opened.map((t) => [t.unit.id, t.event, t.recall, t.answer, t.key, t.id, now.toISOString(), dueOn(store.get(t.recall).class, now)]));
   }
+  // A recall with a unit still to deal with, or one whose request Jira refused, is not closed.
   await run("DELETE FROM closed WHERE event IN (SELECT event FROM tasks WHERE outcome IS NULL)");
-  return { links, answers, opened };
+  for (const event of new Set(refused.map((r) => r.event))) await run("DELETE FROM closed WHERE event = ?", event);
+  return { links, answers, opened, refused };
 }
 
-/** The whole check, as after a new list: every shipped recall line asked about every unit. report(step) tells the page. */
-export async function runCheck(report) {
+/**
+ * The whole check, as after a new list: every recall line asked about every unit. report(step) tells the page.
+ * before(units, store): work that needs the list as just read, before the units are asked about.
+ */
+export async function runCheck(report, before) {
   const setup = await kvs.get("setup");
   if (!setup?.list) throw new Error("There is no equipment list to check yet.");
   await report("Reading the equipment list from Assets");
   const units = await readList(setup);
   const store = await fresh();
+  const extra = before ? await before(units, store) : {};
   await report(`Asking ${store.recalls.length.toLocaleString("en-US")} recall lines about ${units.length.toLocaleString("en-US")} units`);
   await run("DELETE FROM links WHERE state IN ('exact', 'asked')");
   await run("DELETE FROM answers");
-  const { links, answers, opened } = await ask(setup, units, store.recalls);
-  return { units: units.length, links: links.length, answers: answers.length, opened: opened.length };
+  const { links, answers, opened, refused } = await ask(setup, units, store.recalls);
+  return { units: units.length, links: links.length, answers: answers.length, opened: opened.length, refused: refused.length, ...(refused.length ? { why: refused[0].why } : {}), ...extra };
 }
 
 /**
@@ -80,11 +88,12 @@ export async function runCheck(report) {
  * since is asked about every recall too. Returns the check's result with `week`: what came in and what it named.
  */
 export async function runWeek(report) {
+  const until = Date.now() + 600000;      // when the AI's reading stops, so the rest of the check has time
   await report("Asking the FDA for the recalls it posted since the last check");
-  const { summary, lines } = await bringNew(Date.now() + 600000, report);
-  const result = await runCheck(report);
+  const { summary, lines } = await bringNew(report);
+  const { reading, ...result } = await runCheck(report, async (units, store) => ({ reading: await readUnread(store, units, until, new Set(lines.map((l) => l.number)), report) }));
   const named = lines.length ? await rows(`SELECT DISTINCT event FROM links WHERE recall IN (${lines.map(() => "?").join(", ")})`, ...lines.map((l) => l.number)) : [];
-  return { ...result, week: { ...summary, named: named.length } };
+  return { ...result, week: { ...summary, ...reading, named: named.length } };
 }
 
 /**
@@ -103,7 +112,7 @@ export async function undo({ maker, model, recall }, by, zone) {
     const open = (await rows(`SELECT unit_id, issue_key FROM tasks WHERE event = ? AND outcome IS NULL AND unit_id IN (${some})`, event, ...ids)).filter((t) => !still.has(t.unit_id));
     const at = new Date().toISOString(), why = `Opened by mistake: ${recall} doesn't name the model ${model}, as was first answered.`;
     for (const t of open) {
-      if (t.issue_key && !(await closeTask(asUser(), t.issue_key, done(why, by, at, zone)))) { left.push(t.issue_key); continue; }
+      if (t.issue_key && (await closeTask(asUser(), t.issue_key, done(why, by, at, zone))).stuck) { left.push(t.issue_key); continue; }
       if (t.issue_key) closed.push(t.issue_key);
       await run("DELETE FROM tasks WHERE unit_id = ? AND event = ?", t.unit_id, event);
     }
@@ -119,6 +128,6 @@ export async function decide({ maker, model, recall }, yes, by) {
   await run("UPDATE links SET state = ?, decided_by = ?, decided_at = ? WHERE maker = ? AND model = ? AND recall = ?", yes ? "confirmed" : "rejected", by, new Date().toISOString(), maker, model, recall);
   if (!yes) return { answers: [], opened: [] };
   const units = (await rows("SELECT * FROM units WHERE maker = ? AND model = ?", maker, model)).map(unitOf);
-  const { answers, opened } = await ask(setup, units, [recalls().get(recall)]);
-  return { answers: answers.map((a) => ({ unit: a.unit, answer: a.answer })), opened: opened.map((t) => ({ unit: t.unit, key: t.key, answer: t.answer })) };
+  const { answers, opened, refused } = await ask(setup, units, [recalls().get(recall)]);
+  return { answers: answers.map((a) => ({ unit: a.unit, answer: a.answer })), opened: opened.map((t) => ({ unit: t.unit, key: t.key, answer: t.answer })), refused: refused.length };
 }

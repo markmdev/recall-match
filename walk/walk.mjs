@@ -34,7 +34,7 @@ export async function walk(page, address, say, goto) {
   if (/The sample hospital is loaded/.test(seen)) {
     await button("Remove the sample hospital").click({});
     await button("Delete both").click({});
-    await until("the sample to be removed", (t) => /Pick any real recall/.test(t), 90);
+    await until("the sample to be removed", (t) => /Pick any recall the app has/.test(t), 90);
     say("ok  removed the sample hospital that was loaded");
   }
 
@@ -54,7 +54,7 @@ export async function walk(page, address, say, goto) {
   await button("See the result").click({});
   seen = await until("the result", (t) => /on a recall's list/.test(t), 40);
   expect("what the check found", seen, /\d+ of your units (is|are) on a recall's list\.\s+\d+ more needs? a look\./);
-  expect("the result's reach", seen, /[\d,]+ recalls the FDA posted from [^\n]+ held against the regulator's own lines\./);
+  expect("the result's reach", seen, /[\d,]+ units? on your list\. The app has [\d,]+ FDA recalls? from openFDA, first posted [^\n]+; it asked for every recall posted since [^\n]+, and last asked on [^\n]+\./);
   expect("what to do first", seen, /Do these first\s+Class I\s+Z-\d{4}-\d{4}\s+[^\n]+\s+due [^\n]+/i);
   expect("the sample's test beside it", seen, /We placed \d+ of the sample's units on recalls' lists\. The check found \d+[^\n]*/);
   expect("names waiting", seen, /\d+ model names? on your list (is|are) written differently/);
@@ -105,6 +105,6 @@ export async function walk(page, address, say, goto) {
   await button("Run this week's check now").click({});
   seen = await until("the weekly check", (t) => /Last run [A-Z][a-z]+ \d+, \d+\./.test(t) && !/Waiting to start|Asking|Reading|Getting|Putting/.test(t.split("This week's check")[1].split("Teamwork Graph")[0]), 240);
   expect("this week's check", seen, /Last run [^\n]*/);
-  expect("the Teamwork Graph", seen, /(\d+ recalls? that names? a model you own (is|are) in the Teamwork Graph|Not connected yet)[^\n]{0,80}/);
+  expect("the Teamwork Graph", seen, /(Atlassian accepted \d+ recall documents?|Connected\. No recall names a model you own|Not connected yet)[^\n]{0,80}/);
   say("ok  walked the whole path");
 }

@@ -50,10 +50,10 @@ modules:
       description: Answers which of your hospital's units FDA device recalls name, with the recall's own line.
       prompt: |
         You answer questions about FDA medical device recalls and a hospital's equipment, using Recall Match's actions only.
-        Recall Match holds each recall against the hospital's equipment list in Assets, down to the serial number.
+        Recall Match checks the FDA recalls it has from openFDA against the hospital's equipment list in Assets, down to the serial number.
         Each unit gets one of three answers: Affected (the recall's list names it), Look at this unit (the recall names the model but its list can't decide the unit), Not affected.
         Always give the unit's ward and serial, its answer, and the recall's own line with where it is in the recall, as the action returns them. Give the task key and its due date when there is one.
-        Never decide an answer yourself, and never call a unit safe or affected beyond what the action says. When an action says something is missing, say so plainly.
+        Never decide an answer yourself, and never call a unit safe or affected beyond what the action says. Not affected means the recall's list doesn't name the unit, never that it is clinically cleared. When an action says something is missing, or that the person can't see the units, say so plainly.
       conversationStarters:
         - Which of our units are under a Class I recall?
         - Is serial ASSH-0234 on recall Z-2207-2026? Show me the line.

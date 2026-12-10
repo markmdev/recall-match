@@ -15,28 +15,28 @@ const settled = async () => {
   }
 };
 
-test("a ward's report of a unit under a Class I recall shows the warning, until its task is closed", async () => {
+test("a ward's report of a unit whose model a Class I recall names shows that recall's public text, whatever is done with the unit", async () => {
   for (const step of ["list", "project", "start"]) await call("sample.step", { step });
   assert.equal((await settled()).failed, undefined);
 
   report("HELP-1", "BME-20001 keeps alarming during the case");
   const { units } = await ward("HELP-1");
   assert.equal(units.length, 1);
-  assert.equal(units[0].tag, "BME-20001");
+  assert.equal(units[0].named, "BME-20001");
+  assert.deepEqual(Object.keys(units[0]).sort(), ["named", "recalls"], "nothing from the equipment list but what the request says");
   assert.deepEqual(units[0].recalls.map((r) => [r.number, r.class]), [["Z-2207-2026", "I"]]);
-  assert.equal(units[0].answer, "yes");
 
   const page = await call("recall.page", { event: units[0].recalls[0].event });
   const mine = page.units.find((u) => u.unit.tag === "BME-20001");
   await call("task.close", { unit: mine.unit.id, event: units[0].recalls[0].event, outcome: "corrected", note: "Motor replaced." });
-  assert.deepEqual((await ward("HELP-1")).units, []);
+  assert.deepEqual((await ward("HELP-1")).units, units, "a customer can't tell what staff recorded");
 });
 
 test("the unit picked in the request's Assets field counts as named", async () => {
   const unit = site.sample.find((u) => u.tag === "BME-20003");
   report("HELP-2", "Screen goes dark", [unit.id]);
   const { units } = await ward("HELP-2");
-  assert.deepEqual(units.map((u) => [u.tag, u.recalls.map((r) => r.number)]), [["BME-20003", ["Z-2207-2026"]]]);
+  assert.deepEqual(units.map((u) => [u.named, u.recalls.map((r) => r.number)]), [[null, ["Z-2207-2026"]]]);
 });
 
 test("a unit on no Class I recall, or a tag inside a longer word, shows no warning", async () => {
@@ -45,4 +45,12 @@ test("a unit on no Class I recall, or a tag inside a longer word, shows no warni
   assert.deepEqual((await ward("HELP-3")).units, []);
   report("HELP-4", "BME-200011 is fine");
   assert.deepEqual((await ward("HELP-4")).units, []);
+});
+
+test("a request naming a unit by its serial shows the serial it wrote, and not the unit's tag or ward", async () => {
+  const unit = site.sample.find((u) => u.tag === "BME-20003");
+  report("HELP-5", `Pump with serial ${unit.serial} alarming`);
+  const [shown] = (await ward("HELP-5")).units;
+  assert.equal(shown.named, unit.serial);
+  assert.ok(!JSON.stringify(shown).includes(unit.tag) && !JSON.stringify(shown).includes(unit.where));
 });

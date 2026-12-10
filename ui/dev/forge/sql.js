@@ -14,5 +14,6 @@ const statement = (query) => {
   return self;
 };
 export default { prepare: statement };
-const queued = [];
-export const migrationRunner = { enqueue: (name, ddl) => { queued.push(ddl); return migrationRunner; }, run: async () => { for (const ddl of queued.splice(0)) db.exec(ddl); } };
+// Forge's runner runs each named migration once, in order, and skips those that ran before.
+const queued = [], applied = new Set();
+export const migrationRunner = { enqueue: (name, ddl) => { queued.push([name, ddl]); return migrationRunner; }, run: async () => { for (const [name, ddl] of queued.splice(0)) if (!applied.has(name)) { db.exec(ddl); applied.add(name); } } };

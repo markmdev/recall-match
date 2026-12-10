@@ -158,6 +158,7 @@ td { padding: 10px; border-bottom: 1px solid var(--ds-border, #dcdfe4); vertical
 .n.affected { color: var(--ds-text-danger, #ae2e24); font-weight: 600; }
 .n.to { color: var(--ds-text-discovery, #5e4db2); font-weight: 600; }
 .n.closed { color: var(--ds-text-success, #216e4e); }
+.n.reopened { color: var(--ds-text-danger, #ae2e24); }
 
 .recall-page .firm { font-size: 13px; color: var(--ds-text-subtle, #44546f); }
 .recall-page summary { cursor: pointer; color: var(--ds-link, #0c66e4); font-size: 13px; margin-bottom: 8px; }
@@ -191,3 +192,10 @@ details.clear { margin-top: 20px; }
   th, td { padding-left: 6px; padding-right: 6px; }
   .name { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
+.problem.stuck { flex-basis: 100%; margin: 4px 0 0; font-size: 13px; }
+.searched { flex-basis: 100%; margin: 4px 0 0; font-size: 13px; padding: 6px 10px; border-radius: 4px; background: var(--ds-background-warning, #fff7d6); color: var(--ds-text-warning, #a54800); }
+.privacy { margin-top: 32px; }
+.privacy ul { margin: 8px 0; padding-left: 20px; }
+.privacy li { margin: 4px 0; }
+.note.pending p { margin: 4px 0; }
+.note.problem { background: var(--ds-background-danger, #ffeceb); }

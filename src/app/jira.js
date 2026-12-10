@@ -75,7 +75,8 @@ const FILLED = ["description", "duedate", "labels", "priority", "components"];
  * Opens a request of type "Device recall" for each task, with the fields its project requires, then gives it its
  * description, due date, labels, priority and its unit's department where the project has a component of that name,
  * which a new request type doesn't take on the way in, and a link to its unit in Assets. tasks: [{ summary, description (ADF), due, labels, recallClass,
- * owner, unit: { id, title } }]. Returns [{ id, key } or null], in their order.
+ * owner, unit: { id, title } }]. Returns [{ id, key } or { refused }], in their order: refused is what Jira said when
+ * it wouldn't open the request.
  */
 export async function openTasks(client, project, tasks) {
   const { baseUrl } = await rest(client, "GET", "/rest/api/3/serverInfo");
@@ -88,7 +89,7 @@ export async function openTasks(client, project, tasks) {
       made = await rest(client, "POST", "/rest/servicedeskapi/request", { serviceDeskId: project.desk.serviceDeskId, requestTypeId: project.desk.requestTypeId, requestFieldValues: { summary: t.summary.slice(0, 250), ...needed }, ...("description" in needed ? { isAdfRequest: true } : {}) });
     } catch (error) {
       console.error("request not opened", String(error.message ?? error).slice(0, 600));
-      return null;
+      return { refused: String(error.message ?? error).slice(0, 300) };
     }
     await setFields(client, made.issueKey, fields).catch((error) => console.error("request", made.issueKey, "opened without its details", String(error.message ?? error).slice(0, 600)));
     await rest(client, "POST", `/rest/api/3/issue/${made.issueKey}/remotelink`, { globalId: `recall-match-unit-${t.unit.id}`, object: { url: `${baseUrl}/jira/assets/object/${t.unit.id}`, title: t.unit.title, summary: "The unit in Assets" } })
@@ -116,31 +117,72 @@ export async function addDepartments(client, project, names) {
   await each(names.filter((name) => !have.has(name)), 4, (name) => rest(client, "POST", "/rest/api/3/component", { name, project: project.key, description: "The department that owns the unit, from the equipment list." }));
 }
 
+const lead = (paragraph) => paragraph?.type === "paragraph" && paragraph.content?.[0]?.text;
+
+/** Puts a paragraph at the head of a task's description: in place of one that begins the same way, so a retry doesn't add it twice. */
+async function head(client, issueKey, description, paragraph) {
+  const doc = description ?? { type: "doc", version: 1, content: [] };
+  const after = lead(doc.content[0]) === lead(paragraph) ? doc.content.slice(1) : doc.content;
+  await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: { description: { ...doc, content: [paragraph, ...after] } } });
+}
+
 /**
  * Closes a task as the person who did the work: what was done goes at the head of its description, then the move
  * to a done status, with Jira's resolution where the move asks for one. It is not a comment, because a service
  * project's own rules act on comments: one that Jira makes with the project reopens a closed request when someone
  * who is not one of its agents comments, and it reopened tasks this app had just closed.
- * done: the paragraph to add, in Jira's document format. Returns false when the task's workflow has no such move.
+ * done: the paragraph to add, in Jira's document format.
+ * Returns { status, moved } once the task is done in Jira: the done status it is in, and whether this call moved it
+ * there (a task someone already closed in Jira isn't moved again). Returns { stuck } with the task's status when its
+ * workflow has no move to a done status from there; then nothing is changed.
  */
 export async function closeTask(client, issueKey, done) {
+  const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=description,status`);
+  if (fields.status?.statusCategory?.key === "done") {
+    // A done status may not take edits; Jira's own state is what counts, and the app keeps what was done.
+    const noted = await head(client, issueKey, fields.description, done).then(() => true, (error) => { console.error("request", issueKey, "is done in Jira and took no note", String(error.message ?? error).slice(0, 300)); return false; });
+    return { status: fields.status.name, moved: false, noted };
+  }
   const { transitions } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}/transitions?expand=transitions.fields`);
   const move = transitions.find((t) => t.to?.statusCategory?.key === "done");
-  if (!move) return false;
-  const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=description`);
-  const description = fields.description ?? { type: "doc", version: 1, content: [] };
-  await rest(client, "PUT", `/rest/api/3/issue/${issueKey}`, { fields: { description: { ...description, content: [done, ...description.content] } } });
+  if (!move) return { stuck: fields.status?.name ?? "its status" };
+  await head(client, issueKey, fields.description, done);
   const resolutions = move.fields?.resolution?.allowedValues ?? [];
   const resolution = resolutions.find((r) => r.name === "Done") ?? resolutions[0];
   await rest(client, "POST", `/rest/api/3/issue/${issueKey}/transitions`, { transition: { id: move.id }, ...(resolution ? { fields: { resolution: { id: resolution.id } } } : {}) });
-  return true;
+  return { status: move.to.name ?? move.name, moved: true, noted: true };
 }
 
-/** Which of these tasks are done in Jira, for tasks closed there and not in the app: { key: { done, status } }. */
+/**
+ * Makes sure a task is open in Jira, for someone still looking for its unit: a task Jira holds as done is moved back
+ * out of done, by a move its workflow offers from there. Returns { status, moved } with the status it is in, and
+ * whether this call moved it; { stuck } with its done status when the workflow has no move out of done for this
+ * person, and then nothing is changed.
+ */
+export async function reopenTask(client, issueKey) {
+  const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=status`);
+  if (fields.status?.statusCategory?.key !== "done") return { status: fields.status?.name ?? null, moved: false };
+  const { transitions } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}/transitions`);
+  const back = transitions.find((t) => t.to?.statusCategory?.key === "indeterminate") ?? transitions.find((t) => t.to?.statusCategory?.key === "new");
+  if (!back) return { stuck: fields.status.name };
+  await rest(client, "POST", `/rest/api/3/issue/${issueKey}/transitions`, { transition: { id: back.id } });
+  return { status: back.to.name ?? back.name, moved: true };
+}
+
+/** Adds a paragraph at the head of an open task's description, and leaves the task where it is. */
+export async function noteTask(client, issueKey, paragraph) {
+  const { fields } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=description`);
+  await head(client, issueKey, fields.description, paragraph);
+}
+
+/**
+ * Where these tasks stand in Jira: { key: { done, status } }. A task deleted in Jira, or one the caller can't see, is
+ * left out: Jira's bulk fetch names it apart instead of refusing the whole question, as a search would.
+ */
 export async function states(client, keys) {
   const out = {};
   await each(Array.from({ length: Math.ceil(keys.length / 100) }, (_, n) => keys.slice(n * 100, n * 100 + 100)), 2, async (part) => {
-    const found = await rest(client, "POST", "/rest/api/3/search/jql", { jql: `key in (${part.join(",")})`, fields: ["status"], maxResults: 100 });
+    const found = await rest(client, "POST", "/rest/api/3/issue/bulkfetch", { issueIdsOrKeys: part, fields: ["status"] });
     for (const issue of found.issues ?? []) out[issue.key] = { done: issue.fields.status.statusCategory.key === "done", status: issue.fields.status.name };
   });
   return out;

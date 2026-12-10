@@ -2,7 +2,7 @@ import Button from "@atlaskit/button/new";
 import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useState } from "react";
-import { OUTCOMES } from "../../src/app/outcomes.js";
+import { OUTCOMES, RECORDED } from "../../src/app/outcomes.js";
 import { ANSWER, NO_LINE } from "../../src/check/words.js";
 import { call, useCall } from "./api.js";
 import { Answer, RecallClass, Unit, Verdict, count, date } from "./parts.jsx";
@@ -10,28 +10,75 @@ import { Answer, RecallClass, Unit, Verdict, count, date } from "./parts.jsx";
 /** A Not affected row's line marks what the list does name, never the unit: it is labelled so, and not marked as a match. */
 const NEAR = { nearest: "Nearest on the list", outside: "The range on the list", list: "The list starts", missing: "The list" };
 
-const SHORT = { removed: "removed from use", corrected: "corrected", returned: "returned", clear: "found clear", missing: "not found" };
+const SHORT = { removed: "removed from use", corrected: "corrected", returned: "returned", clear: "found clear" };
+const MISSING = "missing";
 
 function Close({ row, event, onDone }) {
   const [outcome, setOutcome] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
+  const lost = outcome === MISSING;
   const close = async () => {
     setBusy(true);
-    const answer = await call("task.close", { unit: row.unit.id, event, outcome, note }).catch((error) => ({ problem: String(error?.message ?? error) }));
+    setProblem(null);
+    const answer = await call(lost ? "task.notFound" : "task.close", { unit: row.unit.id, event, outcome, note }).catch((error) => ({ problem: String(error?.message ?? error) }));
     setBusy(false);
-    if (answer.problem) setProblem(answer.problem); else onDone(answer);
+    if (answer.problem) setProblem(answer);
+    else { setOutcome(""); setNote(""); onDone(answer); }
   };
   return (
     <div className="close">
       <select value={outcome} onChange={(e) => setOutcome(e.target.value)} aria-label="What was done with the unit">
         <option value="">What was done?</option>
         {Object.entries(OUTCOMES).map(([key, words]) => <option key={key} value={key}>{words}</option>)}
+        <option value={MISSING}>Not found yet (its request stays open in Jira)</option>
       </select>
-      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="A note for the record (optional)" />
-      <Button onClick={close} isDisabled={!outcome} isLoading={busy}>Close the task</Button>
-      {problem && <span className="problem">{problem}</span>}
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={lost ? "Where you looked (needed)" : "A note for the record (optional)"} />
+      <Button onClick={close} isDisabled={!outcome || (lost && !note.trim())} isLoading={busy}>{lost ? "Note the search" : "Close the task"}</Button>
+      {problem && <p className="problem stuck">{problem.problem}{problem.key && <> <Button spacing="compact" onClick={() => router.open("/browse/" + problem.key)}>Open {problem.key} in Jira</Button></>}</p>}
+    </div>
+  );
+}
+
+/** Where a closed task stood in Jira when what was done was recorded. */
+const inJira = (t) => (!t.jira ? "" : t.moved === false ? `already ${t.jira} in Jira when this was recorded` : `moved to ${t.jira} in Jira`);
+
+/** Takes out a unit's task whose request Jira no longer returns, so the next check opens a new one. */
+function Replace({ u, event, onDone }) {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(null);
+  const replace = async () => {
+    setBusy(true);
+    const answer = await call("task.replace", { unit: u.unit.id, event }).catch((error) => ({ problem: String(error?.message ?? error) }));
+    setBusy(false);
+    if (answer.problem) setProblem(answer.problem); else onDone(answer);
+  };
+  return (
+    <p className="problem stuck">
+      {u.task.key} isn't in Jira any more, or the app can't see it{u.task.outcome ? `, so Jira can't confirm "${RECORDED[u.task.outcome]}"` : ""}. Restore it from Jira's trash, or open a new request: the app checks the list again and opens one, and what was recorded on {u.task.key} here goes with it. <Button spacing="compact" onClick={replace} isLoading={busy}>Open a new request</Button>
+      {problem && <> {problem}</>}
+    </p>
+  );
+}
+
+/** A unit's task as it stands: closed with what was done, searched for and not found, or open, and where Jira has it. */
+function TaskRow({ u, event, onDone }) {
+  const t = u.task, link = <a href={"/browse/" + t.key} onClick={(e) => { e.preventDefault(); router.open("/browse/" + t.key); }}>{t.key}</a>;
+  if (t.missingInJira) return <div className="task">{link}<Replace u={u} event={event} onDone={onDone} /></div>;
+  const reopened = Boolean(t.outcome && t.statusInJira && !t.doneInJira);
+  if (t.outcome && !reopened) {
+    return <div className="task">{link}<span><b>{RECORDED[t.outcome]}</b>{t.note && <> · {t.note}</>} · {t.by}, {date(t.at)}{inJira(t) && <> · {inJira(t)}</>}</span></div>;
+  }
+  return (
+    <div className="task">
+      {link}
+      <span>due {date(t.due)}{t.doneInJira ? ` · ${t.statusInJira} in Jira: say what was done` : ""}</span>
+      {reopened && <p className="problem stuck">Recorded here as "{RECORDED[t.outcome]}", but {t.key} is {t.statusInJira} in Jira. Close it in Jira, or record what was done again.</p>}
+      {t.searched && (t.doneInJira
+        ? <p className="problem stuck"><b>Not found yet, and Done in Jira: follow-up still needed.</b> {t.searched.note} · {t.searched.by}, {date(t.searched.at)}. Reopen {t.key} in Jira, or note the search again here and the app reopens it.</p>
+        : <p className="searched"><b>Not found yet.</b> {t.searched.note} · {t.searched.by}, {date(t.searched.at)}.{t.searched.reopened ? ` Recall Match reopened ${t.key} in Jira (now ${t.searched.reopened}).` : ""} Its request stays open in Jira until someone records what became of the unit.</p>)}
+      <Close row={u} event={event} onDone={onDone} />
     </div>
   );
 }
@@ -52,7 +99,7 @@ export function Record({ r }) {
               <td>{u.unit.tag}<br />{u.unit.type}, {u.unit.where}<br />SN {u.unit.serial}</td>
               <td><Answer answer={u.answer} /></td>
               <td className="line">{u.quote ? <>{NEAR[u.quote.kind] && <span className="near-label">{NEAR[u.quote.kind]}</span>}{u.quote.text.slice(0, u.quote.from)}<mark className={NEAR[u.quote.kind] ? "near" : undefined}>{u.quote.text.slice(u.quote.from, u.quote.to)}</mark>{u.quote.text.slice(u.quote.to)}</> : NO_LINE[u.answer] ?? "The list doesn't name this serial."}</td>
-              <td>{u.task ? <>{OUTCOMES[u.task.outcome]}{u.task.note && <><br />{u.task.note}</>}<br />{u.task.key}</> : "Nothing to do: not on the recall's list"}</td>
+              <td>{u.task ? <><span className={u.task.outcome === MISSING ? "problem" : undefined}>{RECORDED[u.task.outcome]}</span>{u.task.note && <><br />{u.task.note}</>}<br />{u.task.key}{inJira(u.task) && <><br /><small>{inJira(u.task)}</small></>}</> : "Nothing to do: not on the recall's list"}</td>
               <td>{u.task ? <>{u.task.by}<br />{date(u.task.at)}</> : ""}</td>
             </tr>
           ))}
@@ -73,7 +120,9 @@ export function RecallPage({ event, go }) {
   if (r === undefined) return <Spinner />;
   if (!r) return <p>None of your units is of a model this recall names.</p>;
   const mine = r.units.filter((u) => u.answer !== "no" || u.task), clear = r.units.filter((u) => u.answer === "no" && !u.task);
-  const done = mine.filter((u) => u.task?.outcome), tally = Object.keys(SHORT).map((o) => [done.filter((u) => u.task.outcome === o).length, SHORT[o]]).filter(([n]) => n);
+  const done = mine.filter((u) => u.task?.outcome), lost = mine.filter((u) => u.task && !u.task.outcome && u.task.searched).length;
+  const tally = [...Object.keys(SHORT).map((o) => [done.filter((u) => u.task.outcome === o).length, SHORT[o]]), [lost, "not found yet"]].filter(([n]) => n);
+  const holds = r.holds ?? [];
   const close = async () => {
     setBusy(true);
     const answer = await call("recall.close", { event }).catch((e) => ({ problem: String(e?.message ?? e) }));
@@ -90,20 +139,14 @@ export function RecallPage({ event, go }) {
         <p><b>Why: </b>{r.reason}</p>
         {r.action && <details><summary>What the maker asks for</summary><p>{r.action}</p></details>}
 
-        <h3 className="tally">{count(mine.length, "unit")} to deal with{tally.length > 0 && <>: {tally.map(([n, words]) => `${n} ${words}`).join(", ")}{done.length < mine.length ? `, ${mine.length - done.length} open` : ""}</>}</h3>
+        <h3 className="tally">{count(mine.length, "unit")} to deal with{tally.length > 0 && <>: {tally.map(([n, words]) => `${n} ${words}`).join(", ")}{done.length + lost < mine.length ? `, ${mine.length - done.length - lost} open` : ""}</>}</h3>
         {mine.map((u) => (
           <article key={u.unit.id} className="unit-row">
             <p><Unit unit={u.unit} /></p>
             <Verdict answer={u.answer} quote={u.quote} id={u.unit.serial} />
             {u.task && !u.task.outcome && u.task.answer && u.task.answer !== u.answer && <p className="small later">Opened under an earlier answer: {ANSWER[u.task.answer]}. {NO_LINE[u.answer] ? "Its Jira request keeps that answer." : "Its Jira request keeps that answer and stays open until someone says what was done."}</p>}
-            {u.task && (
-              <div className="task">
-                <a href={"/browse/" + u.task.key} onClick={(e) => { e.preventDefault(); router.open("/browse/" + u.task.key); }}>{u.task.key}</a>
-                {u.task.outcome
-                  ? <span><b>{OUTCOMES[u.task.outcome]}</b>{u.task.note && <> · {u.task.note}</>} · {u.task.by}, {date(u.task.at)}</span>
-                  : <><span>due {date(u.task.due)}{u.task.doneInJira ? " · done in Jira: say what was done" : ""}</span><Close row={u} event={event} onDone={setChanged} /></>}
-              </div>
-            )}
+            {u.task && <TaskRow u={u} event={event} onDone={setChanged} />}
+            {u.noRequest && <p className="problem stuck">No request in Jira: Jira refused to open one for this unit, or its request was replaced. The next check asks Jira again; a Jira admin can run it now under Result.</p>}
           </article>
         ))}
 
@@ -114,10 +157,11 @@ export function RecallPage({ event, go }) {
           </details>
         )}
 
+        {r.reopened && <p className="problem stuck">This recall was closed, but Jira no longer confirms every request done, so it is open again. The record made when it closed stays under Records.</p>}
         {!r.closed && (
           <p className="row closing">
-            <Button appearance="primary" isDisabled={done.length < mine.length} isLoading={busy} onClick={close}>Close this recall</Button>
-            <span className="small">{done.length < mine.length ? "It closes when every unit has an answer." : "Every unit has an answer. Closing makes the record."}</span>
+            <Button appearance="primary" isDisabled={holds.length > 0} isLoading={busy} onClick={close}>Close this recall</Button>
+            <span className="small">{holds.length ? <>It closes when every unit has an answer and its task is done in Jira. {holds.map((h) => h.says).join(" ")}</> : "Every unit has an answer and its task is done in Jira. Closing makes the record."}</span>
             {problem && <span className="problem">{problem}</span>}
           </p>
         )}

@@ -38,3 +38,6 @@ export function description(unit, recall, answer, quote, action) {
 
 /** What was done with a unit, as the paragraph a closed task's description opens with. zone: the person's time zone in Jira. */
 export const done = (what, by, at, zone) => paragraph(text("What was done: ", "strong"), text(`${what} (${by}, ${new Date(at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: zone })})`));
+
+/** A search that didn't find the unit, as the paragraph an open task's description opens with. */
+export const notFound = (where, by, at, zone) => paragraph(text("Not found yet: ", "strong"), text(`${where} (${by}, ${new Date(at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: zone })}). This task stays open until someone records what became of the unit.`));

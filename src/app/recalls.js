@@ -1,9 +1,22 @@
 // The recalls the app answers from, inside Forge: the copy that ships with it, read from the files packed beside
-// the function.
+// the function, and what the weekly check kept since in Forge SQL.
+//
+// What the weekly check keeps of a later recall, in an order a cut-off write can't spoil:
+//   added_text   the FDA's own texts, written in full before the line that points at them, and never deleted
+//   readings     a reading by Atlassian's model (or that it was asked and couldn't read), one row, with a hash of
+//                the lot and serial text it read
+//   added        the recall's line, written last
+// A start finds a reading whose line doesn't say so yet, and a text left missing or cut short by an older version is
+// fetched again from openFDA, which is free: neither needs the model again.
+import { fetch } from "@forge/api";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { kvs } from "@forge/kvs";
 import { openStore } from "../recalls/store.js";
-import { ready, rows } from "./db.js";
+import { put, ready, rows } from "./db.js";
+
+const PART = 200_000;
+export const codeHash = (code) => createHash("sha1").update(code).digest("hex");
 
 let store;
 export function recalls() {
@@ -11,13 +24,73 @@ export function recalls() {
   return store;
 }
 
-/** The same, with what the weekly check added since: newer recalls, and classes the FDA published later. */
+/** Keeps a later recall's texts in parts a statement can carry: every part is written before a part left over from before goes. */
+export async function keepText(number, text) {
+  const body = JSON.stringify(text), parts = Math.ceil(body.length / PART);
+  await put("added_text", ["number", "part", "body"], Array.from({ length: parts }, (_, n) => [number, n, body.slice(n * PART, n * PART + PART)]), 1);
+  await rows("DELETE FROM added_text WHERE number = ? AND part >= ?", number, parts);
+  return parts;
+}
+
+/** A later recall's texts, fetched again from openFDA: for one whose kept texts are missing or cut short. */
+async function fetchAgain(number) {
+  const response = await fetch(`https://api.fda.gov/device/recall.json?search=${encodeURIComponent(`product_res_number:"${number}"`)}&limit=1`);
+  if (!response.ok) throw new Error(`The app's copy of ${number}'s text is incomplete, and the FDA's server answered ${response.status} when asked for it again. The next check asks again.`);
+  const [r] = (await response.json()).results ?? [];
+  if (!r) throw new Error(`The app's copy of ${number}'s text is incomplete, and the FDA's server no longer has it.`);
+  const text = { code: r.code_info ?? "", action: r.action ?? "" };
+  await keepText(number, text);
+  return text;
+}
+
+/** What a site's own reading says of a recall: { reading } or { asked }, and the hash of the text it read. */
+const siteReading = (row) => ({ ...JSON.parse(row.body), hash: row.code_hash });
+
+/**
+ * The same, with what the weekly check added since: newer recalls, classes the FDA published later, and the site's
+ * readings. A reading the site paid for counts on the shipped copy's own line too, when a later copy ships the same
+ * recall without one and with the very text that was read; a changed text is never given an older reading.
+ */
 export async function fresh() {
   const store = recalls();
-  const [added, classes] = await Promise.all([rows("SELECT line FROM added"), rows("SELECT number, class FROM classes")]);
-  for (const row of added) store.add(JSON.parse(row.line));
+  const [added, classes, readings, short] = await Promise.all([
+    rows("SELECT line FROM added"), rows("SELECT number, class FROM classes"), rows("SELECT number, code_hash, body FROM readings"),
+    rows("SELECT number FROM added a WHERE NOT EXISTS (SELECT 1 FROM added_text t WHERE t.number = a.number)"),
+  ]);
+  const lines = added.map((row) => JSON.parse(row.line));
+  for (const line of lines) store.add(line);
   for (const c of classes) if (store.get(c.number)) store.get(c.number).class = c.class;
+  for (const { number } of short) await fetchAgain(number);
+  for (const row of readings) {
+    const line = store.get(row.number), kept = siteReading(row);
+    if (!line) continue;
+    if (line.shard === undefined) {
+      if (kept.reading) line.read = true; else line.asked = true;
+    } else if (line.hard && !line.read && kept.reading && kept.hash === codeHash(store.text(row.number).code)) {
+      store.add(line, { ...store.text(row.number), reading: kept.reading });
+      line.read = true;
+    }
+  }
+  // A reading an older version kept inside the text, for a recall a later copy now ships without one.
+  for (const line of lines) {
+    const shipped = store.get(line.number);
+    if (shipped.shard === undefined || !line.read || !shipped.hard || shipped.read) continue;
+    const old = await siteText(line.number);
+    if (old?.reading && old.code === store.text(line.number).code) {
+      store.add(shipped, { ...store.text(line.number), reading: old.reading });
+      shipped.read = true;
+    }
+  }
   return store;
+}
+
+async function siteText(number) {
+  const parts = await rows("SELECT body FROM added_text WHERE number = ? ORDER BY part", number);
+  try {
+    return parts.length ? JSON.parse(parts.map((p) => p.body).join("")) : null;
+  } catch {
+    return null;
+  }
 }
 
 export const known = async () => {
@@ -28,12 +101,14 @@ export const known = async () => {
 
 export const checkedUpTo = (store, week) => (week?.to > store.to ? week.to : store.to);
 
-/** A recall's texts, wherever they are kept. */
+/** A recall's texts, wherever they are kept, with the site's own reading of a later one. */
 export async function textOf(number) {
   const store = recalls();
   if (!store.ready(number)) {
-    const parts = await rows("SELECT body FROM added_text WHERE number = ? ORDER BY part", number);
-    store.add(store.get(number), JSON.parse(parts.map((p) => p.body).join("")));
+    const [text, [row]] = await Promise.all([siteText(number), rows("SELECT number, code_hash, body FROM readings WHERE number = ?", number)]);
+    const whole = text ?? (await fetchAgain(number));
+    const kept = row && siteReading(row);
+    store.add(store.get(number), kept?.reading && !whole.reading && kept.hash === codeHash(whole.code) ? { ...whole, reading: kept.reading } : whole);
   }
   return store.text(number);
 }

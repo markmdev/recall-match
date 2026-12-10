@@ -118,3 +118,85 @@ test("a project where the person can't create requests is told apart from one wi
   assert.equal(await canOpenTasks(meta(() => answer(200, { issueTypes: [{ name: "Task" }] })), ham), "yes");
   assert.equal(await canOpenTasks(meta(() => answer(200, { issueTypes: [{ name: "Incident" }] })), ham), "no task type");
 });
+
+const { closeTask, noteTask, states } = await import("../src/app/jira.js");
+const para = (lead, rest) => ({ type: "paragraph", content: [{ type: "text", text: lead, marks: [{ type: "strong" }] }, { type: "text", text: rest }] });
+// One issue in Jira: its status, its description and the moves its workflow offers from there.
+const issue = ({ status = "Waiting for support", done = false, moves = [{ id: "31", name: "Resolve", to: { name: "Resolved", statusCategory: { key: "done" } } }], content = [], failMove = false } = {}) => {
+  const state = { status, done, content };
+  const client = jira((call) => {
+    if (call.method === "GET" && call.path.startsWith("/rest/api/3/issue/RM-1?")) return answer(200, { fields: { status: { name: state.status, statusCategory: { key: state.done ? "done" : "indeterminate" } }, description: { type: "doc", version: 1, content: state.content } } });
+    if (call.method === "GET" && call.path.startsWith("/rest/api/3/issue/RM-1/transitions")) return answer(200, { transitions: state.done ? [] : moves });
+    if (call.method === "PUT") { state.content = call.body.fields.description.content; return answer(204); }
+    if (call.method === "POST" && call.path === "/rest/api/3/issue/RM-1/transitions") {
+      if (failMove) return answer(500, "Jira fell over");
+      const to = moves.find((m) => m.id === call.body.transition.id).to; state.status = to.name; state.done = true; return answer(204);
+    }
+    return answer(404);
+  });
+  return { client, state };
+};
+
+test("a task whose workflow has no move to done is left as it was, and the close says where it is stuck", async () => {
+  const { client, state } = issue({ moves: [{ id: "11", name: "Pending", to: { name: "Pending", statusCategory: { key: "indeterminate" } } }] });
+  assert.deepEqual(await closeTask(client, "RM-1", para("What was done: ", "Removed from use.")), { stuck: "Waiting for support" });
+  assert.deepEqual(state.content, []);
+  assert.equal(client.calls.filter((c) => c.method !== "GET").length, 0);
+});
+
+test("a task someone already closed in Jira is not moved again, and gets what was done on its description", async () => {
+  const { client, state } = issue({ status: "Closed", done: true });
+  assert.deepEqual(await closeTask(client, "RM-1", para("What was done: ", "Removed from use.")), { status: "Closed", moved: false, noted: true });
+  assert.equal(state.content[0].content[1].text, "Removed from use.");
+  assert.equal(client.calls.filter((c) => c.method === "POST").length, 0);
+});
+
+test("a close Jira fails half way can be made again, and what was done is on the description once", async () => {
+  const { client, state } = issue({ failMove: true, content: [para("Recalled: ", "the recall's words")] });
+  await assert.rejects(closeTask(client, "RM-1", para("What was done: ", "Removed from use.")));
+  assert.equal(state.done, false);
+  const again = issue({ content: state.content });
+  assert.deepEqual(await closeTask(again.client, "RM-1", para("What was done: ", "Returned to the maker.")), { status: "Resolved", moved: true, noted: true });
+  assert.deepEqual(again.state.content.map((p) => p.content[0].text), ["What was done: ", "Recalled: "]);
+  assert.equal(again.state.content[0].content[1].text, "Returned to the maker.");
+});
+
+test("a note that a unit wasn't found leaves the task open", async () => {
+  const { client, state } = issue();
+  await noteTask(client, "RM-1", para("Not found yet: ", "Looked in 4 East."));
+  assert.equal(state.done, false);
+  assert.equal(state.content[0].content[1].text, "Looked in 4 East.");
+});
+
+test("where tasks stand comes from one bulk fetch that names a deleted task apart instead of failing", async () => {
+  const client = jira((call) => answer(200, { issues: [{ key: "RM-1", fields: { status: { name: "Closed", statusCategory: { key: "done" } } } }], issueErrors: [{ issueIdsOrKeys: ["RM-2"], errorMessages: ["Issue does not exist"] }] }));
+  assert.deepEqual(await states(client, ["RM-1", "RM-2"]), { "RM-1": { done: true, status: "Closed" } });
+  assert.equal(client.calls[0].path, "/rest/api/3/issue/bulkfetch");
+});
+
+const { reopenTask } = await import("../src/app/jira.js");
+/** A done issue whose workflow offers these moves out of done. */
+const doneIssue = (moves) => {
+  const state = { status: "Closed", done: true };
+  const client = jira((call) => {
+    if (call.method === "GET" && call.path.startsWith("/rest/api/3/issue/RM-1?")) return answer(200, { fields: { status: { name: state.status, statusCategory: { key: state.done ? "done" : "indeterminate" } } } });
+    if (call.method === "GET" && call.path.startsWith("/rest/api/3/issue/RM-1/transitions")) return answer(200, { transitions: moves });
+    if (call.method === "POST" && call.path === "/rest/api/3/issue/RM-1/transitions") { const to = moves.find((m) => m.id === call.body.transition.id).to; state.status = to.name; state.done = to.statusCategory.key === "done"; return answer(204); }
+    return answer(404);
+  });
+  return { client, state };
+};
+
+test("a request done in Jira is moved back out of done for a search, by a move its workflow offers", async () => {
+  const { client, state } = doneIssue([{ id: "41", name: "Close again", to: { name: "Closed", statusCategory: { key: "done" } } }, { id: "51", name: "Reopen", to: { name: "Waiting for support", statusCategory: { key: "indeterminate" } } }]);
+  assert.deepEqual(await reopenTask(client, "RM-1"), { status: "Waiting for support", moved: true });
+  assert.equal(state.done, false);
+  assert.deepEqual(await reopenTask(client, "RM-1"), { status: "Waiting for support", moved: false }, "an open request isn't moved");
+});
+
+test("a request done in Jira with no move out of done is left as it was, and says where it is", async () => {
+  const { client, state } = doneIssue([{ id: "41", name: "Close again", to: { name: "Closed", statusCategory: { key: "done" } } }]);
+  assert.deepEqual(await reopenTask(client, "RM-1"), { stuck: "Closed" });
+  assert.equal(state.done, true);
+  assert.equal(client.calls.filter((c) => c.method === "POST").length, 0);
+});

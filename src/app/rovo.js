@@ -1,5 +1,7 @@
 import { kvs } from "@forge/kvs";
 import { ask, elsewhere } from "../check/check.js";
+import { NOT_YOURS, isAdmin } from "./access.js";
+import { asUser } from "./http.js";
 import { ANSWER, where, why } from "../check/words.js";
 import { rows } from "./db.js";
 import { brief, known, textOf } from "./recalls.js";
@@ -12,8 +14,11 @@ const WAITING = "Waiting for a person to confirm the model name";
 
 const line = (quote) => quote && { where: where(quote), text: quote.text, marked: quote.text.slice(quote.from, quote.to) };
 
+// Both actions run as the person asking Rovo, or the outside AI client they signed in to, so they show the units only
+// to someone who may see them in the app.
 export async function underRecall(payload) {
   if (!(await kvs.get("setup"))?.ready) return { said: NO_LIST };
+  if (!(await isAdmin(asUser()))) return { said: NOT_YOURS };
   const wanted = String(payload?.recallClass ?? "I").toUpperCase().replace(/^CLASS\s*/, "");
   const store = await known();
   const [answers, tasks, units, asked] = await Promise.all([rows("SELECT unit_id, recall, event, answer, quote FROM answers WHERE answer <> 'no'"), rows("SELECT unit_id, event, issue_key, due, outcome FROM tasks"), rows("SELECT * FROM units"), rows("SELECT maker, model, recall FROM links WHERE state = 'asked'")]);
@@ -47,7 +52,8 @@ export async function serialOnRecall(payload) {
   if (!serial || !number) return { said: "Give a serial number and a recall number, such as Z-2207-2026." };
   const store = await known(), recall = store.get(number);
   if (!recall) return { said: `Recall Match has no recall ${number}. Its numbers look like Z-2207-2026: the FDA's number for one product line.` };
-  if ((await kvs.get("setup"))?.ready) {
+  const listed = (await kvs.get("setup"))?.ready, mayList = listed && (await isAdmin(asUser()));
+  if (mayList) {
     const units = (await rows("SELECT * FROM units WHERE UPPER(serial) = ?", serial.toUpperCase())).map(unitOf);
     if (units.length) {
       const answers = (await rows(`SELECT unit_id, recall, event, answer, quote FROM answers WHERE event = ? AND unit_id IN (${units.map(() => "?").join(", ")})`, recall.event, ...units.map((u) => u.id))).map(parsed);
@@ -67,6 +73,7 @@ export async function serialOnRecall(payload) {
       };
     }
   }
+  if (listed && !mayList && !model) return { recall: brief(recall), said: `${NOT_YOURS} Without the list, give the model as the recall writes it, and the app checks the serial against ${number}'s own text.` };
   if (!model) return { recall: brief(recall), said: `No unit on your list has serial ${serial}. Give the model as the recall writes it, and the app checks the serial against ${number}.` };
   const [first] = ask(recall, await textOf(number), model, [{ serial }]);
   const a = first.answer === "no" ? await elsewhere(first, recall, store.recalls.filter((r) => r.event === recall.event), textOf) : first;

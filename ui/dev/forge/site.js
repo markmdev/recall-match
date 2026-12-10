@@ -5,12 +5,12 @@ import { readFileSync } from "node:fs";
 const pause = (ms) => new Promise((done) => setTimeout(done, process.env.NODE_TEST_CONTEXT ? 0 : ms));
 const OWN = { id: "own", name: "Clinical engineering", units: 60 };
 const OWN_FIELDS = [["serial", "Serial No."], ["model", "Model name"], ["maker", "Manufacturer"], ["where", "Ward"], ["owner", "Department"], ["tag", "Asset number"]];
-export const site = { sample: [], issues: new Map(), requests: new Map(), next: 1, removed: [], stuck: new Set(), down: new Set(), admin: true, gone: new Set(), added: [], locked: new Set() };
+export const site = { sample: [], issues: new Map(), refuse: new Set(), browse: true, requests: new Map(), next: 1, removed: [], stuck: new Set(), noReopen: new Set(), down: new Set(), admin: true, gone: new Set(), added: [], locked: new Set() };
 export const ownUnits = () => JSON.parse(readFileSync("./sample/hospital.json", "utf8")).units.slice(0, OWN.units).map((u, n) => ({ ...u, id: "own" + n, key: "CE-" + (n + 1) }));
 const own = () => [...ownUnits().filter((u) => !site.gone.has(u.id)), ...site.added];
 
 export const asApp = () => "app", asUser = () => "user";
-export const rest = async (client, method, path) => (path.endsWith("/myself") ? { displayName: "Dana Whitfield" } : path.includes("/mypermissions") ? { permissions: { ADMINISTER: { havePermission: site.admin } } } : null);
+export const rest = async (client, method, path) => (path.endsWith("/myself") ? { displayName: "Dana Whitfield" } : path.includes("/mypermissions") ? { permissions: { ADMINISTER: { havePermission: site.admin }, BROWSE_PROJECTS: { havePermission: site.browse } } } : null);
 export async function each(items, most, make) { const out = []; for (const [n, item] of items.entries()) out.push(await make(item, n)); return out; }
 
 export const FIELDS = { tag: "Asset tag", type: "Device type", maker: "Maker", model: "Model", serial: "Serial number", where: "Location", owner: "Owner" };
@@ -34,6 +34,27 @@ export const deskOf = async (client, project) => {
   if (site.locked.has(project.key)) throw Object.assign(new Error("POST /rest/servicedeskapi/servicedesk/1/requesttype answered 403"), { status: 403 });
   return { serviceDeskId: "1", requestTypeId: "1", priorities: { I: "10000", II: "2", III: "3", none: "2" }, needs: [], lacks: [] };
 };
-export const openTasks = async (client, project, tasks) => tasks.map((t) => { const key = project.key + "-" + site.next++; site.issues.set(key, { ...t, done: false }); return { id: key, key }; });
-export const closeTask = async (client, key) => { if (site.down.has(key)) throw new Error("Jira didn't answer"); if (site.stuck.has(key)) return false; site.issues.get(key).done = true; return true; };
-export const states = async (client, keys) => Object.fromEntries(keys.map((key) => [key, { done: site.issues.get(key)?.done ?? false, status: "" }]));
+// site.refuse: units whose request Jira refuses to open. site.stuck: tasks whose workflow has no move to done.
+export const openTasks = async (client, project, tasks) => tasks.map((t) => {
+  if (site.refuse.has(t.unit.id)) return { refused: "POST /rest/servicedeskapi/request answered 400: Field 'customfield_10050' is required." };
+  const key = project.key + "-" + site.next++; site.issues.set(key, { ...t, done: false, notes: [] }); return { id: key, key };
+});
+export const closeTask = async (client, key, paragraph) => {
+  if (site.down.has(key)) throw new Error("Jira didn't answer");
+  const issue = site.issues.get(key);
+  if (issue.done) { issue.notes.unshift(paragraph); return { status: "Closed", moved: false, noted: true }; }
+  if (site.stuck.has(key)) return { stuck: "Waiting for support" };
+  issue.notes.unshift(paragraph);
+  issue.done = true;
+  return { status: "Closed", moved: true, noted: true };
+};
+export const noteTask = async (client, key, paragraph) => { site.issues.get(key).notes.unshift(paragraph); };
+// site.noReopen: done tasks whose workflow offers no move back out of done.
+export const reopenTask = async (client, key) => {
+  const issue = site.issues.get(key);
+  if (!issue.done) return { status: "Waiting for support", moved: false };
+  if (site.noReopen.has(key)) return { stuck: "Closed" };
+  issue.done = false;
+  return { status: "Waiting for support", moved: true };
+};
+export const states = async (client, keys) => Object.fromEntries(keys.filter((key) => site.issues.has(key)).map((key) => [key, { done: site.issues.get(key).done, status: site.issues.get(key).done ? "Closed" : "Waiting for support" }]));
