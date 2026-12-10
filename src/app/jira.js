@@ -174,7 +174,7 @@ export async function reopenTask(client, issueKey) {
  * done gets none, and one Jira moved to done while the comment went in has it taken out again. body: the comment, in
  * Jira's document format. since: when the app decided to add it; a comment with the same words added since (by a try
  * cut off before the app noted it) is that comment, so a retry never adds a second. Returns { done } with the done
- * status, or { comment } with the comment's id.
+ * status, or { comment } with the comment's id. An error after Jira took the comment says so: error.posted.
  */
 export async function comment(client, issueKey, body, since) {
   const status = async () => (await rest(client, "GET", `/rest/api/3/issue/${issueKey}?fields=status`)).fields.status;
@@ -184,10 +184,14 @@ export async function comment(client, issueKey, body, since) {
   const { comments } = await rest(client, "GET", `/rest/api/3/issue/${issueKey}/comment?orderBy=-created&maxResults=100`);
   const added = comments.find((c) => new Date(c.created).getTime() >= from && c.body && plain(c.body) === words)
     ?? await rest(client, "POST", `/rest/api/3/issue/${issueKey}/comment`, { body });
-  const after = await status();
-  if (after?.statusCategory?.key === "done") {
-    await rest(client, "DELETE", `/rest/api/3/issue/${issueKey}/comment/${added.id}`);
-    return { done: after.name };
+  try {
+    const after = await status();
+    if (after?.statusCategory?.key === "done") {
+      await rest(client, "DELETE", `/rest/api/3/issue/${issueKey}/comment/${added.id}`);
+      return { done: after.name };
+    }
+  } catch (error) {
+    throw Object.assign(error, { posted: true });
   }
   return { comment: String(added.id) };
 }

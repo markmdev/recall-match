@@ -37,6 +37,9 @@ const guarded = (make) => async (request) => {
 
 const admin = (doing, make) => async (request) => ((await isAdmin(asUser())) ? make(request) : { problem: `Only a Jira admin can ${doing}.` });
 
+/** Whether a unit has left the equipment list the app last read. */
+const offList = async (unit) => !(await rows("SELECT id FROM units WHERE id = ?", unit)).length;
+
 const withRecalls = (make) => async (request) => { await known(); return make(request); };
 
 /** A page that shows the hospital's units, its records or its Assets listings: for Jira admins only. */
@@ -177,6 +180,15 @@ resolver.define("task.close", withRecalls(guarded(seeing(async ({ payload }) => 
   const [task] = await rows("SELECT issue_key FROM tasks WHERE unit_id = ? AND event = ?", String(unit), String(event));
   if (!task?.issue_key) return { problem: "This unit has no task for this recall." };
   const person = await rest(asUser(), "GET", "/rest/api/3/myself"), by = person.displayName, at = now();
+  // A unit gone from the list whose request is gone from Jira gets no new request: what was done is recorded here.
+  if (await offList(String(unit))) {
+    const jira = await inJira([task]);
+    if (jira === null) return { problem: "Jira didn't answer, so the app can't tell whether the request is gone. Try again in a moment." };
+    if (!jira[task.issue_key]) {
+      await run("UPDATE tasks SET outcome = ?, note = ?, closed_by = ?, closed_at = ?, jira_status = NULL, jira_moved = NULL, jira_missing = 1 WHERE unit_id = ? AND event = ?", outcome, note, by, at, String(unit), String(event));
+      return recallPage(String(event));
+    }
+  }
   const shut = await closeTask(asUser(), task.issue_key, done(OUTCOMES[outcome] + "." + (note ? " " + note : ""), by, at, person.timeZone));
   if (shut.stuck) return { problem: `Nothing was recorded: Jira has no way to move ${task.issue_key} to done from "${shut.stuck}". Close ${task.issue_key} in Jira, or ask the space's admin to add a move to Done, then record what was done here.`, key: task.issue_key };
   await run("UPDATE tasks SET outcome = ?, note = ?, closed_by = ?, closed_at = ?, jira_status = ?, jira_moved = ? WHERE unit_id = ? AND event = ?", outcome, note, by, at, shut.status, shut.moved ? 1 : 0, String(unit), String(event));
@@ -209,6 +221,7 @@ resolver.define("task.replace", withRecalls(guarded(admin("open a new request", 
   const jira = await inJira([task]);
   if (jira === null) return { problem: "Jira didn't answer, so the app can't tell whether the request is gone. Try again in a moment." };
   if (jira[task.issue_key]) return { problem: `${task.issue_key} is in Jira, so the app keeps it.` };
+  if (await offList(unit)) return { problem: `This unit is no longer on the equipment list, so the app opens no new request for it. Restore ${task.issue_key} from Jira's trash, or record what was done with the unit here.` };
   await run("REPLACE INTO replaced (unit_id, event, issue_key, task, replaced_by, replaced_at) VALUES (?, ?, ?, ?, ?, ?)", unit, event, task.issue_key, JSON.stringify(task), await me(), now());
   await run("DELETE FROM closed WHERE event = ?", event);
   await start("check");

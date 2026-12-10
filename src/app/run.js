@@ -81,28 +81,39 @@ const SAID = new Set(["yes", "check"]);
  * it gets a comment that says so, and why: its summary and description are never changed after it is opened. The
  * change is kept first (the task's answer, the one before, when, and the comment, pending), then the comment goes to
  * Jira, then it is noted as added. A check cut off between the two adds the same pending comment next time, or finds
- * the one Jira already took, before it looks for new changes, so Jira and the app never part silently. A request
+ * the one Jira already took, before it looks for new changes, so Jira and the app never part silently. Until Jira
+ * takes it, the pending comment stays as it is: a comment always says what Jira was last told (answer_was until then),
+ * and an answer that comes back to that before the comment lands leaves nothing to tell, so none is posted. A request
  * done in Jira gets no comment, and the recall page says so; a closed task is never told again, nor is a recall's
  * record. Only the whole check tells them: it has every line of each recall in hand, where asking one line (after a
  * model name is confirmed) could find a weaker answer than the recall's. Returns how many comments Jira took.
  */
 async function tellAgain(store, strongest) {
-  const open = await rows("SELECT unit_id, event, answer, issue_key, answer_changed_at, comment_state, comment_body FROM tasks WHERE outcome IS NULL AND issue_key IS NOT NULL");
+  const open = await rows("SELECT unit_id, event, answer, answer_was, issue_key, answer_changed_at, comment_state, comment_body FROM tasks WHERE outcome IS NULL AND issue_key IS NOT NULL");
   let told = 0;
+  /** Sends a pending comment; true once Jira has it, or holds the request as done. */
   const send = async (t, at, body) => {
     try {
       const said = await comment(asApp(), t.issue_key, body, at);
       await run("UPDATE tasks SET comment_state = ?, comment_problem = NULL WHERE unit_id = ? AND event = ? AND answer_changed_at = ?", said.done ? "done" : "added", t.unit_id, t.event, at);
       if (!said.done) told++;
+      return true;
     } catch (error) {
       console.error("request", t.issue_key, "wasn't told its unit's new answer", String(error.message ?? error).slice(0, 300));
-      await run("UPDATE tasks SET comment_problem = ? WHERE unit_id = ? AND event = ? AND answer_changed_at = ?", String(error.message ?? error).slice(0, 300), t.unit_id, t.event, at);
+      await run(`UPDATE tasks SET ${error.posted ? "comment_state = 'added', " : ""}comment_problem = ? WHERE unit_id = ? AND event = ? AND answer_changed_at = ?`, String(error.message ?? error).slice(0, 300), t.unit_id, t.event, at);
+      return Boolean(error.posted);
     }
   };
   for (const t of open) {
-    if (t.comment_state === "pending") await send(t, t.answer_changed_at, JSON.parse(t.comment_body));
+    const pending = t.comment_state === "pending" && !(await send(t, t.answer_changed_at, JSON.parse(t.comment_body)));
     const now = strongest.get(t.unit_id + " " + t.event);
-    if (!now || !SAID.has(t.answer) || !SAID.has(now.answer) || now.answer === t.answer) continue;
+    if (!now || !SAID.has(t.answer) || !SAID.has(now.answer)) continue;
+    if (pending) {
+      // Jira was last told answer_was. Back to it: nothing to tell, so the pending comment goes, unsent.
+      if (now.answer === t.answer_was) await run("UPDATE tasks SET answer = ?, answer_was = NULL, answer_changed_at = NULL, comment_state = NULL, comment_body = NULL, comment_problem = NULL WHERE unit_id = ? AND event = ? AND answer_changed_at = ?", now.answer, t.unit_id, t.event, t.answer_changed_at);
+      continue;
+    }
+    if (now.answer === t.answer) continue;
     const at = new Date().toISOString(), body = answerChanged(now.unit, store.get(now.recall), t.answer, now.answer, now.quote, at);
     await run("UPDATE tasks SET answer = ?, answer_was = ?, answer_changed_at = ?, comment_state = 'pending', comment_body = ?, comment_problem = NULL WHERE unit_id = ? AND event = ? AND answer = ?", now.answer, t.answer, at, JSON.stringify(body), t.unit_id, t.event, t.answer);
     await send(t, at, body);

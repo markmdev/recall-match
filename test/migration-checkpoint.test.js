@@ -57,7 +57,8 @@ test("a schema change whose note was lost after it took runs again on the next s
   assert.equal(db.prepare("SELECT 1 FROM __migrations WHERE name = 'v2_tasks_answer_was'").all().length, 0, "its note didn't");
 
   await ready();
-  assert.equal(await kvs.get("schema"), "5");
+  assert.equal(await kvs.get("schema"), "6");
   assert.equal(db.prepare("SELECT 1 FROM __migrations WHERE name = 'v2_tasks_answer_was'").all().length, 1);
   assert.equal(db.prepare("SELECT 1 FROM pragma_table_info('kept_tasks') WHERE name = 'comment_state'").all().length, 1);
+  assert.equal(db.prepare("SELECT 1 FROM pragma_table_info('tasks') WHERE name = 'jira_missing'").all().length, 1);
 });
