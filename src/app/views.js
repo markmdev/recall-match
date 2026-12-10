@@ -7,7 +7,7 @@ import { asApp } from "./http.js";
 import { states } from "./jira.js";
 import { LIMIT_USD, used } from "./reader.js";
 import { brief, checkedUpTo, recalls, textOf } from "./recalls.js";
-import { ORDER, unitOf } from "./run.js";
+import { ORDER, stillAsked, unitOf } from "./run.js";
 import { fdaPage } from "./tasks.js";
 
 export const parsed = (a) => ({ ...a, quote: a.quote ? JSON.parse(a.quote) : null });
@@ -66,9 +66,10 @@ export async function inJira(tasks) {
 /**
  * Whether Jira confirms what the app recorded of a task: a task with what was done recorded counts only while Jira
  * returns its request as done. A request Jira doesn't return (deleted, or out of the app's sight), one open in Jira,
- * or any when Jira couldn't be asked, is not confirmed. jira: from inJira.
+ * or any when Jira couldn't be asked, is not confirmed; except that what was recorded here because the request and
+ * its unit were both gone (jira_missing) stands while Jira still doesn't return the request. jira: from inJira.
  */
-export const confirmed = (t, jira) => !t.outcome || (jira !== null && Boolean(jira[t.issue_key]?.done));
+export const confirmed = (t, jira) => !t.outcome || (jira !== null && (jira[t.issue_key] ? jira[t.issue_key].done : Boolean(Number(t.jira_missing))));
 
 async function firstThings(units, answers, tasks, jira) {
   const store = recalls(), unit = await unitsBy(units);
@@ -116,7 +117,7 @@ export async function results() {
   const setup = await kvs.get("setup");
   if (!setup?.list) return { setup: null };
   const [units, answers, links, tasks] = await Promise.all([
-    rows("SELECT * FROM units"), rows("SELECT unit_id, recall, event, answer, quote FROM answers"), rows("SELECT maker, model, recall, kind, state FROM links"), rows("SELECT unit_id, event, recall, issue_key, due, outcome FROM tasks"),
+    rows("SELECT * FROM units"), rows("SELECT unit_id, recall, event, answer, quote FROM answers"), rows("SELECT maker, model, recall, kind, state FROM links"), rows("SELECT unit_id, event, recall, issue_key, due, outcome, jira_missing FROM tasks"),
   ]);
   const best = new Map();
   for (const a of answers) if (!best.has(a.unit_id) || ORDER[a.answer] > ORDER[best.get(a.unit_id)]) best.set(a.unit_id, a.answer);
@@ -156,7 +157,7 @@ export async function looseLinks() {
  * live: ask Jira (the Teamwork Graph needs only which recalls there are).
  */
 export async function myRecalls({ live = true } = {}) {
-  const [answers, tasks, closed] = await Promise.all([rows("SELECT unit_id, recall, event, answer, quote FROM answers"), rows("SELECT unit_id, recall, event, outcome, issue_key FROM tasks"), rows("SELECT * FROM closed")]);
+  const [answers, tasks, closed] = await Promise.all([rows("SELECT unit_id, recall, event, answer, quote FROM answers"), rows("SELECT unit_id, recall, event, outcome, issue_key, jira_missing FROM tasks"), rows("SELECT * FROM closed")]);
   const shut = new Map(closed.map((c) => [c.event, c]));
   const jira = live ? await inJira(tasks.filter((t) => t.outcome && shut.has(t.event))) : {};
   const doubt = new Set(live ? tasks.filter((t) => shut.has(t.event) && !confirmed(t, jira)).map((t) => t.event) : []);
@@ -195,8 +196,8 @@ export function holdsOf(units, jira) {
   }
   const keys = tasks.filter((t) => t.key).map((t) => t.key), recorded = tasks.filter((t) => t.outcome && t.key).map((t) => t.key);
   if (jira === null && keys.length) holds.push({ kind: "unknown", n: keys.length, says: "Jira didn't answer, so the app can't confirm where the requests stand there. Try again in a moment." });
-  const missing = jira ? keys.filter((k) => !jira[k]) : [];
-  if (missing.length) holds.push({ kind: "missing in Jira", n: missing.length, keys: missing, says: `${missing.join(", ")} ${missing.length === 1 ? "isn't" : "aren't"} in Jira any more, or the app can't see ${missing.length === 1 ? "it" : "them"}, so Jira can't confirm ${missing.length === 1 ? "it is" : "they are"} done. Restore ${missing.length === 1 ? "it" : "them"} from Jira's trash, or press "Open a new request" beside the unit.` });
+  const missing = jira ? tasks.filter((t) => t.key && !jira[t.key] && !(t.outcome && t.jiraMissing)).map((t) => t.key) : [];
+  if (missing.length) holds.push({ kind: "missing in Jira", n: missing.length, keys: missing, says: `${missing.join(", ")} ${missing.length === 1 ? "isn't" : "aren't"} in Jira any more, or the app can't see ${missing.length === 1 ? "it" : "them"}, so Jira can't confirm ${missing.length === 1 ? "it is" : "they are"} done. Restore ${missing.length === 1 ? "it" : "them"} from Jira's trash, or use what the page offers beside the unit: a new request, or, for a unit no longer on the list, recording what was done here.` });
   const reopened = jira ? recorded.filter((k) => jira[k] && !jira[k].done) : [];
   if (reopened.length) holds.push({ kind: "open in Jira", n: reopened.length, keys: reopened, says: `${reopened.join(", ")} ${reopened.length === 1 ? "is" : "are"} open in Jira, though what was done is recorded here. Close ${reopened.length === 1 ? "it" : "them"} in Jira, or record what was done again.` });
   return holds;
@@ -223,9 +224,15 @@ export async function recallPage(event, { live = true } = {}) {
         jira: t.jira_status ?? null, moved: t.jira_moved == null ? null : Boolean(Number(t.jira_moved)),
         searched: t.searched_at ? { by: t.searched_by, at: t.searched_at, note: t.searched_note, reopened: t.searched_reopened ?? null } : null,
         doneInJira: Boolean(jira?.done), statusInJira: jira?.status ?? null, missingInJira: Boolean(live && jiraNow && t.issue_key && !jira),
-        replacing: replaced.some((r) => r.unit_id === a.unit_id && r.issue_key === t.issue_key) } : null,
+        replacing: replaced.some((r) => r.unit_id === a.unit_id && r.issue_key === t.issue_key && stillAsked(t, r)), jiraMissing: Boolean(Number(t.jira_missing)) } : null,
       replaced: replaced.filter((r) => r.unit_id === a.unit_id).map((r) => { const was = JSON.parse(r.task); return { key: r.issue_key, outcome: was.outcome ?? null, note: was.note ?? null, by: was.closed_by ?? null, at: was.closed_at ?? null, searched: was.searched_at ? { by: was.searched_by, at: was.searched_at, note: was.searched_note } : null, replacedBy: r.replaced_by, replacedAt: r.replaced_at, newKey: r.new_key ?? null }; }) };
   }).sort((a, b) => rank[a.answer] - rank[b.answer] || (a.unit.where < b.unit.where ? -1 : 1));
+  // A request gone from Jira: a new one is offered, or promised once asked for, only for a unit still on the list;
+  // for one off it, what was done can be recorded here.
+  for (const u of shown.filter((u) => u.task)) {
+    const lost = u.task.missingInJira && !(u.task.outcome && u.task.jiraMissing);
+    Object.assign(u.task, { offerReplace: lost && !u.unit.gone && !u.task.replacing, promisedReplace: lost && !u.unit.gone && u.task.replacing, recordHere: lost && Boolean(u.unit.gone) });
+  }
   const holds = live ? holdsOf(shown, jiraNow) : [];
   return {
     event, ...brief(first), reason: first.reason, action: (await textOf(first.number)).action ?? "", fda: fdaPage(first),

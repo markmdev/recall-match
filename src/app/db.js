@@ -4,7 +4,7 @@
 import { kvs } from "@forge/kvs";
 import sql, { migrationRunner } from "@forge/sql";
 
-const SCHEMA = "5";
+const SCHEMA = "6";
 const TABLES = {
   units: "CREATE TABLE IF NOT EXISTS units (id VARCHAR(64) PRIMARY KEY, object_key VARCHAR(64), tag VARCHAR(64), kind VARCHAR(190), maker VARCHAR(190), model VARCHAR(190), serial VARCHAR(190), place VARCHAR(190), owner VARCHAR(190))",
   links: "CREATE TABLE IF NOT EXISTS links (maker VARCHAR(150) NOT NULL, model VARCHAR(150) NOT NULL, recall VARCHAR(20) NOT NULL, event VARCHAR(16), kind VARCHAR(8), spelled VARCHAR(190), state VARCHAR(12), decided_by VARCHAR(190), decided_at VARCHAR(32), PRIMARY KEY (maker, model, recall))",
@@ -32,8 +32,9 @@ const TABLES = {
 // it there, and the last time someone looked for the unit and didn't find it, which leaves the task open, with the
 // status the app reopened its request to when Jira held it as done, and when a check found a changed answer for an
 // open request: the answer before, when, and the comment that tells the request (pending until Jira has it, added,
-// or done when Jira held the request as done), with what Jira said when it refused it.
-const ADDED = { jira_status: "VARCHAR(64)", jira_moved: "TINYINT", searched_by: "VARCHAR(190)", searched_at: "VARCHAR(32)", searched_note: "TEXT", searched_reopened: "VARCHAR(64)", answer_was: "VARCHAR(6)", answer_changed_at: "VARCHAR(32)", comment_state: "VARCHAR(12)", comment_body: "TEXT", comment_problem: "VARCHAR(300)" };
+// or done when Jira held the request as done), with what Jira said when it refused it; and jira_missing, when what
+// was done was recorded here because the request was gone from Jira and its unit gone from the list.
+const ADDED = { jira_status: "VARCHAR(64)", jira_moved: "TINYINT", searched_by: "VARCHAR(190)", searched_at: "VARCHAR(32)", searched_note: "TEXT", searched_reopened: "VARCHAR(64)", answer_was: "VARCHAR(6)", answer_changed_at: "VARCHAR(32)", comment_state: "VARCHAR(12)", comment_body: "TEXT", comment_problem: "VARCHAR(300)", jira_missing: "TINYINT" };
 
 // A unit "Not found" was once a way to close its task. It never resolved the unit, so such a task is open again,
 // with the search kept, and a recall it closed is open again too. Records already made stay as they were made.
@@ -73,7 +74,7 @@ export async function empty() {
   for (const table of ["units", "links", "answers", "tasks", "closed"]) await run(`DELETE FROM ${table}`);
 }
 
-const TASK = "unit_id, event, recall, answer, issue_key, issue_id, opened_at, due, outcome, note, closed_by, closed_at, jira_status, jira_moved, searched_by, searched_at, searched_note, searched_reopened, answer_was, answer_changed_at, comment_state, comment_body, comment_problem", CLOSED = "event, closed_at, closed_by", LINK = "maker, model, recall, event, kind, spelled, state, decided_by, decided_at";
+const TASK = "unit_id, event, recall, answer, issue_key, issue_id, opened_at, due, outcome, note, closed_by, closed_at, jira_status, jira_moved, searched_by, searched_at, searched_note, searched_reopened, answer_was, answer_changed_at, comment_state, comment_body, comment_problem, jira_missing", CLOSED = "event, closed_at, closed_by", LINK = "maker, model, recall, event, kind, spelled, state, decided_by, decided_at";
 
 const UNIT = "id, object_key, tag, kind, maker, model, serial, place, owner";
 
