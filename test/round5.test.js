@@ -68,6 +68,22 @@ test("a request gone from Jira for a unit off the list: no replacement is offere
   }
 });
 
+test("a request restored from Jira's trash and closed there again stops counting as recorded without Jira", async () => {
+  const recall = (await call("recalls.mine")).find((r) => r.open > 1 && !r.closed);
+  const target = (await call("recall.page", { event: recall.event })).units.find((u) => u.task && !u.task.outcome);
+  const unit = target.unit.id, key = target.task.key, saved = site.issues.get(key);
+  site.issues.delete(key);
+  site.sample = site.sample.filter((u) => u.id !== unit);
+  assert.equal((await week()).failed, undefined);
+  assert.equal((await call("task.close", { unit, event: recall.event, outcome: "removed", note: "Left with the vendor." })).problem, undefined);
+  assert.equal((await unitOn(recall.event, unit)).task.jiraMissing, true);
+  site.issues.set(key, saved);
+  assert.equal((await call("task.close", { unit, event: recall.event, outcome: "corrected", note: "Back from the vendor." })).problem, undefined);
+  assert.equal((await unitOn(recall.event, unit)).task.jiraMissing, false, "the new outcome was recorded through Jira");
+  site.issues.delete(key);
+  assert.ok((await call("recall.page", { event: recall.event })).holds.length > 0, "deleting it again holds the recall");
+});
+
 test("a pending comment Jira didn't take stays until it lands; if the answer comes back first, nothing is posted", async () => {
   // A unit the check calls Affected that becomes Look at this unit when its serial is blank on the list.
   const store = recalls(), decided = new Map((await rows("SELECT maker, model, recall, state FROM links WHERE state IN ('confirmed','rejected')")).map((l) => [linkKey(l.maker, l.model, l.recall), l.state]));

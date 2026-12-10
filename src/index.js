@@ -191,7 +191,7 @@ resolver.define("task.close", withRecalls(guarded(seeing(async ({ payload }) => 
   }
   const shut = await closeTask(asUser(), task.issue_key, done(OUTCOMES[outcome] + "." + (note ? " " + note : ""), by, at, person.timeZone));
   if (shut.stuck) return { problem: `Nothing was recorded: Jira has no way to move ${task.issue_key} to done from "${shut.stuck}". Close ${task.issue_key} in Jira, or ask the space's admin to add a move to Done, then record what was done here.`, key: task.issue_key };
-  await run("UPDATE tasks SET outcome = ?, note = ?, closed_by = ?, closed_at = ?, jira_status = ?, jira_moved = ? WHERE unit_id = ? AND event = ?", outcome, note, by, at, shut.status, shut.moved ? 1 : 0, String(unit), String(event));
+  await run("UPDATE tasks SET outcome = ?, note = ?, closed_by = ?, closed_at = ?, jira_status = ?, jira_moved = ?, jira_missing = NULL WHERE unit_id = ? AND event = ?", outcome, note, by, at, shut.status, shut.moved ? 1 : 0, String(unit), String(event));
   return recallPage(String(event));
 }))));
 
