@@ -84,6 +84,21 @@ test("a request restored from Jira's trash and closed there again stops counting
   assert.ok((await call("recall.page", { event: recall.event })).holds.length > 0, "deleting it again holds the recall");
 });
 
+test("what was done, recorded after a replacement was asked for, isn't overwritten when the unit comes back to the list", async () => {
+  const recall = (await call("recalls.mine")).find((r) => r.open > 1 && !r.closed);
+  const target = (await call("recall.page", { event: recall.event })).units.find((u) => u.task && !u.task.outcome);
+  const unit = target.unit.id, key = target.task.key, back = site.sample.find((u) => u.id === unit);
+  site.issues.delete(key);
+  site.sample = site.sample.filter((u) => u.id !== unit);
+  assert.equal((await call("task.replace", { unit, event: recall.event })).problem, undefined);
+  assert.equal((await settled()).failed, undefined);
+  assert.equal((await call("task.close", { unit, event: recall.event, outcome: "corrected", note: "Repaired by the vendor." })).problem, undefined);
+  site.sample = [...site.sample, back];
+  assert.equal((await week()).failed, undefined);
+  const after = await unitOn(recall.event, unit);
+  assert.deepEqual([after.task.key, after.task.outcome, after.task.note], [key, "corrected", "Repaired by the vendor."]);
+});
+
 test("a pending comment Jira didn't take stays until it lands; if the answer comes back first, nothing is posted", async () => {
   // A unit the check calls Affected that becomes Look at this unit when its serial is blank on the list.
   const store = recalls(), decided = new Map((await rows("SELECT maker, model, recall, state FROM links WHERE state IN ('confirmed','rejected')")).map((l) => [linkKey(l.maker, l.model, l.recall), l.state]));
