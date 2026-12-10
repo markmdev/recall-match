@@ -329,21 +329,5 @@
    "answer": "no",
    "why": "“6006A1036C3”. The listed serial carries a C3 the row lacks, so a person should look whether this is the same unit."
   }
- ],
- "unconfirmed": {
-  "how": "The same run replayed on 10 December 2026 on the code of that first run, with no model name confirmed by anyone: a unit whose name waits for a person is \"waiting\".",
-  "tally": {
-   "yes waiting": 8,
-   "no no": 37,
-   "check waiting": 3,
-   "yes check": 2,
-   "check check": 9,
-   "yes yes": 49,
-   "no waiting": 13,
-   "yes no": 3,
-   "check yes": 3,
-   "no check": 5,
-   "check no": 3
-  }
- }
+ ]
 }
