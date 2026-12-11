@@ -183,10 +183,18 @@ export async function undo({ maker, model, recall }, by, zone) {
   return { closed, left };
 }
 
-/** A person's answer on a model's name: kept, and when it is yes, that model's units are asked about that recall now. */
+/**
+ * A person's answer on a model's name: kept, and when it is yes, that model's units are asked about that recall now.
+ * Only a name still waiting for its answer takes one, so a second answer given while the first is still being worked
+ * through can't leave the name saying "Not this one" over the tasks "Same model" opened.
+ */
 export async function decide({ maker, model, recall }, yes, by) {
-  const setup = await kvs.get("setup");
-  await run("UPDATE links SET state = ?, decided_by = ?, decided_at = ? WHERE maker = ? AND model = ? AND recall = ?", yes ? "confirmed" : "rejected", by, new Date().toISOString(), maker, model, recall);
+  const setup = await kvs.get("setup"), state = yes ? "confirmed" : "rejected", at = new Date().toISOString();
+  await run("UPDATE links SET state = ?, decided_by = ?, decided_at = ? WHERE maker = ? AND model = ? AND recall = ? AND state = 'asked'", state, by, at, maker, model, recall);
+  const [link] = await rows("SELECT state, decided_by, decided_at FROM links WHERE maker = ? AND model = ? AND recall = ?", maker, model, recall);
+  if (!link || link.state !== state || link.decided_by !== by || link.decided_at !== at) {
+    return { answers: [], opened: [], problem: "This name already has an answer. To change it, use Change my answer." };
+  }
   if (!yes) return { answers: [], opened: [] };
   const units = (await rows("SELECT * FROM units WHERE maker = ? AND model = ?", maker, model)).map(unitOf);
   const { answers, opened, refused } = await ask(setup, units, [recalls().get(recall)]);

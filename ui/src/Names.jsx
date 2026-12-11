@@ -20,8 +20,8 @@ function Candidate({ l, busy, decide, undo, result, go }) {
       <p className="product">{l.recall.product}</p>
       {l.state === "asked" ? (
         <p className="row">
-          <Button appearance="primary" isLoading={busy === key(l) + true} onClick={() => decide(l, true)}>Same model</Button>
-          <Button isLoading={busy === key(l) + false} onClick={() => decide(l, false)}>Not this one</Button>
+          <Button appearance="primary" isLoading={busy === key(l) + true} isDisabled={busy === key(l) + false} onClick={() => decide(l, true)}>Same model</Button>
+          <Button isLoading={busy === key(l) + false} isDisabled={busy === key(l) + true} onClick={() => decide(l, false)}>Not this one</Button>
         </p>
       ) : (
         <div className="said">
