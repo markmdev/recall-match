@@ -8,7 +8,8 @@ const { kvs } = await import("../ui/dev/forge/kvs.js");
 const { put, ready, rows, run } = await import("../src/app/db.js");
 const forget = async () => { await ready(); for (const table of ["kept_tasks", "kept_closed", "kept_links"]) await run(`DELETE FROM ${table}`); };
 const { line } = await import("../src/recalls/line.js");
-const { recalls } = await import("../src/app/recalls.js");
+const { brief, recalls } = await import("../src/app/recalls.js");
+const { runCheck } = await import("../src/app/run.js");
 const call = (name, payload = {}) => handler[name]({ payload, context: { accountId: "dev" } });
 const settled = async () => {
   for (;;) {
@@ -110,7 +111,28 @@ test("the start page and the result page give the same dates once a weekly check
   await call("setup.remove");
 });
 
-test("Try to catch it out and its search find a recall the weekly check brought, with or without a list", async () => {
+test("Check a serial counts distinct nonblank serials and refuses the whole batch when an affected serial is 21st", async () => {
+  const ask = (serials) => call("catch.ask", { number: "Z-2207-2026", model: "Atlan A350", serials });
+  const first = Array.from({ length: 20 }, (_, n) => "TEST" + n);
+  const affected = "ASSH-0234";
+  const allowed = await ask(["  ", " TEST0 ", ...first.slice(0, 19), affected]);
+  assert.deepEqual(allowed.answers.map((a) => a.serial), [...first.slice(0, 19), affected]);
+  assert.equal(allowed.answers.at(-1).answer, "yes");
+  const refused = await ask([...first, affected]);
+  assert.equal(refused.problem, "Check up to 20 serials at a time. You entered 21 — split them into batches so none is skipped.");
+  assert.equal(refused.answers, undefined);
+});
+
+test("a short product description never breaks a word or presents part of a UDI as a whole identifier", () => {
+  const shown = (product) => brief({ product }).product;
+  const label = "Device ".repeat(29) + "UDI-DI code:";
+  assert.equal(shown(label + " 05060169991234"), label + "…");
+  assert.equal(shown("Pump\n  " + "X".repeat(215)), "Pump " + "X".repeat(215));
+  assert.equal(shown("A".repeat(219) + " B"), "A".repeat(219) + "…");
+  assert.equal(shown("A".repeat(221)), "…");
+});
+
+test("Check a serial and its search find a recall the weekly check brought, with or without a list", async () => {
   await useOwn();
   const code = "Model EP-1\nSerial numbers: EP1001, EP1002";
   const made = line({ product_res_number: "Z-9001-2026", res_event_number: "99901", event_date_posted: "2026-12-01", recalling_firm: "Example Medical", product_description: "Example Pump, model EP-1", reason_for_recall: "Example.", code_info: code }, null, { hard: false, read: false });
@@ -167,6 +189,68 @@ const closeAll = async (event) => {
   for (const u of (await call("recall.page", { event })).units.filter((u) => u.task && !u.task.outcome)) assert.equal((await call("task.close", { unit: u.unit.id, event, outcome: "removed" })).problem, undefined);
   return call("recall.close", { event });
 };
+
+const oneClosedUnit = async (t) => {
+  await forget();
+  const [unit, ...others] = ownUnits();
+  site.gone = new Set(others.map((u) => u.id));
+  t.after(async () => {
+    site.gone.clear();
+    site.added = [];
+    await call("setup.remove");
+  });
+  await useOwn();
+  const [{ event }] = await call("recalls.mine");
+  const task = { event, unit: unit.id, outcome: "removed" };
+  const before = await call("task.close", { ...task, note: "before closing" });
+  assert.deepEqual(before.holds, []);
+  const closed = await call("recall.close", { event });
+  assert.ok(closed.closed);
+  const original = { event, at: closed.closed.closed_at };
+  const record = await call("record", original);
+  assert.equal(record.units[0].task.note, "before closing");
+  return { unit, task, closed, original, record };
+};
+
+test("a closed recall offers the same saved record as Records even after the serial changes in Assets", async (t) => {
+  const { unit, closed, original, record } = await oneClosedUnit(t);
+  site.gone.add(unit.id);
+  site.added = [{ ...unit, serial: "TEST-CHANGED-1001" }];
+  await runCheck(async () => {});
+  const page = await call("recall.page", { event: original.event });
+  assert.equal(page.units[0].answer, "no");
+  assert.equal(record.units[0].answer, "yes");
+  assert.equal(record.units[0].unit.serial, unit.serial);
+  assert.equal(page.savedRecord?.units[0].unit.serial, unit.serial);
+  assert.equal(page.closed.at, original.at);
+  assert.deepEqual(page.savedRecord, record);
+  assert.deepEqual(closed.savedRecord, record);
+  assert.deepEqual(await call("record", original), record);
+});
+
+test("recording a reopened task requires an explicit new recall closure and keeps the first record", async (t) => {
+  const { task, original, record } = await oneClosedUnit(t);
+  const { event } = task;
+  site.issues.get(record.units[0].task.key).done = false;
+  const reopened = await call("recall.page", { event });
+  assert.equal(reopened.reopened, true);
+  assert.equal(reopened.closed, null);
+  assert.equal(reopened.savedRecord, undefined);
+  const changed = await call("task.close", { ...task, note: "after reopening" });
+  assert.deepEqual(changed.holds, []);
+  assert.equal(changed.closed, null);
+  assert.equal((await call("recall.page", { event })).closed, null);
+  assert.equal((await call("recalls.mine")).find((r) => r.event === event).closed, null);
+  const history = async () => (await call("records")).filter((r) => r.event === event && r.at >= original.at);
+  assert.equal((await history()).length, 1);
+  const next = await call("recall.close", { event });
+  assert.ok(next.closed.at > original.at);
+  assert.equal(next.savedRecord.units[0].task.note, "after reopening");
+  assert.equal(next.savedRecord.savedRecord, undefined);
+  assert.deepEqual(next.savedRecord, await call("record", { event, at: next.closed.at }));
+  assert.deepEqual(await call("record", original), record);
+  assert.equal((await history()).length, 2);
+});
 
 test("a unit taken off the list keeps its task on the recall's page, so the recall can still be closed, and has it again when it returns", async () => {
   await forget();

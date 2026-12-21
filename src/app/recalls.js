@@ -118,7 +118,11 @@ export async function textOf(number) {
 }
 
 /** A recall's line as a screen needs it: no long texts. */
-export const brief = (r) => ({ number: r.number, event: r.event, class: r.class, posted: r.posted, firm: r.firm, product: r.product.replace(/\s+/g, " ").slice(0, 220), id: r.id });
+export function brief(r) {
+  const text = r.product.replace(/\s+/g, " ").trim();
+  const product = text.length <= 220 ? text : text.slice(0, Math.max(0, text.lastIndexOf(" ", 219))) + "…";
+  return { number: r.number, event: r.event, class: r.class, posted: r.posted, firm: r.firm, product, id: r.id };
+}
 
 /** Recalls whose number, firm or product holds every word asked for, newest first. */
 export function search(words, most = 25) {

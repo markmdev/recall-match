@@ -37,6 +37,19 @@ const week = async () => {
   return (await call("results")).week;
 };
 
+test("a replacement check in progress cannot be accepted as a weekly check", async (t) => {
+  const { Queue } = await import("../ui/dev/forge/events.js");
+  const push = t.mock.method(Queue.prototype, "push", async () => {});
+  const running = { kind: "check", step: "Waiting to start", started: new Date().toISOString() };
+  await kvs.set("run", running);
+  t.after(() => kvs.delete("run"));
+  assert.deepEqual(await call("week.run"), {
+    busy: true, kind: "check", problem: "Another check is already running. Wait for it to finish before starting a weekly check.",
+  });
+  assert.equal(push.mock.callCount(), 0);
+  assert.deepEqual(await call("run.status"), running);
+});
+
 test("the sample loads", async () => {
   for (const step of ["list", "project", "start"]) await call("sample.step", { step });
   assert.equal((await settled()).failed, undefined);

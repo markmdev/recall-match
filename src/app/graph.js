@@ -3,7 +3,7 @@
 // of its requests: a graph document's access is set by principals the connector itself sends (its own users and
 // groups, the whole workspace, or a container of its own), none of which is "whoever may see this Jira work", so a
 // link to the requests would show who can't see them which recalls the hospital is working on. Its units stay in
-// Assets and its requests in Jira, under their own permissions. Nothing goes in until an organisation admin adds the
+// Assets and its requests in Jira, under their own permissions. Nothing goes in until an organization admin adds the
 // app's connector in Atlassian Administration; the app is told the connection then, and when it is removed.
 import { kvs } from "@forge/kvs";
 import { graph } from "@forge/teamwork-graph";

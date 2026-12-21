@@ -21,7 +21,7 @@ export function why(answer, quote, typed) {
     return `${Noun} ${id}${from} is on the recall's list:`;
   }
   if (answer === "unnamed") return "The recall doesn't name this model, so its list says nothing about the unit.";
-  if (NO_LINE[answer]) return `${NO_LINE[answer]} Its task stays open until someone says what was done.`;
+  if (NO_LINE[answer]) return `${NO_LINE[answer]} Its request stays open until someone says what was done.`;
   if (answer === "check") {
     if (!id) return "The equipment list has no serial for this unit, and the recall names its model.";
     if (UNKNOWN.test(id.trim())) return `The equipment list gives "${id}" as this unit's serial, and the recall names its model.`;

@@ -33,7 +33,7 @@ test("a task Jira can't move to done keeps its unit open here, and the recall ca
   assert.equal(said.key, stuck.task.key);
   assert.equal((await stored(stuck.task.key)).outcome, null);
   for (const u of rest) assert.equal((await call("task.close", { unit: u.unit.id, event: recall.event, outcome: "removed" })).problem, undefined);
-  assert.match((await call("recall.close", { event: recall.event })).problem, /1 unit has no answer yet/);
+  assert.match((await call("recall.close", { event: recall.event })).problem, /1 unit still needs an outcome recorded/);
   assert.equal((await rows("SELECT * FROM closed WHERE event = ?", recall.event)).length, 0);
 
   // Someone closes it in Jira by hand: the page says so, and what was done is recorded against Jira's own status.
