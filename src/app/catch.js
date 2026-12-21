@@ -1,4 +1,4 @@
-// "Try to catch it out": any recall, a device of the judge's own, and the matcher's answer with the recall's line.
+// "Check a serial": any recall, a device of the judge's own, and the matcher's answer with the recall's line.
 import { ask, elsewhere } from "../check/check.js";
 import { modelsNamed } from "../check/models.js";
 import { has } from "../matcher/parse.js";
@@ -20,12 +20,13 @@ export async function recallForForm(number) {
 
 /** number: a recall. model: as the recall writes it. serials: the judge's own. */
 export async function catchOut({ number, model, serials }) {
+  const ids = [...new Set((serials ?? []).map((s) => String(s).trim()).filter(Boolean))];
+  if (ids.length > 20) return { problem: `Check up to 20 serials at a time. You entered ${ids.length} — split them into batches so none is skipped.` };
   const r = recalls().get(number);
   if (!r) return { error: "No recall with that number in the last 12 months." };
-  const text = await textOf(number);
   model = String(model ?? "").trim();
-  const ids = [...new Set((serials ?? []).map((s) => String(s).trim()).filter(Boolean))].slice(0, 20);
   if (!model || !ids.length) return { error: "Give a model and at least one serial or lot number." };
+  const text = await textOf(number);
   return {
     recall: brief(r),
     named: has(r.product + " " + text.code, model),

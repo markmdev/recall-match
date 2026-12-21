@@ -69,7 +69,7 @@ test("the help center shows the same public recall text for what a request names
   assert.deepEqual(await ward("HELP-1"), before, "an internal disposition changes nothing a customer sees");
 });
 
-test("a request deleted in Jira holds its recall open, with a way to repair it", async () => {
+test("a request deleted in Jira holds its recall open, with a way to repair it", async (t) => {
   const recall = (await call("recalls.mine")).find((r) => r.open > 0 && !r.closed);
   await closeAll(recall.event);
   const [gone] = (await call("recall.page", { event: recall.event })).units.filter((u) => u.task).map((u) => u.task.key);
@@ -93,6 +93,7 @@ test("a request deleted in Jira holds its recall open, with a way to repair it",
   assert.equal(waiting.task.replacing, true);
   assert.deepEqual(waiting.replaced.map((r) => [r.key, r.outcome, r.newKey]), [[gone, "removed", null]]);
   site.refuse.delete(unit);
+  t.mock.method(globalThis, "fetch", async () => new Response("{}", { status: 404 }));
   await call("week.run");
   assert.equal((await settled()).failed, undefined);
   const now = (await call("recall.page", { event: recall.event })).units.find((u) => u.unit.id === unit), fresh = now.task;

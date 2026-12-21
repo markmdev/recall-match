@@ -15,7 +15,7 @@ import { known, search } from "./app/recalls.js";
 import { decide, runCheck, runWeek, undo } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
 import { done, notFound } from "./app/tasks.js";
-import { coverage, inJira, looseLinks, myRecalls, recallPage, results } from "./app/views.js";
+import { coverage, inJira, looseLinks, myRecalls, recallPage, record, results } from "./app/views.js";
 import { ward } from "./app/ward.js";
 import { reclassKept } from "./app/week.js";
 
@@ -48,7 +48,7 @@ const seeing = (make) => async (request) => ((await isAdmin(asUser())) ? make(re
 /** Starts long work in the queue, unless some is running. */
 async function start(kind) {
   const run = await kvs.get("run");
-  if (run && !run.done && !run.failed && Date.now() - new Date(run.started).getTime() < 900000) return;
+  if (run && !run.done && !run.failed && Date.now() - new Date(run.started).getTime() < 900000) return run;
   await kvs.set("run", { kind, step: "Waiting to start", started: now() });
   await queue.push({ body: { kind } });
 }
@@ -150,7 +150,11 @@ resolver.define("setup.remove", guarded(admin("stop the check on a list", async 
 
 // How the last run went says what the hospital holds (its units, links and requests): for Jira admins only.
 resolver.define("run.status", seeing(async () => (await kvs.get("run")) ?? null));
-resolver.define("week.run", guarded(admin("run the weekly check", async () => { await start("week"); return { done: true }; })));
+resolver.define("week.run", guarded(admin("run the weekly check", async () => {
+  const running = await start("week");
+  if (running && running.kind !== "week") return { busy: true, kind: running.kind, problem: "Another check is already running. Wait for it to finish before starting a weekly check." };
+  return { done: true };
+})));
 resolver.define("results", withRecalls(seeing(async () => {
   const shown = await results();
   if (!shown.setup) return shown;
@@ -177,21 +181,21 @@ resolver.define("recall.page", withRecalls(seeing(({ payload }) => recallPage(St
 resolver.define("task.close", withRecalls(guarded(seeing(async ({ payload }) => {
   const { unit, event, outcome } = payload, note = String(payload.note ?? "").trim();
   if (!OUTCOMES[outcome]) return { problem: "Say what was done with the unit." };
-  const [task] = await rows("SELECT issue_key FROM tasks WHERE unit_id = ? AND event = ?", String(unit), String(event));
+  const [task] = await rows("SELECT issue_key, outcome FROM tasks WHERE unit_id = ? AND event = ?", String(unit), String(event));
   if (!task?.issue_key) return { problem: "This unit has no task for this recall." };
   const person = await rest(asUser(), "GET", "/rest/api/3/myself"), by = person.displayName, at = now();
   // A unit gone from the list whose request is gone from Jira gets no new request: what was done is recorded here.
+  let missing = false;
   if (await offList(String(unit))) {
     const jira = await inJira([task]);
     if (jira === null) return { problem: "Jira didn't answer, so the app can't tell whether the request is gone. Try again in a moment." };
-    if (!jira[task.issue_key]) {
-      await run("UPDATE tasks SET outcome = ?, note = ?, closed_by = ?, closed_at = ?, jira_status = NULL, jira_moved = NULL, jira_missing = 1 WHERE unit_id = ? AND event = ?", outcome, note, by, at, String(unit), String(event));
-      return recallPage(String(event));
-    }
+    missing = !jira[task.issue_key];
   }
-  const shut = await closeTask(asUser(), task.issue_key, done(OUTCOMES[outcome] + "." + (note ? " " + note : ""), by, at, person.timeZone));
-  if (shut.stuck) return { problem: `Nothing was recorded: Jira has no way to move ${task.issue_key} to done from "${shut.stuck}". Close ${task.issue_key} in Jira, or ask the space's admin to add a move to Done, then record what was done here.`, key: task.issue_key };
-  await run("UPDATE tasks SET outcome = ?, note = ?, closed_by = ?, closed_at = ?, jira_status = ?, jira_moved = ?, jira_missing = NULL WHERE unit_id = ? AND event = ?", outcome, note, by, at, shut.status, shut.moved ? 1 : 0, String(unit), String(event));
+  const shut = missing ? null : await closeTask(asUser(), task.issue_key, done(OUTCOMES[outcome] + "." + (note ? " " + note : ""), by, at, person.timeZone));
+  if (shut?.stuck) return { problem: `Nothing was recorded: Jira has no way to move ${task.issue_key} to done from "${shut.stuck}". Close ${task.issue_key} in Jira, or ask the space's admin to add a move to Done, then record what was done here.`, key: task.issue_key };
+  // WHY: a revised outcome needs a fresh closure. The previous record stays in history.
+  if (task.outcome) await run("DELETE FROM closed WHERE event = ?", String(event));
+  await run("UPDATE tasks SET outcome = ?, note = ?, closed_by = ?, closed_at = ?, jira_status = ?, jira_moved = ?, jira_missing = ? WHERE unit_id = ? AND event = ?", outcome, note, by, at, shut?.status ?? null, shut ? Number(shut.moved) : null, missing ? 1 : null, String(unit), String(event));
   return recallPage(String(event));
 }))));
 
@@ -233,6 +237,7 @@ resolver.define("recall.close", withRecalls(guarded(admin("close a recall's reco
   const page = await recallPage(event);
   if (!page) return { problem: "No unit on the list is on this recall now, so there is nothing to record." };
   if (page.holds.length) return { problem: page.holds.map((h) => h.says).join(" ") };
+  if (page.savedRecord) return page;
   // The close is named first, once (closures' key), then the record, then the mark that the recall is closed. A close
   // cut off anywhere is closed again by the same press onto the same record, and two presses at once agree on one.
   const setup = await kvs.get("setup"), list = setup.sample ? "Sample hospital" : setup.name;
@@ -266,8 +271,7 @@ resolver.define("records", seeing(async () => {
 resolver.define("record", seeing(async ({ payload }) => {
   if (!(await kvs.get("schema"))) return null;
   await ready();
-  const [r] = await rows("SELECT body, sample FROM records WHERE event = ? AND closed_at = ?", String(payload.event), String(payload.at));
-  return r ? { ...JSON.parse(r.body), sample: Boolean(Number(r.sample)) } : null;
+  return record(String(payload.event), String(payload.at));
 }));
 
 export const handler = resolver.getDefinitions();

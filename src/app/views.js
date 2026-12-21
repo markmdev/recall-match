@@ -187,9 +187,9 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export function holdsOf(units, jira) {
   const holds = [], tasks = units.map((u) => u.task).filter(Boolean);
   const none = units.filter((u) => u.noRequest).length;
-  if (none) holds.push({ kind: "no request", n: none, says: `${plural(none, "unit has", "units have")} no request in Jira: Jira refused to open ${none === 1 ? "one" : "them"}, or ${none === 1 ? "its request was" : "their requests were"} replaced. The next check asks Jira again; a Jira admin can run it now under Result.` });
+  if (none) holds.push({ kind: "no request", n: none, says: `${plural(none, "unit has", "units have")} no request in Jira: Jira refused to open ${none === 1 ? "one" : "them"}, or ${none === 1 ? "its request was" : "their requests were"} replaced. The next check asks Jira again; a Jira admin can run it now under Recalls.` });
   const lost = tasks.filter((t) => !t.outcome && t.searched).length, open = tasks.filter((t) => !t.outcome && !t.searched).length;
-  if (open) holds.push({ kind: "open", n: open, says: `${plural(open, "unit has", "units have")} no answer yet.` });
+  if (open) holds.push({ kind: "open", n: open, says: `${plural(open, "unit still needs", "units still need")} an outcome recorded.` });
   if (lost) {
     const done = tasks.filter((t) => !t.outcome && t.searched && t.doneInJira).map((t) => t.key);
     holds.push({ kind: "not found", n: lost, says: `${plural(lost, "unit was", "units were")} not found. Find ${lost === 1 ? "it" : "them"}, or record what became of ${lost === 1 ? "it" : "them"}.${done.length ? ` ${done.join(", ")}: Done in Jira, follow-up still needed. Reopen ${done.length === 1 ? "it" : "them"} in Jira, or record the search again here to reopen ${done.length === 1 ? "it" : "them"}.` : ""}` });
@@ -201,6 +201,11 @@ export function holdsOf(units, jira) {
   const reopened = jira ? recorded.filter((k) => jira[k] && !jira[k].done) : [];
   if (reopened.length) holds.push({ kind: "open in Jira", n: reopened.length, keys: reopened, says: `${reopened.join(", ")} ${reopened.length === 1 ? "is" : "are"} open in Jira, though what was done is recorded here. Close ${reopened.length === 1 ? "it" : "them"} in Jira, or record what was done again.` });
   return holds;
+}
+
+export async function record(event, at) {
+  const [r] = await rows("SELECT body, sample FROM records WHERE event = ? AND closed_at = ?", event, at);
+  return r ? { ...JSON.parse(r.body), sample: Boolean(Number(r.sample)) } : null;
 }
 
 /**
@@ -234,12 +239,14 @@ export async function recallPage(event, { live = true } = {}) {
     Object.assign(u.task, { offerReplace: lost && !u.unit.gone && !u.task.replacing, promisedReplace: lost && !u.unit.gone && u.task.replacing, recordHere: lost && Boolean(u.unit.gone) });
   }
   const holds = live ? holdsOf(shown, jiraNow) : [];
+  const current = closed[0] && !holds.length ? { ...closed[0], at: closed[0].closed_at } : null;
   return {
     event, ...brief(first), reason: first.reason, action: (await textOf(first.number)).action ?? "", fda: fdaPage(first),
     lines: numbers.map((n) => ({ ...brief(store.get(n)), fda: fdaPage(store.get(n)) })),
     // Closed only while Jira confirms it: a recall whose requests Jira no longer holds as done is open again, and
     // the record made when it closed stays under Records.
-    closed: holds.length ? null : closed[0] ?? null, reopened: Boolean(closed[0] && holds.length),
+    closed: current, reopened: Boolean(closed[0] && holds.length),
+    ...(live && current ? { savedRecord: await record(event, current.at) } : {}),
     units: shown,
     holds,
   };

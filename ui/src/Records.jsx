@@ -1,33 +1,46 @@
 import Button from "@atlaskit/button/new";
+import EmptyState from "@atlaskit/empty-state";
 import Lozenge from "@atlaskit/lozenge";
 import Spinner from "@atlaskit/spinner";
-import React from "react";
+import React, { useMemo } from "react";
 import { useCall } from "./api.js";
-import { RecallClass, count, date } from "./parts.jsx";
+import { RecallClass, count, date, returnTo } from "./parts.jsx";
 import { Record } from "./RecallPage.jsx";
 
-export function Records({ go }) {
+export function Records({ go, back }) {
+  const land = useMemo(() => back && returnTo(back), [back]);
   const [records, error] = useCall("records");
   if (error) return <p className="problem">{error}</p>;
   if (!records) return <Spinner />;
   return (
     <section>
-      <h2>Records of closed recalls</h2>
-      <p className="lead">Each record stays as it stood when its recall was closed: every unit, what was done, by whom and when, with the recall's line. It stays even after the app stops checking that list, and after the sample hospital is removed.</p>
-      {records.length === 0 ? <p>No recall is closed yet.</p> : (
-        <table className="recalls">
-          <thead><tr><th>Recall</th><th>Product</th><th>Units</th><th>Closed</th></tr></thead>
-          <tbody>
-            {records.map((r) => (
-              <tr key={r.event + r.at} onClick={() => go(`record:${r.event}|${r.at}`)}>
-                <td><RecallClass value={r.class} /><b>{r.numbers[0]}</b>{r.numbers.length > 1 && <small> and {r.numbers.length - 1} more</small>}<small>posted {date(r.posted)}</small></td>
-                <td><b>{r.firm}</b><small>{r.product}</small></td>
-                <td><span className="n">{count(r.units, "unit")}</span>{r.sample ? <small><Lozenge>Sample hospital</Lozenge></small> : <small>{r.list}</small>}</td>
-                <td><span className="n closed">{date(r.at)}</span><small>{r.by}</small></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <h2>Records</h2>
+      <p className="lead">A printable record of each closed recall.</p>
+      {records.length === 0 ? (
+        <EmptyState
+          header="No closed recalls yet"
+          description="Close a recall once every unit on it is dealt with, and its record is kept here."
+          primaryAction={<Button appearance="primary" onClick={() => go("recalls")}>Open recalls</Button>}
+        />
+      ) : (
+        <div className="table-wrap">
+          <table className="recalls">
+            <thead><tr><th>Recall</th><th>Product</th><th>Units</th><th>Closed</th></tr></thead>
+            <tbody>
+              {records.map((r) => {
+                const open = () => go(`record:${r.event}|${r.at}`);
+                return (
+                  <tr key={r.event + r.at} ref={back?.row === `record:${r.event}|${r.at}` ? land : undefined} tabIndex={0} role="link" aria-label={`Open the record of recall ${r.numbers[0]}`} onClick={open} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}>
+                    <td><RecallClass value={r.class} /><b>{r.numbers[0]}</b>{r.numbers.length > 1 && <small> and {r.numbers.length - 1} more</small>}<small>posted {date(r.posted)}</small></td>
+                    <td><b>{r.firm}</b><small>{r.product}</small></td>
+                    <td><span className="n">{count(r.units, "unit")}</span>{r.sample ? <small><Lozenge>Sample hospital</Lozenge></small> : <small>{r.list}</small>}</td>
+                    <td><span className="n closed">{date(r.at)}</span><small>{r.by}</small></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
