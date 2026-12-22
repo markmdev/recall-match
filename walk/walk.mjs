@@ -55,7 +55,7 @@ export async function walk(page, address, say, goto) {
   await button("See recalls").click({});
   seen = await until("the recalls", (t) => /on a recall's list/.test(t) && /names? a model you own/.test(t), 40);
   expect("what the check found", seen, /\d+ of your units (is|are) on a recall's list\.\s+\d+ more needs? a look\./);
-  expect("the check's reach", seen, /Checked against [\d,]+ FDA recalls? · last checked [^\n]+/);
+  expect("the check's reach", seen, /Checked [A-Z][a-z]+ \d+, \d+ · [\d,]+ FDA recalls? through [^\n]+/);
   expect("names waiting", seen, /\d+ units? waits? on a model name\./);
   expect("the recalls that name a model", seen, /\d+ recalls? names? a model you own/);
   expect("the most urgent recall first", await app.locator("table.recalls tbody tr").first().innerText({ timeoutMs: 20000 }), /Class I(?!I)\s*Z-\d{4}-\d{4}/);
@@ -114,7 +114,7 @@ export async function walk(page, address, say, goto) {
   expect("the record kept under Records", seen, /Recall record: [^\n]*/);
 
   await button("Recalls", true).click({});
-  await until("the recalls once more", (t) => /Checked against/.test(t), 40);
+  await until("the recalls once more", (t) => /FDA recalls? through/.test(t), 40);
   await button("Run check now").click({});
   seen = await until("the weekly check", (t) => /No new FDA recalls since the last check\.|[\d,]+ new FDA recalls?\./.test(t), 240);
   expect("this week's check", seen, /No new FDA recalls since the last check\.|[\d,]+ new FDA recalls?\.[^\n]*/);

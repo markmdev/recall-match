@@ -2,7 +2,6 @@ import Button from "@atlaskit/button/new";
 import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useEffect, useState } from "react";
-import { AccuracyLine } from "./Accuracy.jsx";
 import { call, useCall } from "./api.js";
 import { Own } from "./Own.jsx";
 import { count, date } from "./parts.jsx";
@@ -90,7 +89,6 @@ function Graph({ graph, loading, error }) {
 function Privacy() {
   return (
     <div className="privacy">
-      <h3>Privacy</h3>
       <details className="small">
         <summary>What leaves your site</summary>
         <ul>
@@ -107,19 +105,18 @@ function Privacy() {
 
 // WHY: the recalls held and the last check's result come from one answer where there is one, so the date openFDA was
 // last asked and the last run's date can't disagree.
-function Sections({ home, r, loading, error }) {
+function LoadedSections({ home }) {
+  const [r, error] = useCall("results");
   return (
     <div className="setup-grid">
       <Week held={r?.setup ? r : home} week={r?.week} ai={r?.ai} error={error} />
-      {home.admin && <Graph graph={r?.graph} loading={loading} error={error} />}
-      <Privacy />
+      {home.admin && <Graph graph={r?.graph} loading={!r && !error} error={error} />}
+      <div>
+        <h3>Privacy</h3>
+        <Privacy />
+      </div>
     </div>
   );
-}
-
-function LoadedSections({ home }) {
-  const [r, error] = useCall("results");
-  return <Sections home={home} r={r} loading={!r && !error} error={error} />;
 }
 
 export function Start({ home, reload, go }) {
@@ -220,8 +217,12 @@ export function Start({ home, reload, go }) {
       )}
       {!ready && run?.failed && <p className="problem">The check stopped: {run.failed} <Button onClick={remove} isLoading={removing}>Remove what was made and start again</Button></p>}
       {problem && <p className="problem">{problem}</p>}
-      {!ready && <AccuracyLine go={go} />}
-      {ready ? <LoadedSections home={home} /> : <Sections home={home} />}
+      {ready ? <LoadedSections home={home} /> : (
+        <div className="setup-foot">
+          <button type="button" className="toggle" onClick={() => go("accuracy")}>How accurate is it?</button>
+          <Privacy />
+        </div>
+      )}
     </section>
   );
 }

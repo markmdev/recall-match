@@ -36,6 +36,12 @@ const measure = (page, smallest) => page.evaluate((smallest) => {
       broken.push(`<${el.localName}> "${el.innerText.slice(0, 40)}" needs ${el.scrollWidth} px in ${el.clientWidth} px`);
     }
   }
+  // WHY: a box that cuts its text off, or scrolls with no bar in sight, hides recalled products. Text held to a few lines needs its button beside it.
+  for (const el of document.querySelectorAll("main *")) {
+    if (el.scrollHeight <= el.clientHeight + 1 || !el.clientHeight || getComputedStyle(el).overflowY === "visible" || el.matches("pre, select, textarea, input, thead, .found") || el.closest(".recalls, .whole")) continue;
+    if (el.matches("h2[title]") || el.nextElementSibling?.matches(".toggle")) continue;
+    broken.push(`<${el.localName} class="${el.className}"> hides ${el.scrollHeight - el.clientHeight} px of "${el.innerText.slice(0, 40)}"`);
+  }
   for (const row of document.querySelectorAll(".record tbody tr")) {
     const columns = row.closest("table").tHead.rows[0].cells.length;
     const visible = [...row.cells].filter((cell) => {
@@ -60,8 +66,8 @@ const measure = (page, smallest) => page.evaluate((smallest) => {
 test("the page holds its shape, answers the keyboard and lands on the work, at every width", { skip }, async (t) => {
   assert.deepEqual(missing, [], "CI must install what this test needs");
   process.chdir(root);
-  const { handler } = await import("../src/index.js");
-  const ask = (name, payload = {}) => handler[name]({ payload, context: { accountId: "dev" } });
+  const { handler, portal } = await import("../src/index.js");
+  const ask = (name, payload = {}) => (name === "ward" ? portal.ward({ payload: {}, context: { accountId: "dev", extension: { request: { key: payload.request } } } }) : handler[name]({ payload, context: { accountId: "dev" } }));
   const ran = async () => {
     for (;;) {
       const run = await ask("run.status");
@@ -78,8 +84,8 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
     browser = await playwright.chromium.launch();
 
     let calls = 0;
-    const open = async (width, height) => {
-      const context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage(), errors = [];
+    const open = async (width, height, ward, timezoneId) => {
+      const context = await browser.newContext({ viewport: { width, height }, timezoneId }), page = await context.newPage(), errors = [];
       page.on("console", (message) => { if (message.type() === "error") errors.push(`console: ${message.text().slice(0, 300)}`); });
       page.on("pageerror", (error) => errors.push(`uncaught: ${String(error.message ?? error).slice(0, 300)}`));
       await page.route("**/favicon.ico", (route) => route.fulfill({ status: 204 }));
@@ -90,8 +96,8 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
         calls--;
         await route.fulfill(answer).catch(() => {});
       });
-      await page.goto(address);
-      await page.locator("nav").waitFor({ timeout: 120000 });
+      await page.goto(ward ? `${address}?ward=${ward}` : address);
+      await page.locator(ward ? ".ward" : "nav").waitFor({ timeout: 120000 });
       await still(page);
       return { context, page, errors };
     };
@@ -131,8 +137,8 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
         await focus.focus();
         await page.keyboard.press("Enter");
         await still(page);
-        const title = await page.locator("main .recall-page .recall-top").getByRole("heading").allTextContents();
-        if (!number || !title.some((text) => text.includes(number))) broken.add(`${where}: Enter on row ${index + 1} should open ${number}, got ${title.join(", ") || "no detail"}`);
+        const top = await page.locator("main .recall-page .recall-top").innerText();
+        if (!number || !top.includes(number)) broken.add(`${where}: Enter on row ${index + 1} should open ${number}, got ${top || "no detail"}`);
       }
     };
     const walked = async (t, width, height, steps) => {
@@ -147,9 +153,64 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
 
     await (await open(1440, 900)).context.close();
 
+    await t.test("FDA calendar dates stay put in Auckland while timestamps use local time", async () => {
+      const { context, page, errors } = await open(1280, 800, null, "Pacific/Auckland");
+      try {
+        const dates = await page.evaluate(async () => {
+          const { date } = await import("/src/parts.jsx");
+          return ["2026-11-15", "2026-12-22", "2026-12-22T12:00:00Z"].map(date);
+        });
+        assert.deepEqual(dates, ["Nov 15, 2026", "Dec 22, 2026", "Dec 23, 2026"]);
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    });
+
+    await t.test("a new serial immediately removes stale verdicts and actions, including during the request", (t) => walked(t, 1280, 800, async (page) => {
+      await tab(page, "Check a serial").click();
+      const box = page.getByLabel("Recall number, maker, product, or serial");
+      await box.fill("A305BP8847");
+      await page.locator(".listed article").getByText("Affected", { exact: true }).first().waitFor();
+      const release = Promise.withResolvers();
+      await page.route("**/invoke", async (route) => {
+        if (route.request().postDataJSON().name === "recalls.search") await release.promise;
+        await route.fallback();
+      });
+      const sent = page.waitForRequest((req) => req.url().endsWith("/invoke") && req.postDataJSON().name === "recalls.search");
+      const pending = async () => ({
+        results: await page.locator(".search, .listed button").count(),
+        looking: await page.getByText("Looking through the recalls…", { exact: true }).isVisible(),
+      });
+      await box.fill("A305BP8848");
+      const immediate = await pending();
+      await sent;
+      const inflight = await pending();
+      release.resolve();
+      await page.locator(".search").waitFor();
+      assert.deepEqual(immediate, { results: 0, looking: true });
+      assert.deepEqual(inflight, immediate);
+    }));
+
+    await t.test("unresolved IDs are named even if none in a batch matched", (t) => walked(t, 390, 844, async (page, broken) => {
+      await tab(page, "Check a serial").click();
+      const box = page.getByLabel("Recall number, maker, product, or serial");
+      await box.fill("ZZZ99999X, ZQ9");
+      const status = page.locator(".search [role=status]");
+      await status.waitFor();
+      assert.match(await status.innerText(), /ZZZ99999X, ZQ9/);
+      await box.fill("Q7");
+      await status.waitFor();
+      assert.match(await status.innerText(), /Q7/);
+      await check(page, "a short ID with no match", broken);
+    }));
+
     for (const [width, height] of SIZES) {
       await t.test(`${width}×${height}, before a list is loaded`, (t) => walked(t, width, height, async (page, broken) => {
         assert.equal(await landed(page), "Setup", "a fresh site lands on Setup");
+        const first = await page.locator("main").innerText();
+        assert.match(first, /Check your own list[\s\S]*How accurate is it\?[\s\S]*What leaves your site/);
+        assert.doesNotMatch(first, /missed|openFDA|Weekly FDA check|Teamwork Graph/, "nothing of the app's own workings before a list is loaded");
         for (const name of await page.locator("nav button, nav a").allInnerTexts()) {
           await tab(page, name).click();
           await check(page, name, broken);
@@ -157,9 +218,56 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
       }));
     }
 
+    await t.test("a serial typed alone shows its recall's verdict, and a search with no match never reads as clear", (t) => walked(t, 390, 844, async (page, broken) => {
+      await tab(page, "Check a serial").click();
+      const box = page.getByLabel("Recall number, maker, product, or serial");
+      await box.fill("23D98124865J23");
+      const hit = page.locator(".listed article", { hasText: "Z-3120-2026" });
+      await hit.waitFor();
+      assert.match(await hit.innerText(), /Affected[\s\S]*23D98124865J23 is on the recall's list/);
+      await check(page, "a serial looked up", broken);
+      await box.fill("ZZZ99999X");
+      await page.getByText("No recall matched directly — search by recall number, maker, or product first, then check your serial against its FDA list.").waitFor();
+      assert.doesNotMatch(await page.locator(".search").innerText(), /Affected|Not affected/);
+      await box.fill("23D98124865J23");
+      await hit.getByRole("button").click();
+      await page.locator(".answers article", { hasText: "23D98124865J23" }).getByText("Affected").waitFor();
+      await box.fill("386, 2025013200139, ZQ9");
+      assert.equal(await page.locator(".answers, .asked").count(), 0, "a prior targeted answer and its form leave with the old question");
+      await page.locator(".listed article", { hasText: "Z-2212-2026" }).getByText("Affected").waitFor();
+      await page.locator(".listed article", { hasText: "Z-0918-2026" }).getByText("Affected").waitFor();
+      assert.match(await page.locator(".search [role=status]").innerText(), /ZQ9/);
+      await check(page, "mixed serials with many hits", broken);
+    }));
+
     for (const step of ["list", "project", "start"]) assert.equal((await ask("sample.step", { step })).problem, undefined);
     assert.equal((await ran()).failed, undefined, "the sample hospital loads");
     const recalls = await Promise.all((await ask("recalls.mine")).map((r) => ask("recall.page", { event: r.event })));
+    const strip = recalls.find((r) => r.lines.some((l) => l.number === "Z-3132-2026"));
+    for (const [width, height] of SIZES) {
+      await t.test(`${width}×${height}, a recall of five lines and five units, and a ward's panel`, (t) => walked(t, width, height, async (page, broken) => {
+        assert.match(await page.locator(".status-strip").innerText(), /^Checked [A-Z][a-z]+ \d+, \d{4} · [\d,]+ FDA recalls through [A-Z][a-z]+ \d+, \d{4}/);
+        await page.getByText("Some units are on more than one recall.").waitFor();
+        await page.locator("main tbody tr", { hasText: strip.lines[0].number }).click();
+        await still(page);
+        for (const { number } of strip.lines) assert.ok(await page.locator(".lines").getByText(number).isVisible(), `${number} is on the page`);
+        const units = page.locator(".unit-row"), quotes = await page.locator(".quote").count();
+        if (await units.count() !== strip.units.length || quotes !== 1) broken.add(`${strip.units.length} units with one line show ${quotes} quotes`);
+        const { y } = await units.first().boundingBox();
+        if (width >= 1280 && y + 40 > height) broken.add(`the first unit starts at ${Math.round(y)} px of ${height}`);
+        const more = page.locator(".notice .toggle", { hasText: "Show more" });
+        while (await more.count()) await more.first().click();
+        await check(page, "a recall's texts shown whole", broken);
+
+        const { context, page: panel, errors } = await open(width, height, "BME-20066 BME-20001");
+        const text = await panel.locator(".ward").innerText();
+        await context.close();
+        assert.deepEqual(errors, []);
+        assert.match(text, /only using the device under permanent supervision/);
+        assert.equal(text.split("What the maker asks for").length - 1, 2, "one notice for each unit's recall event");
+      }));
+    }
+
     const waiting = (r) => r.units.filter((u) => u.task && !u.task.outcome);
     const longestName = (r) => Math.max(...r.units.map((u) => `${u.unit.type}, ${u.unit.where}`.length));
     // WHY: a record's table is tightest for the recall whose units have the longest names, so that recall is the one closed and measured.
@@ -240,6 +348,8 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
         await still(page);
         await page.locator("main tbody tr", { hasText: busiest.lines[0].number }).click();
         await check(page, `the open recall ${busiest.lines[0].number}`, broken);
+        const heading = await page.locator(".recall-top h2").innerText();
+        if (/Z-\d{4}/.test(heading) || !busiest.product.includes(heading.slice(0, 12))) broken.add(`the open recall is titled "${heading}", not its device`);
         const closeOuts = await page.locator("main .close select").count();
         if (closeOuts !== waiting(busiest).length) broken.add(`the open recall: ${closeOuts} close-out rows for ${waiting(busiest).length} units still to deal with`);
 

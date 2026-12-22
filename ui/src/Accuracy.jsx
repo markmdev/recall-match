@@ -9,16 +9,6 @@ const sum = (row) => row.yes + row.check + row.no + row.waiting;
 
 const shortDate = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-// WHY: Setup shows this one line, so the numbers have a single home and Setup never reads the measure files itself.
-export function AccuracyLine({ go }) {
-  return (
-    <p className="setup-stat">
-      <span>Checked on {fresh.recalls} random FDA recalls ({count(now.named.all, "recalled unit")}): <b>{now.named.yes} found</b>, {now.named.check} sent to a person, {now.named.no} missed. {now.unnamed.yes === 0 ? "None" : now.unnamed.yes} of {count(now.unnamed.all, "clear unit")} called affected; {now.unnamed.check} sent to a person.</span>
-      <Button onClick={() => go("accuracy")}>See accuracy report</Button>
-    </p>
-  );
-}
-
 const WORST = { yesno: 0, noyes: 1, checkno: 2, checkyes: 3, yescheck: 4, nocheck: 5 };
 
 const SUMMARY = [

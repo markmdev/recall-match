@@ -122,10 +122,12 @@ export async function results() {
   const best = new Map();
   for (const a of answers) if (!best.has(a.unit_id) || ORDER[a.answer] > ORDER[best.get(a.unit_id)]) best.set(a.unit_id, a.answer);
   const count = (answer) => [...best.values()].filter((v) => v === answer).length;
-  const store = recalls(), week = (await kvs.get("week")) ?? null, asked = links.filter((l) => l.state === "asked"), jira = await inJira(tasks.filter((t) => t.outcome));
+  const store = recalls(), week = (await kvs.get("week")) ?? null, run = await kvs.get("run"), asked = links.filter((l) => l.state === "asked"), jira = await inJira(tasks.filter((t) => t.outcome));
   return {
     setup: { sample: Boolean(setup.sample), project: setup.project, list: { schemaId: setup.list.schemaId, typeId: setup.list.typeId } },
     week, ai: { ...(await used()), limit: LIMIT_USD },
+    // WHY: a list an older version checked has its day only on its last run.
+    checked: setup.checked ?? run?.done ?? week?.at ?? null,
     units: units.length, models: new Set(units.map((u) => u.maker + "\u0001" + u.model)).size,
     ...coverage(store, week),
     found: count("yes"), look: count("check"), clear: count("no"),

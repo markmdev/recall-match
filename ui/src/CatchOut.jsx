@@ -4,13 +4,54 @@ import TextArea from "@atlaskit/textarea";
 import Textfield from "@atlaskit/textfield";
 import React, { useEffect, useRef, useState } from "react";
 import { call, useCall } from "./api.js";
-import { RecallClass, Verdict, count, date, whole } from "./parts.jsx";
+import { device } from "./device.js";
+import { Clamp, RecallClass, Verdict, count, date, whole } from "./parts.jsx";
 
 const failed = (error) => String(error?.message ?? error);
+
+const NO_MATCH = "No recall matched directly — search by recall number, maker, or product first, then check your serial against its FDA list. A search that finds nothing doesn't clear a device.";
+
+function Listed({ serial, total, hits, pick }) {
+  return (
+    <section className="listed">
+      <h3>{count(total, "recall")} may cover {whole(serial)}</h3>
+      <p className="small">Another maker's device can carry the same number, so check that the recall names yours.</p>
+      {hits.map((r) => (
+        <article key={r.number}>
+          <h4>{device(r.product)}</h4>
+          <p className="numbers"><RecallClass value={r.class} /> <b>{whole(r.number)}</b> · {r.firm}</p>
+          <Verdict answer={r.answer} quote={r.quote} id={serial} />
+          <Button onClick={() => pick(r.number, { model: r.model, serials: [serial] })}>Check more serials on this recall</Button>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function Found({ found, words, pick }) {
+  if (found?.words !== words) return <p className="small" role="status">Looking through the recalls…</p>;
+  if (found.problem) return <p className="problem" role="alert">The search didn't work: {found.problem}</p>;
+  const listed = found.bySerial.filter((s) => s.total), missed = found.bySerial.filter((s) => !s.total).map((s) => s.serial), none = !found.total && !listed.length;
+  return (
+    <div className="search">
+      {(none || missed.length > 0) && <p className={none ? "searched" : "small"} role="status">{missed.length > 0 && `${missed.join(", ")}: `}{NO_MATCH}</p>}
+      {listed.map((s) => <Listed key={s.serial} {...s} pick={pick} />)}
+      {found.total > 0 && (
+        <ul className="found">
+          {found.recalls.map((r) => (
+            <li key={r.number}><button type="button" onClick={() => pick(r.number)}><b>{r.number}</b> <RecallClass value={r.class} /> <span>{r.firm}</span><small>{r.product}</small></button></li>
+          ))}
+          {found.total > found.recalls.length && <li className="more">{count(found.total, "recall")} match. These are the newest {found.recalls.length}; add a word to narrow it.</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export function CatchOut() {
   const [examples] = useCall("catch.examples");
   const [words, setWords] = useState("");
+  const searching = words.trim().length >= 3 || /\d/u.test(words);
   const [found, setFound] = useState(null);
   const [recall, setRecall] = useState(null);
   const [model, setModel] = useState("");
@@ -22,11 +63,18 @@ export function CatchOut() {
   const turn = useRef(0);
 
   useEffect(() => {
-    if (words.trim().length < 3) { setFound(null); return; }
+    if (!searching) { setFound(null); return; }
     let live = true;
-    const wait = setTimeout(() => call("recalls.search", { words }).then((r) => live && setFound(r), (error) => live && setFound({ recalls: [], total: 0, problem: failed(error) })), 250);
+    const wait = setTimeout(() => call("recalls.search", { words }).catch((error) => ({ problem: failed(error) })).then((r) => live && setFound({ ...r, words })), 250);
     return () => { live = false; clearTimeout(wait); };
-  }, [words]);
+  }, [words, searching]);
+
+  const search = (event) => {
+    turn.current++;
+    setBusy(false);
+    setFound(null);
+    setWords(event.target.value);
+  };
 
   const pick = async (number, example) => {
     const mine = ++turn.current;
@@ -58,22 +106,15 @@ export function CatchOut() {
   return (
     <section className="catch">
       <h2>Check a serial</h2>
-      <p className="lead">Pick a recall, enter a model and serials, and see the FDA's own line.</p>
+      <p className="lead">See which recalls list a serial, or check several against one recall.</p>
 
       <label className="field">
-        <span>Recall number, maker or product</span>
-        <Textfield value={words} onChange={(e) => setWords(e.target.value)} placeholder="Z-2207-2026, or: anesthesia workstation" />
+        <span>Recall number, maker, product, or serial</span>
+        <Textfield value={words} onChange={search} placeholder="23D98124865J23 or Z-2207-2026" />
       </label>
-      {found && (
-        <ul className="found">
-          {found.recalls.map((r) => (
-            <li key={r.number}><button onClick={() => pick(r.number)}><b>{r.number}</b> <RecallClass value={r.class} /> <span>{r.firm}</span><small>{r.product}</small></button></li>
-          ))}
-          <li className={found.problem ? "more problem" : "more"}>{found.problem ? `The search didn't work: ${found.problem}` : found.total > found.recalls.length ? `${count(found.total, "recall")} match. These are the newest ${found.recalls.length}; add a word to narrow it.` : found.total ? "" : "No recall from the last 12 months has those words."}</li>
-        </ul>
-      )}
+      {searching && <Found found={found} words={words} pick={pick} />}
 
-      {recall && !choosing ? (
+      {!searching && (recall && !choosing ? (
         <p><Button appearance="subtle" onClick={() => setChoosing(true)}>Show examples</Button></p>
       ) : (
         <>
@@ -88,14 +129,14 @@ export function CatchOut() {
             )) : <Spinner />}
           </div>
         </>
-      )}
+      ))}
 
-      {recall && (
+      {!searching && recall && (
         <div className="asked">
           <div className="recall">
             <h3>{recall.number} <RecallClass value={recall.class} /></h3>
             <p className="firm">{recall.firm} · posted {date(recall.posted)}</p>
-            <p className="product">{recall.product}</p>
+            <div className="product"><Clamp lines={6}>{recall.product}</Clamp></div>
             <details>
               <summary>The recall's lot and serial text ({count(recall.chars, "character")})</summary>
               <pre>{whole(recall.text)}{recall.chars > recall.text.length ? "\n…" : ""}</pre>
@@ -116,8 +157,8 @@ export function CatchOut() {
         </div>
       )}
 
-      {result?.error && <p className="problem" role="alert">{result.error}</p>}
-      {result?.answers && (
+      {!searching && result?.error && <p className="problem" role="alert">{result.error}</p>}
+      {!searching && result?.answers && (
         <div className="answers">
           {result.answers.map((a) => (
             <article key={a.serial}>
