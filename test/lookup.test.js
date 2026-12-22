@@ -1,0 +1,171 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import "../ui/dev/hooks.mjs";
+
+const { handler } = await import("../src/index.js");
+const { recalls } = await import("../src/app/recalls.js");
+const { parse } = await import("../src/matcher/parse.js");
+const look = (words) => handler["recalls.search"]({ payload: { words }, context: { accountId: "dev" } });
+const numbers = (hits) => hits.map((h) => h.number);
+
+test("a recalled serial or lot typed alone finds its recall, Affected, with the recall's own line", async () => {
+  for (const [serial, recall] of [["23D98124865J23", "Z-3120-2026"], ["23d98124865j23", "Z-3120-2026"], ["SN: 23D98124865J23", "Z-3120-2026"], ["ASSH-0234", "Z-2207-2026"], ["ASSH0234", "Z-2207-2026"], ["A305BP8847", "Z-3264-2026"]]) {
+    const { bySerial: [found] } = await look(serial);
+    assert.equal(found.hits[0]?.number, recall, serial);
+    assert.equal(found.hits[0].answer, "yes", serial);
+    const { text, from, to } = found.hits[0].quote;
+    assert.ok(text.slice(from, to).length >= 5, `${serial}: the line marks it`);
+  }
+});
+
+test("the serial just past a range is never called Affected", async () => {
+  const { bySerial: [found] } = await look("A305BP8848");
+  assert.ok(!numbers(found.hits).includes("Z-3264-2026"));
+  assert.ok(found.hits.every((h) => h.answer === "check"));
+});
+
+test("a maker beside a serial preserves its recall even with the wrong maker", async () => {
+  const at = async (words) => numbers((await look(words)).bySerial[0].hits);
+  assert.deepEqual(await at("heartsine 23D98124865J23"), ["Z-3120-2026"]);
+  assert.deepEqual(await at("zoll 23D98124865J23"), ["Z-3120-2026"]);
+});
+
+test("each of several serials is looked for, and too many are refused rather than skipped", async () => {
+  const { bySerial } = await look("23D98124865J23, ZZZ99999X ASSH-0234");
+  assert.deepEqual(bySerial.map((s) => [s.serial, numbers(s.hits)[0] ?? null]), [["23D98124865J23", "Z-3120-2026"], ["ZZZ99999X", null], ["ASSH-0234", "Z-2207-2026"]]);
+  assert.match((await look(Array.from({ length: 21 }, (_, n) => `ZZ${10000 + n}`).join(" "))).problem, /up to 20 serials at a time\. You entered 21/);
+});
+
+test("words still find recalls by number, maker and product", async () => {
+  assert.deepEqual(numbers((await look("Z-2207-2026")).recalls), ["Z-2207-2026"]);
+  assert.ok((await look("draeger")).total > 1);
+  assert.ok((await look("anesthesia workstation")).total > 0);
+  assert.deepEqual((await look("draeger")).bySerial, []);
+});
+
+test("a lookup never clears a device: no hit is Not affected, whatever the number", async () => {
+  for (const id of ["100000", "20250101", "0012345", "1234567", "A12345", "123456789"]) {
+    for (const s of (await look(id)).bySerial) assert.ok(s.hits.every((h) => h.answer === "yes" || h.answer === "check"), id);
+  }
+});
+
+test("an id a recall lists leads back to that recall, across the recalls the app ships", async () => {
+  const store = recalls(), lost = [];
+  let asked = 0;
+  for (const r of store.recalls.filter((_, n) => n % 60 === 0)) {
+    const ids = parse(store.text(r.number).code, r.product).blocks.flatMap((b) => [...b.ids]).filter((id) => id.length >= 5 && /\d/.test(id));
+    if (!ids.length) continue;
+    const id = ids[ids.length >> 1], { recalls: named, bySerial } = await look(id);
+    asked++;
+    if (![...numbers(named), ...bySerial.flatMap((s) => numbers(s.hits))].includes(r.number)) lost.push([r.number, id]);
+  }
+  assert.ok(asked >= 25, `${asked} recalls asked`);
+  assert.deepEqual(lost, []);
+});
+
+test("a serial finds a recall the weekly check brought, on a start that hasn't read its text yet", async () => {
+  const { put, ready } = await import("../src/app/db.js");
+  const { line } = await import("../src/recalls/line.js");
+  await ready();
+  const texts = [["Z-9001-2026", "99901", "Serial numbers: QXEP1001, QXEP1002"], ["Z-9002-2026", "99902", "Serial numbers: " + Array.from({ length: 300 }, (_, n) => `QXFT${2000 + n}`).join(", ")]];
+  for (const [number, event, code] of texts) {
+    const made = line({ product_res_number: number, res_event_number: event, event_date_posted: "2026-12-01", recalling_firm: "Example Medical", product_description: `Example Pump, model EP-${event}`, reason_for_recall: "Example.", code_info: code }, null, { hard: false, read: false });
+    const body = JSON.stringify({ code, action: "" }), half = body.length >> 1;
+    await put("added_text", ["number", "part", "body"], [[number, 1, body.slice(half)], [number, 0, body.slice(0, half)]], 1);
+    await put("added", ["number", "event", "line"], [[number, made.event, JSON.stringify(made)]]);
+  }
+  for (const [serial, number] of [["QXEP1002", "Z-9001-2026"], ["QXFT2299", "Z-9002-2026"]]) {
+    const { bySerial: [found] } = await look(serial);
+    assert.deepEqual(found.hits.map((h) => [h.number, h.answer]), [[number, "yes"]]);
+  }
+});
+
+test("every ID in a mixed search is accounted for, including short and check-digit serials", async () => {
+  const { bySerial } = await look("ASSH-0234, 386, 2025013200139, ZQ9");
+  assert.deepEqual(bySerial.map((s) => s.serial), ["ASSH-0234", "386", "2025013200139", "ZQ9"]);
+  for (const [i, number] of ["Z-2207-2026", "Z-2212-2026", "Z-0918-2026"].entries()) {
+    const { hits, total, serial } = bySerial[i];
+    assert.equal(hits.length, total);
+    const hit = hits.find((h) => h.number === number);
+    assert.equal(hit?.answer, "yes", serial);
+    assert.equal(hit.quote.text.slice(hit.quote.from, hit.quote.to), serial);
+  }
+  assert.ok(!numbers(bySerial[1].hits).includes("Z-1390-2026"), "list item 386 is not a serial");
+  assert.ok(!numbers(bySerial[1].hits).includes("Z-2682-2026"), "product code 0052-3046 is not a range of serials");
+  assert.deepEqual(bySerial[3].hits, []);
+});
+
+test("a lot also in the product description or inside a REF barcode agrees with a targeted check", async () => {
+  const lots = [["EBL10B13C", "Z-0540-2026", "M80"], ["AWS03D02E6D5", "Z-2553-2026", "ext.6.5"]];
+  const { bySerial } = await look(lots.map(([id]) => id).join(", "));
+  for (const [serial, number, model] of lots) {
+    const { answers } = await handler["catch.ask"]({ payload: { number, model, serials: [serial] } });
+    assert.equal(answers[0].answer, "yes");
+    const direct = bySerial.find((s) => s.serial === serial).hits.find((h) => h.number === number);
+    assert.equal(direct?.answer, answers[0].answer, serial);
+    assert.equal(direct.quote.text.slice(direct.quote.from, direct.quote.to), serial);
+  }
+});
+
+test("a spaced barcode in a batch does not consume the next serial", async () => {
+  const barcode = "(01) 00840682102384 (10) AWS03D02E6D5";
+  const { bySerial } = await look(`${barcode} ASSH-0234`);
+  assert.deepEqual(bySerial.map((s) => [s.serial, s.hits[0]?.number]), [[barcode, "Z-2553-2026"], ["ASSH-0234", "Z-2207-2026"]]);
+});
+
+test("model names, recall numbers and a product GTIN alone yield no serial hits", async () => {
+  for (const words of ["Z-2207-2026", "Atlan A350", "8211500", "07613327419221"]) {
+    const { bySerial, recalls } = await look(words);
+    if (words !== "07613327419221") assert.ok(numbers(recalls).includes("Z-2207-2026"));
+    assert.deepEqual(bySerial.flatMap((s) => numbers(s.hits)), [], words);
+  }
+});
+
+test("a maker ranks hits without hiding an affected unit from another maker", async () => {
+  const { bySerial: [{ hits }] } = await look("Baxter 12345");
+  assert.equal(hits[0].number, "Z-0151-2027");
+  assert.ok(hits.some((h) => h.number === "Z-2625-2026" && h.answer === "yes"));
+  assert.ok(hits.some((h) => h.number === "Z-0151-2027" && h.answer === "check"));
+});
+
+test("short IDs match list entries without matching fragments of a product or longer serial", async () => {
+  const store = recalls(), number = "Z-9982-2026";
+  store.add({ number, product: "Example infusion pump", firm: "Example" }, { code: "Model: 238-6500\nSerial numbers: F8, 00386, KD-238" });
+  const { bySerial } = await look("F8 386 238 6500");
+  assert.deepEqual(bySerial.map((s) => [s.serial, s.hits.find((h) => h.number === number)?.answer]), [
+    ["F8", "yes"], ["386", "yes"], ["238", undefined], ["6500", undefined],
+  ]);
+});
+
+test("a full batch reads the recall once and answers every serial in order", async (t) => {
+  const store = recalls(), number = "Z-9981-2026", text = store.text;
+  const ids = Array.from({ length: 20 }, (_, n) => "AB" + (2000 + n));
+  store.add({ number, product: "Sample pump model MP1", firm: "Example" }, { code: "Serial numbers: " + ids.join(", ") });
+  let reads = 0;
+  store.text = (n) => { if (n === number) reads++; return text(n); };
+  t.after(() => { store.text = text; });
+  const { bySerial } = await look(ids.join(", "));
+  assert.equal(reads, 1);
+  assert.deepEqual(bySerial.map((s) => [s.serial, s.hits.find((h) => h.number === number)?.answer]), ids.map((id) => [id, "yes"]));
+});
+
+test("all Stryker bed serials lead back to the recall in batches of up to 20", async () => {
+  const number = "Z-0918-2026";
+  const ids = recalls().text(number).code.split("Serial Numbers:")[1].match(/\d{13}/g);
+  assert.equal(ids.length, 294);
+  const found = [];
+  for (let i = 0; i < ids.length; i += 20) {
+    const { bySerial } = await look(ids.slice(i, i + 20).join(", "));
+    found.push(...bySerial.filter((s) => s.hits.some((h) => h.number === number && h.answer === "yes")).map((s) => s.serial));
+  }
+  assert.deepEqual(ids.filter((id) => !found.includes(id)), []);
+});
+
+test("numeric IDs share a list without inheriting another unit's lot or serial label", () => {
+  const { blocks: [block] } = parse("Serial numbers:\n81111111\n81111112\nLot numbers:\n81111112\n81111113");
+  assert.deepEqual([...block.kinds], [
+    ["81111111", new Set(["serial"])],
+    ["81111112", new Set(["serial", "lot"])],
+    ["81111113", new Set(["lot"])],
+  ]);
+});

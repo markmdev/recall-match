@@ -89,10 +89,15 @@ export async function fresh() {
 }
 
 async function siteText(number) {
-  const parts = await rows("SELECT body FROM added_text WHERE number = ? ORDER BY part", number);
+  return (await siteTexts([number])).get(number);
+}
+
+function whole(parts) {
+  if (!parts.length || parts.includes(undefined)) return null;
   try {
-    return parts.length ? JSON.parse(parts.map((p) => p.body).join("")) : null;
-  } catch {
+    return JSON.parse(parts.join(""));
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
     return null;
   }
 }
@@ -110,11 +115,48 @@ export async function textOf(number) {
   const store = recalls();
   if (!store.ready(number)) {
     const [text, [row]] = await Promise.all([siteText(number), rows("SELECT number, code_hash, body FROM readings WHERE number = ?", number)]);
-    const whole = text ?? (await fetchAgain(number));
-    const kept = row && siteReading(row);
-    store.add(store.get(number), kept?.reading && !whole.reading && kept.hash === codeHash(whole.code) ? { ...whole, reading: kept.reading } : whole);
+    store.add(store.get(number), withReading(text ?? (await fetchAgain(number)), row));
   }
   return store.text(number);
+}
+
+function withReading(text, row) {
+  const kept = row && siteReading(row);
+  return kept?.reading && !text.reading && kept.hash === codeHash(text.code) ? { ...text, reading: kept.reading } : text;
+}
+
+// WHY: Forge SQL caps each response at 4 MiB. JSON escaping can double the bytes of a stored part.
+const AT_ONCE = 700_000;
+
+async function siteTexts(numbers) {
+  const parts = new Map(numbers.map((number) => [number, []]));
+  const sizes = await rows(`SELECT number, part, OCTET_LENGTH(body) AS size FROM added_text WHERE number IN (${numbers.map(() => "?").join(", ")}) ORDER BY number, part`, ...numbers);
+  for (let i = 0; i < sizes.length;) {
+    const batch = [];
+    let bytes = 0;
+    do {
+      const { number, part, size } = sizes[i++];
+      batch.push([number, part]);
+      bytes += Number(size);
+    } while (i < sizes.length && bytes + Number(sizes[i].size) <= AT_ONCE);
+    const keys = batch.map(() => "(?, ?)").join(", ");
+    for (const { number, part, body } of await rows(`SELECT number, part, body FROM added_text WHERE (number, part) IN (${keys})`, ...batch.flat())) {
+      parts.get(number)[part] = body;
+    }
+  }
+  return new Map([...parts].map(([number, bodies]) => [number, whole(bodies)]));
+}
+
+export async function allTexts() {
+  const store = recalls(), later = store.recalls.filter((r) => !store.ready(r.number)).map((r) => r.number);
+  if (!later.length) return store;
+  const readings = new Map((await rows("SELECT number, code_hash, body FROM readings")).map((row) => [row.number, row]));
+  for (let i = 0; i < later.length; i += 250) {
+    for (const [number, text] of await siteTexts(later.slice(i, i + 250))) {
+      store.add(store.get(number), withReading(text ?? (await fetchAgain(number)), readings.get(number)));
+    }
+  }
+  return store;
 }
 
 /** A recall's line as a screen needs it: no long texts. */

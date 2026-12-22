@@ -1,8 +1,8 @@
 import SectionMessage, { SectionMessageAction } from "@atlaskit/section-message";
 import React from "react";
+import { notices } from "./alike.js";
 import { useCall } from "./api.js";
-
-const cut = (words, most) => (words.length > most ? words.slice(0, most).replace(/\s+\S*$/, "") + " …" : words);
+import { Asks, whole } from "./parts.jsx";
 
 export function Ward() {
   const [answer, failed, again] = useCall("ward");
@@ -22,13 +22,13 @@ export function Ward() {
         <SectionMessage key={n} appearance="error" title="A Class I FDA recall, the most serious kind, names this unit's model.">
           <p><b>Call Clinical Engineering before you use it.</b></p>
           <p>{u.named ? <>{u.named}, the unit this request names.</> : "The unit picked in this request."}</p>
-          {u.recalls.map((r) => (
-            <div key={r.number} className="ward-recall">
-              <p><b>{r.number}</b> · {cut(r.product, 70)}</p>
-              {r.action && (
-                <details>
+          {notices(u.recalls).map((n) => (
+            <div key={n.event + n.devices[0].numbers[0]} className="ward-recall">
+              {n.devices.map((d) => <p key={d.numbers[0]}><b>{d.name}</b> · {whole(d.numbers.join(", "))}</p>)}
+              {n.action && (
+                <details open>
                   <summary>What the maker asks for</summary>
-                  <p>{cut(r.action.replace(/\s+/g, " "), 280)}</p>
+                  <p className="asks"><Asks action={n.action} /></p>
                 </details>
               )}
             </div>

@@ -1,6 +1,7 @@
 import Lozenge from "@atlaskit/lozenge";
-import React from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { ANSWER, where, why } from "../../src/check/words.js";
+import { paragraphs, stopsShort } from "./alike.js";
 
 // quotes that show the recall's words beside the unit, not the unit itself on its list
 const NEUTRAL = new Set(["nearest", "outside", "missing", "gtin"]);
@@ -41,6 +42,26 @@ export function Verdict({ answer, quote, id }) {
   );
 }
 
+export function Clamp({ lines = 3, children }) {
+  const text = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
+  useLayoutEffect(() => {
+    if (open) return;
+    const watch = new ResizeObserver(() => setMore(text.current.scrollHeight > text.current.clientHeight + 1));
+    watch.observe(text.current);
+    return () => watch.disconnect();
+  }, [open, children]);
+  return (
+    <>
+      <div ref={text} className={open ? undefined : "clamp"} style={{ WebkitLineClamp: lines }}>{children}</div>
+      {(more || open) && <button type="button" className="toggle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Show less" : "Show more"}</button>}
+    </>
+  );
+}
+
+export const Asks = ({ action }) => <>{paragraphs(action)}{stopsShort(action) && <i>{"\n\n"}The FDA's copy stops here. The maker's letter has the rest.</i>}</>;
+
 /** A unit in one line: what it is, where, and its serial. */
 export const Unit = ({ unit }) => unit.model === undefined ? <span className="unit"><b>A unit no longer on your list</b></span> : <span className="unit"><b>{unit.type || unit.model}</b>, {unit.where} · <span className="whole">SN <code>{unit.serial}</code></span> <small><span className="whole">{unit.tag}</span> · {unit.maker} {unit.model}{unit.owner ? " · " + unit.owner : ""}</small></span>;
 
@@ -50,5 +71,5 @@ export const returnTo = (back) => (row) => {
   row.focus({ preventScroll: true });
 };
 
-export const date = (iso) => (iso ? new Date(iso.length === 10 ? iso + "T12:00:00Z" : iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "");
+export const date = (iso) => (iso ? new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: iso.length === 10 ? "UTC" : undefined }) : "");
 export const count = (n, one, many = one + "s") => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;

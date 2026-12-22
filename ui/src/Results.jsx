@@ -15,7 +15,7 @@ function brought(week) {
   return `${count(week.events, "new FDA recall")}.${named}${week.opened > 0 ? ` ${count(week.opened, "new request")} opened.` : ""}`;
 }
 
-function Checked({ events, to, week, onDone }) {
+function Checked({ events, to, checked, week, onDone }) {
   const [run, setRun] = useState(null);
   const busy = Boolean(run) && !run.done && !run.failed;
   // WHY: until "week.run" answers, "run.status" still holds the last finished run, which would read as this one done.
@@ -28,7 +28,7 @@ function Checked({ events, to, week, onDone }) {
       if (!live) return;
       // WHY: only the weekly check's own end is reported as its end. Another job can start between two looks at the status.
       const other = Boolean(now) && !now.problem && now.kind !== "week";
-      setRun(now?.problem ? { failed: now.problem } : other ? { failed: "Another check took its place before this page saw the weekly check finish. \"Last checked\" shows when it last ran." } : now);
+      setRun(now?.problem ? { failed: now.problem } : other ? { failed: "Another check took its place before this page saw the weekly check finish. \"Checked\" shows when a check last finished." } : now);
       if (now?.done || other) onDone();
     }, 1500);
     return () => { live = false; clearInterval(again); };
@@ -40,7 +40,7 @@ function Checked({ events, to, week, onDone }) {
   };
   return (
     <div className="status-strip">
-      <span>Checked against <b>{events.toLocaleString("en-US")}</b> FDA {events === 1 ? "recall" : "recalls"} · last checked {date(to)}</span>
+      <span>{checked && <>Checked <b>{date(checked)}</b> · </>}<b>{events.toLocaleString("en-US")}</b> FDA {events === 1 ? "recall" : "recalls"} through {date(to)}</span>
       <Button onClick={start} isLoading={busy}>Run check now</Button>
       <span className={run?.failed ? "problem" : "small"} role="status">{busy ? run.step : run?.failed ? run.failed : !run?.done ? "" : week?.at >= run.started ? brought(week) : "Done."}</span>
     </div>
@@ -106,6 +106,7 @@ export function Results({ go, reloadHome, back }) {
   // WHY: the queue is the recalls the app holds work for, which outlast the answers: a unit gone from the list leaves its recall's request behind.
   if (!recalls && !recallsError) return <Spinner />;
   const work = new Map(r.first.list.map((recall) => [recall.event, recall.due])), queued = recalls?.length ?? 0;
+  const shared = (recalls ?? []).reduce((n, recall) => n + recall.yes + recall.check, 0) > r.found + r.look;
   return (
     <section className="results">
       <div className="row results-head">
@@ -116,9 +117,9 @@ export function Results({ go, reloadHome, back }) {
         ) : !recallsError && (
           <h2 className="headline">None of the {count(r.events, "recall")} names a model on your list{r.asked > 0 ? " as you write it" : ""}.</h2>
         )}
-        {r.tasks.open > 0 && <Button appearance="primary" onClick={() => router.open(`/jira/servicedesk/projects/${r.setup.project.key}/queues`)}>Open {count(r.tasks.open, "request")} in {r.setup.project.key}</Button>}
+        {r.tasks.open > 0 && <Button appearance="primary" onClick={() => router.open(`/jira/servicedesk/projects/${r.setup.project.key}/queues`)}>View {count(r.tasks.open, "open request")}</Button>}
       </div>
-      <Checked events={r.events} to={r.to} week={r.week} onDone={refresh} />
+      <Checked events={r.events} to={r.to} checked={r.checked} week={r.week} onDone={refresh} />
       {r.jiraDown && <div className="pending-alert"><SectionMessage appearance="error" title="Jira didn't answer"><p>The app can't confirm which closed requests are still done there. Open this page again in a moment.</p></SectionMessage></div>}
       {r.noRequest > 0 && <div className="pending-alert"><SectionMessage appearance="error" title={`${count(r.noRequest, "unit has", "units have")} no request in Jira`}><p>Jira refused to open {r.noRequest === 1 ? "it" : "them"}{r.week?.refused ? " on the last weekly check" : ""}, and {r.noRequest === 1 ? "its recall" : "their recalls"} can't be closed until {r.noRequest === 1 ? "it has" : "they have"} one. Run check now asks Jira again.</p></SectionMessage></div>}
       {(r.asked > 0 || r.unchecked > 0) && <Pending r={r} go={go} />}
@@ -128,6 +129,7 @@ export function Results({ go, reloadHome, back }) {
             {recallsError ? <p className="problem">The list of recalls couldn't be read: {recallsError}</p> : (
               <>
                 <h3>{r.recalls > 0 ? `${count(queued, "recall names", "recalls name")} a model you own` : count(queued, "recall with requests", "recalls with requests")}</h3>
+                {shared && <p className="small">Some units are on more than one recall.</p>}
                 <Recalls recalls={recalls} work={work} go={go} back={back} />
               </>
             )}

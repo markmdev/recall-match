@@ -5,13 +5,13 @@ import Resolver from "@forge/resolver";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { addUnits, fieldsOf, lists, makeList, removeList, typesOf, workspace } from "./app/assets.js";
-import { EXAMPLES, catchOut, recallForForm } from "./app/catch.js";
+import { EXAMPLES, catchOut, lookUp, recallForForm } from "./app/catch.js";
 import { empty, keep, listKey, ready, restore, rows, run } from "./app/db.js";
 import { connectionChanged, graphView, removeRecalls, sendRecalls } from "./app/graph.js";
 import { NOT_YOURS, isAdmin } from "./app/access.js";
 import { asApp, asUser, rest } from "./app/http.js";
 import { addDepartments, canOpenTasks, closeTask, deskOf, makeProject, noteTask, removeProject, reopenTask, requestOf, serviceProjects } from "./app/jira.js";
-import { known, search } from "./app/recalls.js";
+import { known } from "./app/recalls.js";
 import { decide, runCheck, runWeek, undo } from "./app/run.js";
 import { OUTCOMES } from "./app/outcomes.js";
 import { done, notFound } from "./app/tasks.js";
@@ -66,7 +66,7 @@ resolver.define("home", async () => {
   };
 });
 
-resolver.define("recalls.search", withRecalls(({ payload }) => search(String(payload?.words ?? ""))));
+resolver.define("recalls.search", withRecalls(({ payload }) => lookUp(String(payload?.words ?? ""))));
 resolver.define("recalls.form", withRecalls(({ payload }) => recallForForm(String(payload?.number ?? ""))));
 resolver.define("catch.examples", () => Promise.all(EXAMPLES.map(async (e) => ({ ...e, recall: await recallForForm(e.recall) }))));
 resolver.define("catch.ask", withRecalls(({ payload }) => catchOut(payload ?? {})));
@@ -297,7 +297,7 @@ export async function jobs(event) {
     const result = kind === "week" ? await runWeek(report) : await runCheck(report);
     if (kind === "week") await kvs.set("week", { at: now(), ...result.week, opened: result.opened, refused: result.refused });
     if (setup.kept) await reclassKept(setup.kept);
-    await kvs.set("setup", { ...setup, kept: undefined, units: result.units, ready: true });
+    await kvs.set("setup", { ...setup, kept: undefined, units: result.units, ready: true, checked: now() });
     await report("Putting the recalls into the Teamwork Graph");
     await sendRecalls();
     await kvs.set("run", { kind, started, done: now(), result });

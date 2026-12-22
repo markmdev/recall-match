@@ -54,3 +54,29 @@ test("a request naming a unit by its serial shows the serial it wrote, and not t
   assert.equal(shown.named, unit.serial);
   assert.ok(!JSON.stringify(shown).includes(unit.tag) && !JSON.stringify(shown).includes(unit.where));
 });
+
+test("the maker's instructions reach the ward whole, once for each recall event", async () => {
+  const { notices } = await import("../ui/src/alike.js");
+  const read = async (tag) => {
+    report("HELP-" + tag, `${tag} alarming`);
+    return notices((await ward("HELP-" + tag)).units[0].recalls);
+  };
+  const [atlan] = await read("BME-20001");
+  assert.match(atlan.action, /only using the device under permanent supervision/);
+  const trilogy = await read("BME-20367");
+  assert.equal(trilogy.length, 2, "six lines, two events");
+  assert.ok(trilogy.some((n) => /non-pneumatic nebulizers/.test(n.action)));
+  const strip = await read("BME-20066");
+  assert.deepEqual(strip.map((n) => n.devices.flatMap((d) => d.numbers)), [["Z-3128-2026", "Z-3129-2026", "Z-3130-2026", "Z-3131-2026", "Z-3132-2026"]]);
+});
+
+test("the day a list was checked is not the day openFDA was last asked", async () => {
+  const { kvs } = await import("../ui/dev/forge/kvs.js");
+  const { checked, to } = await call("results");
+  assert.ok(Date.now() - Date.parse(checked) < 600000, "just checked");
+  assert.match(to, /^\d{4}-\d{2}-\d{2}$/);
+  assert.notEqual(checked.slice(0, 10), to);
+  const { checked: _, ...older } = await kvs.get("setup");
+  await kvs.set("setup", older);
+  assert.equal((await call("results")).checked, (await call("run.status")).done, "a list an older version checked has it from its last run");
+});

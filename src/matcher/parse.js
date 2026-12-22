@@ -191,8 +191,9 @@ export function parse(code, desc = "") {
   const add = (id, k = kindNow) => {
     const i = norm(id);
     b.ids.add(i); b.hasScope = true;
-    if (!b.kinds.has(i)) b.kinds.set(i, new Set());
-    b.kinds.get(i).add(k);
+    const kinds = b.kinds.get(i);
+    if (!kinds) b.kinds.set(i, once(b, k, () => new Set([k])));
+    else if (!kinds.has(k)) b.kinds.set(i, new Set([...kinds, k]));
   };
   // a limit in a lot or serial clause: the rest of its clause must set nothing more ("except units already corrected")
   const limit = (clause, k) => {
@@ -238,6 +239,7 @@ export function parse(code, desc = "") {
         rest = items.filter((i) => !two.includes(i)).join(" ");
       }
       for (const line of rest.split("\n")) {
+        if (digits(line) && !knownUdis.has(line)) { add(line); continue; }
         const lineTokens = tokens(line);
         if (lineTokens.length >= 2 && /[A-Za-z]{3}/u.test(line) && named.includes(squash(line))) continue;
         if (lineTokens.length === 2 && gtinOk(lineTokens[1]) && !gtinOk(lineTokens[0])) {      // "code <tab> GTIN": a product line inside a list
@@ -430,7 +432,7 @@ export const isEnd = (i, a, z) => inRange(i, a, a) || inRange(i, z, z);
 export const unsettled = (x) => x.cond.filter((c) => c.startsWith("software:"));
 
 /** The kinds a block's lots and serials give an id it lists, exactly or without its punctuation. */
-function idKinds(x, i) {
+export function idKinds(x, i) {
   if (x.kinds.has(i)) return [...x.kinds.get(i)];
   if (bare(i).length < 4) return [];
   const bares = once(x, "bare kinds", () => {

@@ -4,9 +4,11 @@ import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useState } from "react";
 import { OUTCOMES, RECORDED } from "../../src/app/outcomes.js";
-import { ANSWER, NO_LINE } from "../../src/check/words.js";
+import { ANSWER, NO_LINE, why } from "../../src/check/words.js";
+import { alike } from "./alike.js";
 import { call, useCall } from "./api.js";
-import { Answer, RecallClass, Unit, Verdict, count, date, whole } from "./parts.jsx";
+import { device } from "./device.js";
+import { Answer, Asks, Clamp, Quote, RecallClass, Unit, Verdict, count, date, whole } from "./parts.jsx";
 
 /** A Not affected row's line marks what the list does name, never the unit: it is labelled so, and not marked as a match. */
 const NEAR = { nearest: "Nearest on the list", outside: "The range on the list", list: "The list starts", missing: "The list" };
@@ -135,6 +137,32 @@ function Kept({ event, at }) {
   return kept ? <Record r={kept} /> : <p className="problem">The record kept when this recall closed couldn't be found.</p>;
 }
 
+function UnitRow({ u, event, onDone, shared }) {
+  return (
+    <article className="unit-row">
+      {shared ? <p className="shared"><Answer answer={u.answer} /> <Unit unit={u.unit} /></p> : <><p><Unit unit={u.unit} /></p><Verdict answer={u.answer} quote={u.quote} id={u.unit.serial} /></>}
+      {u.task && !u.task.outcome && u.task.answer && u.task.answer !== u.answer && <p className="small later">Opened under an earlier answer: {ANSWER[u.task.answer]}. {NO_LINE[u.answer] ? "Its Jira request keeps that answer." : "Its Jira request keeps that answer and stays open until someone says what was done."}</p>}
+      {u.task && !u.task.outcome && u.task.answerWas && u.task.answer === u.answer && <p className="small later">Changed from {ANSWER[u.task.answerWas]} on {date(u.task.answerChanged)}. {COMMENT[u.task.comment](u.task)}</p>}
+      {u.task && <TaskRow u={u} event={event} onDone={onDone} />}
+      {(u.replaced ?? []).map((r) => <p key={r.key} className="small later">{r.newKey ? `Replaced ${r.key} with ${r.newKey}` : `A new request was asked for in place of ${r.key}`} on {date(r.replacedAt)}, by {r.replacedBy}: Jira no longer returned it.{r.outcome ? ` Recorded on it: ${RECORDED[r.outcome]}${r.note ? ` (${r.note})` : ""}, by ${r.by} on ${date(r.at)}.` : r.searched ? ` Recorded on it: not found (${r.searched.note}), by ${r.searched.by} on ${date(r.searched.at)}.` : ""}</p>)}
+      {u.noRequest && <p className="problem stuck">No request in Jira: Jira refused to open one for this unit, or its request was replaced. The next check asks Jira again; a Jira admin can run it now under Recalls.</p>}
+    </article>
+  );
+}
+
+const FEW = 5;
+
+function Lines({ r }) {
+  const [all, setAll] = useState(false);
+  if (r.lines.length === 1) return <p className="product">{r.product}</p>;
+  return (
+    <>
+      <ul className="lines">{r.lines.slice(0, all ? undefined : FEW).map((l) => <li key={l.number}><b>{whole(l.number)}</b> {l.product}</li>)}</ul>
+      {r.lines.length > FEW && <button type="button" className="toggle" aria-expanded={all} onClick={() => setAll(!all)}>{all ? `Show the first ${FEW}` : `Show all ${r.lines.length}`}</button>}
+    </>
+  );
+}
+
 /** One recall: its units, each with its answer, the recall's line and its task, and the close with its record. */
 export function RecallPage({ event, go }) {
   // WHY: every change reads the page again, and only the newest read shows. An answer to an earlier change holds the
@@ -164,7 +192,8 @@ export function RecallPage({ event, go }) {
         <div className="noprint">
           <div className="recall-top">
             <div>
-              <h2 tabIndex={-1} ref={landing}>{whole(r.lines.map((l) => l.number).join(", "))} <RecallClass value={r.class} /></h2>
+              <h2 tabIndex={-1} ref={landing} title={r.product}>{device(r.product)}</h2>
+              <p className="numbers"><RecallClass value={r.class} /> <b>{whole(r.lines.map((l) => l.number).join(", "))}</b></p>
               <p className="firm">{r.firm} · posted {date(r.posted)} · <a href={r.fda} onClick={(e) => { e.preventDefault(); router.open(r.fda); }}>the FDA's page</a></p>
             </div>
             <div className="recall-header-actions">
@@ -176,21 +205,19 @@ export function RecallPage({ event, go }) {
           {!ready && <p className="small">{holds.map((h) => h.says).join(" ")}</p>}
           {problem && <p className="problem">{problem}</p>}
 
-          {r.lines.length === 1 ? <p className="product">{r.product}</p> : <ul className="lines">{r.lines.map((l) => <li key={l.number}><b>{l.number}</b> {l.product}</li>)}</ul>}
-          <p><b>Why: </b>{r.reason}</p>
-          {r.action && <details><summary>What the maker asks for</summary><p>{r.action}</p></details>}
+          <Lines r={r} />
+          <div className="notice">
+            {r.action && <section><h3>What the maker asks for</h3><Clamp><Asks action={r.action} /></Clamp></section>}
+            <section><h3>Why it was recalled</h3><Clamp>{r.reason}</Clamp></section>
+          </div>
 
           <h3 className="tally">{count(mine.length, "unit")} to deal with{tally.length > 0 && <>: {tally.map(([n, words]) => `${n} ${words}`).join(", ")}{done.length + lost < mine.length ? `, ${mine.length - done.length - lost} open` : ""}</>}</h3>
-          {mine.map((u) => (
-            <article key={u.unit.id} className="unit-row">
-              <p><Unit unit={u.unit} /></p>
-              <Verdict answer={u.answer} quote={u.quote} id={u.unit.serial} />
-              {u.task && !u.task.outcome && u.task.answer && u.task.answer !== u.answer && <p className="small later">Opened under an earlier answer: {ANSWER[u.task.answer]}. {NO_LINE[u.answer] ? "Its Jira request keeps that answer." : "Its Jira request keeps that answer and stays open until someone says what was done."}</p>}
-              {u.task && !u.task.outcome && u.task.answerWas && u.task.answer === u.answer && <p className="small later">Changed from {ANSWER[u.task.answerWas]} on {date(u.task.answerChanged)}. {COMMENT[u.task.comment](u.task)}</p>}
-              {u.task && <TaskRow u={u} event={event} onDone={reload} />}
-              {(u.replaced ?? []).map((r) => <p key={r.key} className="small later">{r.newKey ? `Replaced ${r.key} with ${r.newKey}` : `A new request was asked for in place of ${r.key}`} on {date(r.replacedAt)}, by {r.replacedBy}: Jira no longer returned it.{r.outcome ? ` Recorded on it: ${RECORDED[r.outcome]}${r.note ? ` (${r.note})` : ""}, by ${r.by} on ${date(r.at)}.` : r.searched ? ` Recorded on it: not found (${r.searched.note}), by ${r.searched.by} on ${date(r.searched.at)}.` : ""}</p>)}
-              {u.noRequest && <p className="problem stuck">No request in Jira: Jira refused to open one for this unit, or its request was replaced. The next check asks Jira again; a Jira admin can run it now under Recalls.</p>}
-            </article>
+          {alike(mine).map(([first, ...rest]) => rest.length === 0 ? <UnitRow key={first.unit.id} u={first} event={event} onDone={reload} /> : (
+            <section key={first.unit.id} className="unit-group">
+              <p><b>The same line answers for these {rest.length + 1} units.</b> {whole(why(first.answer, first.quote, first.unit.serial))}</p>
+              <Quote quote={first.quote} />
+              {[first, ...rest].map((u) => <UnitRow key={u.unit.id} u={u} event={event} onDone={reload} shared />)}
+            </section>
           ))}
 
           {clear.length > 0 && (
