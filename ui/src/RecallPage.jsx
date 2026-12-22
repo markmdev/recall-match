@@ -1,6 +1,5 @@
 import Button from "@atlaskit/button/new";
 import Lozenge from "@atlaskit/lozenge";
-import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useState } from "react";
 import { OUTCOMES, RECORDED } from "../../src/app/outcomes.js";
@@ -8,7 +7,7 @@ import { ANSWER, NO_LINE, why } from "../../src/check/words.js";
 import { alike } from "./alike.js";
 import { call, useCall } from "./api.js";
 import { device } from "./device.js";
-import { Answer, Asks, Clamp, Quote, RecallClass, Unit, Verdict, count, date, whole } from "./parts.jsx";
+import { Answer, Asks, Clamp, Evidence, Failed, FdaLink, Loading, RecallClass, Unit, Verdict, count, date, whole } from "./parts.jsx";
 
 /** A Not affected row's line marks what the list does name, never the unit: it is labelled so, and not marked as a match. */
 const NEAR = { nearest: "Nearest on the list", outside: "The range on the list", list: "The list starts", missing: "The list" };
@@ -24,7 +23,7 @@ function Close({ row, event, onDone, searchable = true }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
-  const lost = outcome === MISSING;
+  const lost = outcome === MISSING, disputed = outcome === "clear" && row.answer === "yes", needed = lost || disputed;
   const close = async () => {
     setBusy(true);
     setProblem(null);
@@ -34,14 +33,14 @@ function Close({ row, event, onDone, searchable = true }) {
     setBusy(false);
   };
   return (
-    <form className="close" onSubmit={(e) => { e.preventDefault(); if (outcome && (!lost || note.trim()) && !busy) close(); }}>
+    <form className="close" onSubmit={(e) => { e.preventDefault(); if (outcome && (!needed || note.trim()) && !busy) close(); }}>
       <select value={outcome} onChange={(e) => setOutcome(e.target.value)} aria-label="What was done with the unit">
         <option value="">What was done?</option>
         {Object.entries(OUTCOMES).map(([key, words]) => <option key={key} value={key}>{words}</option>)}
         {searchable && <option value={MISSING}>Not found yet</option>}
       </select>
-      <input value={note} onChange={(e) => setNote(e.target.value)} aria-label={lost ? "Where you looked" : "A note for the record"} placeholder={lost ? "Where you looked (needed)" : "A note for the record (optional)"} />
-      <Button type="submit" isDisabled={!outcome || (lost && !note.trim())} isLoading={busy}>{lost ? "Note the search" : "Close the request"}</Button>
+      <input value={note} onChange={(e) => setNote(e.target.value)} aria-label={lost ? "Where you looked" : disputed ? "Why the recall doesn't apply" : "A note for the record"} placeholder={lost ? "Where you looked (needed)" : disputed ? "Why it doesn't apply (needed)" : "A note for the record (optional)"} />
+      <Button type="submit" isDisabled={!outcome || (needed && !note.trim())} isLoading={busy}>{lost ? "Note the search" : "Close the request"}</Button>
       {lost && <p className="small stuck">Its request stays open in Jira, or is reopened.</p>}
       {problem && <p className="problem stuck">{problem.problem}{problem.key && <> <Button onClick={() => router.open("/browse/" + problem.key)}>Open {problem.key} in Jira</Button></>}</p>}
     </form>
@@ -117,7 +116,7 @@ export function Record({ r }) {
               <tr key={u.unit.id}>
                 <td><span className="whole">{u.unit.tag}</span><br />{u.unit.type}, {u.unit.where}<br /><span className="whole">SN {u.unit.serial}</span></td>
                 <td><Answer answer={u.answer} /></td>
-                <td className="line">{u.quote ? <>{NEAR[u.quote.kind] && <span className="near-label">{NEAR[u.quote.kind]}</span>}{whole(u.quote.text.slice(0, u.quote.from))}<mark className={NEAR[u.quote.kind] ? "near" : undefined}>{whole(u.quote.text.slice(u.quote.from, u.quote.to))}</mark>{whole(u.quote.text.slice(u.quote.to))}</> : NO_LINE[u.answer] ?? "The list doesn't name this serial."}</td>
+                <td className="line">{u.quote ? <>{NEAR[u.quote.kind] && <span className="near-label">{NEAR[u.quote.kind]}</span>}{whole(u.quote.text.slice(0, u.quote.from))}<mark className={NEAR[u.quote.kind] ? "near" : undefined}>{whole(u.quote.text.slice(u.quote.from, u.quote.to))}</mark>{whole(u.quote.text.slice(u.quote.to))}</> : u.answer === "yes" ? why(u.answer, null, u.unit.serial) : NO_LINE[u.answer] ?? "The list doesn't name this serial."}</td>
                 <td>{u.task ? <><span className={u.task.outcome === MISSING ? "problem" : undefined}>{RECORDED[u.task.outcome]}</span>{u.task.note && <><br />{u.task.note}</>}<br /><span className="whole">{u.task.key}</span>{inJira(u.task) && <><br /><small>{inJira(u.task)}</small></>}</> : "Nothing to do: not on the recall's list"}</td>
                 <td>{u.task ? <>{u.task.by}<br />{date(u.task.at)}</> : ""}</td>
               </tr>
@@ -131,16 +130,16 @@ export function Record({ r }) {
 
 /** The record kept when a recall closed, read from where Records reads it. */
 function Kept({ event, at }) {
-  const [kept, error] = useCall("record", { event, at });
-  if (error) return <p className="problem">{error}</p>;
-  if (kept === undefined) return <Spinner />;
+  const [kept, error, reload] = useCall("record", { event, at });
+  if (error) return <Failed what="The record" error={error} again={reload} />;
+  if (kept === undefined) return <Loading>Loading the record…</Loading>;
   return kept ? <Record r={kept} /> : <p className="problem">The record kept when this recall closed couldn't be found.</p>;
 }
 
-function UnitRow({ u, event, onDone, shared }) {
+function UnitRow({ u, event, fda, onDone, shared }) {
   return (
     <article className="unit-row">
-      {shared ? <p className="shared"><Answer answer={u.answer} /> <Unit unit={u.unit} /></p> : <><p><Unit unit={u.unit} /></p><Verdict answer={u.answer} quote={u.quote} id={u.unit.serial} /></>}
+      {shared ? <p className="shared"><Answer answer={u.answer} /> <Unit unit={u.unit} /></p> : <><p><Unit unit={u.unit} /></p><Verdict answer={u.answer} quote={u.quote} id={u.unit.serial} fda={fda} /></>}
       {u.task && !u.task.outcome && u.task.answer && u.task.answer !== u.answer && <p className="small later">Opened under an earlier answer: {ANSWER[u.task.answer]}. {NO_LINE[u.answer] ? "Its Jira request keeps that answer." : "Its Jira request keeps that answer and stays open until someone says what was done."}</p>}
       {u.task && !u.task.outcome && u.task.answerWas && u.task.answer === u.answer && <p className="small later">Changed from {ANSWER[u.task.answerWas]} on {date(u.task.answerChanged)}. {COMMENT[u.task.comment](u.task)}</p>}
       {u.task && <TaskRow u={u} event={event} onDone={onDone} />}
@@ -170,9 +169,10 @@ export function RecallPage({ event, go }) {
   const [r, error, reload] = useCall("recall.page", { event });
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
-  if (error) return <p className="problem">{error}</p>;
-  if (r === undefined) return <Spinner />;
-  if (!r) return <p>None of your units is of a model this recall names.</p>;
+  const page = (shown) => <section className="recall-page"><p className="noprint"><Button appearance="subtle" onClick={() => go("recalls")}>← All recalls</Button></p>{shown}</section>;
+  if (error) return page(<Failed what="This recall" error={error} again={reload} />);
+  if (r === undefined) return page(<Loading>Loading the recall…</Loading>);
+  if (!r) return page(<p>None of your units is of a model this recall names.</p>);
   const mine = r.units.filter((u) => u.answer !== "no" || u.task), clear = r.units.filter((u) => u.answer === "no" && !u.task);
   const done = mine.filter((u) => u.task?.outcome), lost = mine.filter((u) => u.task && !u.task.outcome && u.task.searched).length;
   const tally = [...Object.keys(SHORT).map((o) => [done.filter((u) => u.task.outcome === o).length, SHORT[o]]), [lost, "not found yet"]].filter(([n]) => n);
@@ -185,16 +185,15 @@ export function RecallPage({ event, go }) {
     setBusy(false);
   };
   const ready = holds.length === 0;
-  return (
-    <section className="recall-page">
-      <p className="noprint"><Button appearance="subtle" onClick={() => go("recalls")}>← All recalls</Button></p>
+  return page(
+    <>
       {r.closed ? (r.savedRecord ? <Record r={r.savedRecord} /> : <Kept event={event} at={r.closed.closed_at} />) : (
         <div className="noprint">
           <div className="recall-top">
             <div>
               <h2 tabIndex={-1} ref={landing} title={r.product}>{device(r.product)}</h2>
               <p className="numbers"><RecallClass value={r.class} /> <b>{whole(r.lines.map((l) => l.number).join(", "))}</b></p>
-              <p className="firm">{r.firm} · posted {date(r.posted)} · <a href={r.fda} onClick={(e) => { e.preventDefault(); router.open(r.fda); }}>the FDA's page</a></p>
+              <p className="firm">{r.firm} · posted {date(r.posted)} · <FdaLink href={r.fda}>the FDA's page</FdaLink></p>
             </div>
             <div className="recall-header-actions">
               <Lozenge appearance={ready ? "success" : "inprogress"}>{ready ? "Ready to close" : r.reopened ? "Open again" : "Open"}</Lozenge>
@@ -212,10 +211,10 @@ export function RecallPage({ event, go }) {
           </div>
 
           <h3 className="tally">{count(mine.length, "unit")} to deal with{tally.length > 0 && <>: {tally.map(([n, words]) => `${n} ${words}`).join(", ")}{done.length + lost < mine.length ? `, ${mine.length - done.length - lost} open` : ""}</>}</h3>
-          {alike(mine).map(([first, ...rest]) => rest.length === 0 ? <UnitRow key={first.unit.id} u={first} event={event} onDone={reload} /> : (
+          {alike(mine).map(([first, ...rest]) => rest.length === 0 ? <UnitRow key={first.unit.id} u={first} event={event} fda={r.fda} onDone={reload} /> : (
             <section key={first.unit.id} className="unit-group">
               <p><b>The same line answers for these {rest.length + 1} units.</b> {whole(why(first.answer, first.quote, first.unit.serial))}</p>
-              <Quote quote={first.quote} />
+              <Evidence answer={first.answer} quote={first.quote} fda={r.fda} />
               {[first, ...rest].map((u) => <UnitRow key={u.unit.id} u={u} event={event} onDone={reload} shared />)}
             </section>
           ))}
@@ -228,6 +227,6 @@ export function RecallPage({ event, go }) {
           )}
         </div>
       )}
-    </section>
+    </>
   );
 }

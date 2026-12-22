@@ -1,10 +1,9 @@
 import Button from "@atlaskit/button/new";
 import Lozenge from "@atlaskit/lozenge";
-import Spinner from "@atlaskit/spinner";
 import React, { useEffect, useRef, useState } from "react";
 import { ANSWER } from "../../src/check/words.js";
 import { call, useCall } from "./api.js";
-import { RecallClass, count, date } from "./parts.jsx";
+import { Failed, Loading, RecallClass, count, date } from "./parts.jsx";
 
 const key = (l) => [l.maker, l.model, l.recall.number].join("|");
 
@@ -86,8 +85,8 @@ export function Names({ go, focus = "" }) {
       uncheckedRef.current.focus({ preventScroll: true });
     }
   }, [focus, data]);
-  if (error) return <p className="problem">{error}</p>;
-  if (!data) return <Spinner />;
+  if (error) return <Failed what="The model names" error={error} again={reload} />;
+  if (!data) return <Loading>Loading the model names…</Loading>;
   const { links, unplaced } = data;
   const say = async (l, pressed, name, payload) => {
     setBusy(key(l) + pressed);

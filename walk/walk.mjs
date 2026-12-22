@@ -1,4 +1,4 @@
-// Walks the judge's path through the app on a real site, and says what it saw at each step.
+// Walks a new admin's path through the app on a real site, and says what it saw at each step.
 //
 // It needs a browser tab that is signed in to the site as a Jira admin, with Playwright-style locators:
 //

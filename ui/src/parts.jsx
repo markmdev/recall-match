@@ -1,17 +1,41 @@
+import Button from "@atlaskit/button/new";
 import Lozenge from "@atlaskit/lozenge";
+import SectionMessage from "@atlaskit/section-message";
+import Spinner from "@atlaskit/spinner";
+import { router } from "@forge/bridge";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { ANSWER, where, why } from "../../src/check/words.js";
 import { paragraphs, stopsShort } from "./alike.js";
+import { LOST } from "./api.js";
 
 // quotes that show the recall's words beside the unit, not the unit itself on its list
 const NEUTRAL = new Set(["nearest", "outside", "missing", "gtin"]);
 
 const LOOK = { yes: "removed", check: "moved", no: "success", unnamed: "default", none: "default", gone: "default" };
 
-export const Answer = ({ answer }) => <Lozenge appearance={LOOK[answer]} isBold={answer === "yes"}>{ANSWER[answer]}</Lozenge>;
+export const Answer = ({ answer, children = ANSWER[answer] }) => <Lozenge appearance={LOOK[answer]} isBold={answer === "yes"}>{children}</Lozenge>;
+
+export const Loading = ({ children }) => <p className="loading" role="status"><Spinner label="" /> {children}</p>;
+
+/** A page or answer that didn't come: what couldn't be loaded, and a way to ask again. What the app itself said is shown as it said it. */
+export function Failed({ what, error, again }) {
+  const [busy, setBusy] = useState(false);
+  if (error !== LOST) return <p className="problem" role="alert">{error}</p>;
+  const retry = async () => { setBusy(true); await again(); setBusy(false); };
+  return (
+    <div className="failed" role="alert">
+      <SectionMessage appearance="warning" title={`${what} couldn't be loaded.`}>
+        <p>{error}</p>
+        <p className="row"><Button onClick={retry} isLoading={busy}>Try again</Button></p>
+      </SectionMessage>
+    </div>
+  );
+}
+
+export const FdaLink = ({ href, children }) => <a href={href} onClick={(e) => { e.preventDefault(); router.open(href); }}>{children}</a>;
 
 export const CLASS_WORDS = { I: "Class I", II: "Class II", III: "Class III" };
-export const RecallClass = ({ value }) => <Lozenge appearance={value === "I" ? "removed" : "default"}>{CLASS_WORDS[value] ?? "Not classed yet"}</Lozenge>;
+export const RecallClass = ({ value, quiet }) => <Lozenge appearance={value === "I" && !quiet ? "removed" : "default"}>{CLASS_WORDS[value] ?? "Not classed yet"}</Lozenge>;
 
 const JOINED = /([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/;
 
@@ -32,12 +56,18 @@ export function Quote({ quote }) {
   );
 }
 
+/** The recall's line for an answer. An Affected unit with no line to show gets the FDA's page in its place. */
+export function Evidence({ answer, quote, fda }) {
+  if (quote?.text) return <Quote quote={quote} />;
+  return answer === "yes" && fda ? <p><FdaLink href={fda}>Read the recall on the FDA's page</FdaLink></p> : null;
+}
+
 /** An answer with its reason and the recall's line. */
-export function Verdict({ answer, quote, id }) {
+export function Verdict({ answer, quote, id, fda, named }) {
   return (
     <div className="verdict">
-      <p><Answer answer={answer} /> <span>{whole(why(answer, quote, id))}</span></p>
-      <Quote quote={quote} />
+      <p><Answer answer={answer} /> <span>{whole(why(answer, quote, id, named))}</span></p>
+      <Evidence answer={answer} quote={quote} fda={fda} />
     </div>
   );
 }

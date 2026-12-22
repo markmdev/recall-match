@@ -12,8 +12,10 @@ import { fetch } from "@forge/api";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { kvs } from "@forge/kvs";
+import { has } from "../matcher/parse.js";
 import { openStore } from "../recalls/store.js";
 import { put, ready, rows } from "./db.js";
+import { fdaPage } from "./tasks.js";
 
 const PART = 200_000;
 export const codeHash = (code) => createHash("sha1").update(code).digest("hex");
@@ -126,7 +128,7 @@ function withReading(text, row) {
 }
 
 // WHY: Forge SQL caps each response at 4 MiB. JSON escaping can double the bytes of a stored part.
-const AT_ONCE = 700_000;
+const AT_ONCE = 600_000;
 
 async function siteTexts(numbers) {
   const parts = new Map(numbers.map((number) => [number, []]));
@@ -163,17 +165,24 @@ export async function allTexts() {
 export function brief(r) {
   const text = r.product.replace(/\s+/g, " ").trim();
   const product = text.length <= 220 ? text : text.slice(0, Math.max(0, text.lastIndexOf(" ", 219))) + "…";
-  return { number: r.number, event: r.event, class: r.class, posted: r.posted, firm: r.firm, product, id: r.id };
+  return { number: r.number, event: r.event, class: r.class, posted: r.posted, firm: r.firm, product, id: r.id, fda: fdaPage(r) };
+}
+
+const UMLAUTS = { ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
+const unaccented = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+// WHY: the FDA files Dräger as "Draeger", while a plain accent strip gives "Drager". Either spelling finds the recall.
+const spellings = (text) => (/^[\x00-\x7f]*$/.test(text) ? [text.toLowerCase()] : [unaccented(text), unaccented(text.normalize("NFC").toLowerCase().replace(/[äöüß]/g, (c) => UMLAUTS[c]))]);
+
+export function mentions(r, words, names = []) {
+  if (!names.every((name) => has(r.product, name))) return false;
+  const written = spellings(`${r.number} ${r.firm} ${r.product}`).join("\n");
+  return words.every((word) => spellings(word).some((spelled) => written.includes(spelled)));
 }
 
 /** Recalls whose number, firm or product holds every word asked for, newest first. */
-export function search(words, most = 25) {
-  const parts = words.toLowerCase().split(/\s+/).filter(Boolean);
-  const out = [];
-  for (const r of recalls().recalls) {
-    const hay = (r.number + " " + r.firm + " " + r.product).toLowerCase();
-    if (parts.every((p) => hay.includes(p))) out.push(r);
-  }
+export function search(parts, names, most = 25) {
+  const out = parts.length ? recalls().recalls.filter((r) => mentions(r, parts, names)) : [];
   out.sort((a, b) => (a.posted < b.posted ? 1 : a.posted > b.posted ? -1 : 0));
   return { total: out.length, recalls: out.slice(0, most).map(brief) };
 }

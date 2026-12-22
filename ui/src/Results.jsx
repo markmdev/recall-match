@@ -1,11 +1,10 @@
 import Button from "@atlaskit/button/new";
 import SectionMessage from "@atlaskit/section-message";
-import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useCallback, useEffect, useState } from "react";
 import { call, useCall } from "./api.js";
 import { Recalls } from "./Recalls.jsx";
-import { count, date } from "./parts.jsx";
+import { Failed, Loading, count, date } from "./parts.jsx";
 
 const kind = (unit) => (unit.type || unit.model || "unit").split(",")[0].toLowerCase();
 
@@ -63,11 +62,14 @@ function Pending({ r, go }) {
   );
 }
 
-function TheLine({ around }) {
+function TheLine({ around, go }) {
   const at = around.line - around.from;
   return (
     <aside className="the-line">
-      <h3>Your {kind(around.unit)} in {around.unit.where} is line {around.line.toLocaleString("en-US")} of a <span className="whole">{around.lines.toLocaleString("en-US")}-line</span> recall.</h3>
+      <div>
+        <h3>Your {kind(around.unit)} in {around.unit.where} is line {around.line.toLocaleString("en-US")} of a <span className="whole">{around.lines.toLocaleString("en-US")}-line</span> recall.</h3>
+        <p><Button onClick={() => go("recall:" + around.event)}>Open this recall</Button></p>
+      </div>
       <div className="text">
         <p className="head"><span>FDA recall {around.recall} · its own text</span><span>{count(around.lines, "line")}</span></p>
         <div className="body">
@@ -100,18 +102,27 @@ export function Results({ go, reloadHome, back }) {
   const [r, error, reload] = useCall("results");
   const [recalls, recallsError, reloadRecalls] = useCall("recalls.mine");
   const refresh = useCallback(() => { reload(); reloadRecalls(); reloadHome(); }, [reload, reloadRecalls, reloadHome]);
-  if (error) return <p className="problem">{error}</p>;
-  if (!r) return <Spinner />;
+  if (error) return <Failed what="Your recalls" error={error} again={reload} />;
+  if (!r) return <Loading>Loading your recalls…</Loading>;
   if (!r.setup) return <p className="row">No equipment list is loaded yet. <Button appearance="primary" onClick={() => go("setup")}>Go to Setup</Button></p>;
   // WHY: the queue is the recalls the app holds work for, which outlast the answers: a unit gone from the list leaves its recall's request behind.
-  if (!recalls && !recallsError) return <Spinner />;
+  if (!recalls && !recallsError) return <Loading>Loading your recalls…</Loading>;
   const work = new Map(r.first.list.map((recall) => [recall.event, recall.due])), queued = recalls?.length ?? 0;
+  const open = (recalls ?? []).filter((recall) => !recall.closed), closed = (recalls ?? []).filter((recall) => recall.closed);
+  const left = r.first.open.yes + r.first.open.check, dealt = r.found + r.look - left;
   const shared = (recalls ?? []).reduce((n, recall) => n + recall.yes + recall.check, 0) > r.found + r.look;
   return (
     <section className="results">
       <div className="row results-head">
-        {r.recalls > 0 ? (
-          <h2 className="headline">{count(r.found, "of your units is", "of your units are")} on a recall's list.{r.look > 0 && <><br />{count(r.look, "more needs", "more need")} a look.</>}</h2>
+        {left === 0 && r.tasks.open > 0 ? (
+          <h2 className="headline">{count(r.tasks.open, "open request still needs", "open requests still need")} an outcome recorded.</h2>
+        ) : left === 0 && work.size > 0 ? (
+          <h2 className="headline">{count(work.size, "recall still needs", "recalls still need")} a review.</h2>
+        ) : r.recalls > 0 ? (
+          <div className="headline-block">
+            <h2 className="headline">{left === 0 && dealt > 0 ? "Every unit on a recall is dealt with." : <>{count(r.first.open.yes, "of your units is", "of your units are")} on a recall's list.{r.first.open.check > 0 && <><br />{count(r.first.open.check, "more needs", "more need")} a look.</>}</>}</h2>
+            {dealt > 0 && <p className="lead">{left === 0 ? `${count(dealt, "unit")} in all.` : `${count(dealt, "unit is", "units are")} already dealt with.`}</p>}
+          </div>
         ) : queued > 0 ? (
           <h2 className="headline">No unit on your list is on a recall's list now.<br />{count(queued, "recall still has", "recalls still have")} requests from an earlier check.</h2>
         ) : !recallsError && (
@@ -126,15 +137,16 @@ export function Results({ go, reloadHome, back }) {
       {(recallsError || queued > 0) && (
         <div className="queue-grid">
           <div className="queue">
-            {recallsError ? <p className="problem">The list of recalls couldn't be read: {recallsError}</p> : (
+            {recallsError ? <Failed what="The list of recalls" error={recallsError} again={reloadRecalls} /> : (
               <>
-                <h3>{r.recalls > 0 ? `${count(queued, "recall names", "recalls name")} a model you own` : count(queued, "recall with requests", "recalls with requests")}</h3>
+                {open.length > 0 && <h3>{r.recalls > 0 ? `${count(open.length, "recall names", "recalls name")} a model you own` : count(open.length, "recall with requests", "recalls with requests")}</h3>}
                 {shared && <p className="small">Some units are on more than one recall.</p>}
-                <Recalls recalls={recalls} work={work} go={go} back={back} />
+                {open.length > 0 && <Recalls recalls={open} work={work} go={go} back={back} />}
+                {closed.length > 0 && <div className="closed-recalls"><h3>{count(closed.length, "closed recall")}</h3><Recalls recalls={closed} work={work} go={go} back={back} /></div>}
               </>
             )}
           </div>
-          {r.first.around && <TheLine around={r.first.around} />}
+          {r.first.around && <TheLine around={r.first.around} go={go} />}
         </div>
       )}
       <Rovo graph={r.graph} go={go} />

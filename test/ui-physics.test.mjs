@@ -192,6 +192,60 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
       assert.deepEqual(inflight, immediate);
     }));
 
+    await t.test("a failed check can only retry the model and serials still on screen", async () => {
+      const { context, page } = await open(1280, 800);
+      const sent = [], number = "Z-2170-2026";
+      try {
+        await page.route("**/invoke", (route) => {
+          const { name, payload } = route.request().postDataJSON();
+          if (name === "catch.ask") {
+            sent.push(payload);
+            if (sent.length <= 2) return route.fulfill({ status: 500, body: "connect ECONNREFUSED" });
+          }
+          return route.fallback();
+        });
+        await page.getByLabel("Recall number, maker, product, or serial").fill(number);
+        await page.locator(".found button", { hasText: number }).click();
+        const chip = (name) => page.getByRole("button", { name, exact: true });
+        const serials = page.getByLabel("Serial or lot numbers, one on a line"), retry = chip("Try again");
+        await chip("722221").click();
+        await serials.fill("181");
+        await chip("Check").click();
+        await retry.waitFor();
+        assert.doesNotMatch(await page.locator("main").innerText(), /ECONNREFUSED/);
+        await chip("722222").click();
+        assert.equal(await retry.count(), 0, "editing the question retires its failed attempt");
+        await chip("Check").click();
+        await retry.click();
+        await page.locator(".answers article").waitFor();
+        assert.deepEqual(sent, ["722221", "722222", "722222"].map((model) => ({ number, model, serials: ["181"] })));
+        assert.match(await page.locator(".answers").innerText(), /Look at this unit/i);
+        await serials.fill("358");
+        assert.equal(await page.locator(".answers").count(), 0);
+        await chip("Check").click();
+        await page.locator(".answers").getByText("Affected", { exact: true }).waitFor();
+        await page.locator(".asked input").fill("722221");
+        assert.equal(await page.locator(".answers").count(), 0);
+        const release = Promise.withResolvers();
+        await page.route("**/invoke", async (route) => {
+          if (route.request().postDataJSON().name === "catch.ask") await release.promise;
+          await route.fallback();
+        });
+        const checking = (req) => req.url().endsWith("/invoke") && req.postDataJSON().name === "catch.ask";
+        const pending = page.waitForRequest(checking), finished = page.waitForEvent("requestfinished", checking);
+        await serials.fill("181");
+        await chip("Check").click();
+        await pending;
+        await serials.fill("22");
+        release.resolve();
+        await finished;
+        await still(page);
+        assert.equal(await page.locator(".answers").count(), 0, "a late answer for 181 cannot reappear after editing the serial");
+      } finally {
+        await context.close();
+      }
+    });
+
     await t.test("unresolved IDs are named even if none in a batch matched", (t) => walked(t, 390, 844, async (page, broken) => {
       await tab(page, "Check a serial").click();
       const box = page.getByLabel("Recall number, maker, product, or serial");
@@ -205,11 +259,68 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
       await check(page, "a short ID with no match", broken);
     }));
 
+    await t.test("a product's name leads to its own recall, above anything read as a serial", (t) => walked(t, 390, 844, async (page, broken) => {
+      const box = page.getByLabel("Recall number, maker, product, or serial");
+      await box.fill("LIFEPAK 15");
+      const results = page.locator(".search");
+      await results.waitFor();
+      assert.match(await results.innerText(), /^Z-2065-2026/);
+      assert.doesNotMatch(await results.innerText(), /Affected|Azurion/);
+      await check(page, "a product's name searched on Setup", broken);
+      await box.fill("Servo-i 12345");
+      await page.getByText("No recall that mentions “Servo-i” lists 12345, but 2 other recalls may cover it.").waitFor();
+      assert.equal(await page.locator(".listed").count(), 0);
+      assert.match(await results.innerText(), /FDA recalls through [A-Z][a-z]+ \d+, \d{4}, and finding nothing doesn't clear a device/);
+      await check(page, "a serial only other recalls list", broken);
+      await page.getByRole("button", { name: "Check 12345 on its own" }).click();
+      await page.locator(".listed article", { hasText: "Z-2625-2026" }).getByText("Affected", { exact: true }).waitFor();
+      assert.equal(await box.inputValue(), "12345");
+      await box.fill("draeger 1234 ZZQ77");
+      await results.getByText(/No recall matched directly/).waitFor();
+      await check(page, "words, a short number and an unknown serial", broken);
+    }));
+
+    await t.test("a slow start says it is loading, and a failed call says so in words with a way to try again", async () => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await context.newPage();
+      const release = Promise.withResolvers(), down = new Set(["home"]);
+      await page.route("**/invoke", async (route) => {
+        const { name, payload } = route.request().postDataJSON();
+        if (name === "home") await release.promise;
+        if (down.has(name)) return route.fulfill({ status: 500, contentType: "text/plain", body: "connect ECONNREFUSED 10.0.0.1:443" });
+        return route.fulfill({ json: (await ask(name, payload ?? {})) ?? null });
+      });
+      const refused = async (says) => {
+        await page.getByText(says, { exact: true }).waitFor();
+        assert.doesNotMatch(await page.locator("main").innerText(), /500|ECONNREFUSED/);
+      };
+      const again = () => page.getByRole("button", { name: "Try again" }).click();
+      try {
+        await page.goto(address);
+        await page.getByText("Loading Recall Match…").waitFor();
+        release.resolve();
+        await refused("Recall Match couldn't be loaded.");
+        down.clear();
+        await again();
+        const box = page.getByLabel("Recall number, maker, product, or serial");
+        await box.waitFor();
+        down.add("recalls.search");
+        await box.fill("ASSH-0234");
+        await refused("The results couldn't be loaded.");
+        down.clear();
+        await again();
+        await page.locator(".listed article", { hasText: "Z-2207-2026" }).waitFor();
+      } finally {
+        await context.close();
+      }
+    });
+
     for (const [width, height] of SIZES) {
       await t.test(`${width}×${height}, before a list is loaded`, (t) => walked(t, width, height, async (page, broken) => {
         assert.equal(await landed(page), "Setup", "a fresh site lands on Setup");
+        const search = await page.getByLabel("Recall number, maker, product, or serial").boundingBox(), own = await page.getByRole("button", { name: "Check your own list" }).boundingBox();
+        if (own.y + own.height > height || search.y > own.y) broken.add(`the search at ${Math.round(search.y)} px and the list's button at ${Math.round(own.y)} px of ${height}`);
         const first = await page.locator("main").innerText();
-        assert.match(first, /Check your own list[\s\S]*How accurate is it\?[\s\S]*What leaves your site/);
+        assert.match(first, /FDA recalls through [A-Z][a-z]+ \d+, \d{4}[\s\S]*Check your own list[\s\S]*How accurate is it\?[\s\S]*What leaves your site/);
         assert.doesNotMatch(first, /missed|openFDA|Weekly FDA check|Teamwork Graph/, "nothing of the app's own workings before a list is loaded");
         for (const name of await page.locator("nav button, nav a").allInnerTexts()) {
           await tab(page, name).click();
@@ -283,6 +394,31 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
     assert.equal(records.length, 2, "two different recalls close");
     const [closed] = records;
     assert.equal(closed.lines[0].number, widest.lines[0].number, "the recall with the longest unit names closes, and its record is the one measured");
+
+    await t.test("closed recalls sit below the open ones, and a recall that can't be read keeps its way back", async () => {
+      const { context, page } = await open(1280, 800);
+      try {
+        const order = await page.locator("main tbody tr").evaluateAll((all) => all.map((row) => row.innerText.includes("Closed ")));
+        assert.equal(order.filter(Boolean).length, 2);
+        assert.deepEqual(order, [...order].sort(), "no open recall comes after a closed one");
+        assert.equal(await page.locator(".closed-recalls tbody tr").count(), 2);
+        const { first } = await ask("results");
+        assert.match(await page.locator(".headline").innerText(), new RegExp(`^${first.open.yes} of your units`));
+
+        await page.route("**/invoke", (route) => (route.request().postDataJSON().name === "recall.page" ? route.fulfill({ status: 500, contentType: "text/plain", body: "connect ECONNREFUSED" }) : route.fallback()));
+        await page.getByRole("button", { name: "Open this recall" }).click();
+        await page.getByText("This recall couldn't be loaded.").waitFor();
+        assert.doesNotMatch(await page.locator("main").innerText(), /500|ECONNREFUSED/);
+        await page.unroute("**/invoke");
+        await page.route("**/invoke", async (route) => { const { name, payload } = route.request().postDataJSON(); await route.fulfill({ json: (await ask(name, payload ?? {})) ?? null }); });
+        await page.getByRole("button", { name: "Try again" }).click();
+        await page.locator(".recall-top").getByText(first.around.recall).waitFor();
+        await page.getByRole("button", { name: "← All recalls" }).click();
+        await page.locator(".closed-recalls").waitFor();
+      } finally {
+        await context.close();
+      }
+    });
 
     await t.test("a delayed or refused weekly check never polls another job", (t) => walked(t, 1280, 800, async (page) => {
       const reply = Promise.withResolvers();
@@ -391,6 +527,38 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
         assert.ok(await row.isVisible(), `the open recall ${number} is in the queue with no current answers`);
         await row.click();
         await page.locator(".recall-page .unit-row", { hasText: key }).waitFor();
+      });
+    });
+
+    await t.test("an open request still needs an outcome when a corrected serial no longer matches", async (t) => {
+      const { site, ownUnits } = await import("../ui/dev/forge/site.js");
+      const { runCheck } = await import("../src/app/run.js");
+      assert.equal((await ask("setup.remove")).problem, undefined);
+      site.gone.clear();
+      const [schema] = await ask("own.lists"), [, type] = await ask("own.types", { schemaId: schema.id }), [project] = await ask("own.projects");
+      const fields = { serial: "serial", maker: "maker", model: "model" };
+      assert.equal((await ask("own.use", { schema, type, fields, project })).problem, undefined);
+      assert.equal((await ran()).failed, undefined);
+      const { first } = await ask("results");
+      const [pending, ...rest] = first.list.flatMap((e) => e.units.map((u) => ({ event: e.event, unit: u.unit.id })));
+      assert.equal(rest.length, 6);
+      for (const task of rest) assert.equal((await ask("task.close", { ...task, outcome: "removed", note: "" })).problem, undefined);
+      site.gone.add(pending.unit);
+      site.added.push({ ...ownUnits().find((u) => u.id === pending.unit), serial: "ZZZ99999X" });
+      await runCheck(async () => {});
+      const result = await ask("results");
+      assert.deepEqual(result.first.open, { yes: 0, check: 0 });
+      assert.deepEqual(result.tasks, { open: 1, closed: 6 });
+      assert.equal((await ask("recall.close", { event: pending.event })).problem, "1 unit still needs an outcome recorded.");
+      await walked(t, 1280, 800, async (page) => {
+        assert.ok(await page.getByRole("button", { name: "View 1 open request" }).isVisible());
+        assert.equal(await page.locator(".headline").innerText(), "1 open request still needs an outcome recorded.");
+        assert.equal((await ask("task.close", { ...pending, outcome: "clear", note: "The serial was corrected in Assets." })).problem, undefined);
+        await page.reload();
+        assert.equal(await page.locator(".headline").innerText(), "Every unit on a recall is dealt with.");
+        site.issues.get(result.first.list[0].units[0].task.key).done = false;
+        await page.reload();
+        assert.equal(await page.locator(".headline").innerText(), "1 recall still needs a review.");
       });
     });
   } finally {

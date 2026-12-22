@@ -183,6 +183,7 @@ resolver.define("task.close", withRecalls(guarded(seeing(async ({ payload }) => 
   if (!OUTCOMES[outcome]) return { problem: "Say what was done with the unit." };
   const [task] = await rows("SELECT issue_key, outcome FROM tasks WHERE unit_id = ? AND event = ?", String(unit), String(event));
   if (!task?.issue_key) return { problem: "This unit has no task for this recall." };
+  if (outcome === "clear" && !note && (await rows("SELECT 1 FROM answers WHERE unit_id = ? AND event = ? AND answer = 'yes'", String(unit), String(event))).length) return { problem: "This unit is on the recall's list. Say why the recall doesn't apply to it." };
   const person = await rest(asUser(), "GET", "/rest/api/3/myself"), by = person.displayName, at = now();
   // A unit gone from the list whose request is gone from Jira gets no new request: what was done is recorded here.
   let missing = false;

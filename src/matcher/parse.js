@@ -20,6 +20,7 @@ export const LABEL = new RegExp(
 const ITEM = new RegExp(String.raw`(?:${START}|(?<=[\n;]))[ \t]*\(?\d{1,3}[\).][ \t]+(?=\S)`, "gu");
 const GS1 = String.raw`\(?01\)\s*(\d{12,14})((?:\s*\(\d{2,4}\)[^(\s,;]+)*)|(?<![A-Za-z0-9])01(\d{14})(21|10)([A-Z0-9]{3,20})(?![A-Za-z0-9])`;
 const AI = /\((\d{2,4})\)([^(\s,;]+)/gu;
+const BARCODE_MODEL = /(?<![A-Za-z0-9.-])([A-Za-z.-]*\d[A-Za-z0-9.-]*)\s*[(\[](?=\s*\(01\)\s*\d{12,14}\s*\(\d{2,4}\))/gu;
 export const ALL = new RegExp(String.raw`${B}all${E}(?:\s+of)?(?:\s+the)?(?:\s+[A-Za-z.]+){0,3}?\s+(?:lots?|serials?|batch(?:es)?|units|devices|codes|s/n)${E}(?:\s*/\s*(?:lots?|serials?))?(?:\s+(?:numbers?|nos?${E}\.?|codes?))?([^.;\n]{0,70})`, "giu");
 const ALL_AFTER_LABEL = new RegExp(String.raw`((?:lots?|serials?|batch)(?:\s*/\s*(?:lot|serial))?(?:\s*(?:numbers?|nos?${E}\.?|codes?|#))?s?\s*[:#]?\s*)all${E}(?!\s*⟦)([^.;\n]{0,70})`, "giu");
 export const QUALIFIER = new RegExp(String.raw`${B}(up to|prior|before|after|below|above|between|from|manufactured|released|expir|beginning|starting|ending|through|thru|greater|less|since|within|with${E}|lower|higher|earlier|later|built|shipped|dated)`, "iu");
@@ -116,9 +117,19 @@ function headings(text, desc) {
 }
 
 /** Cuts the text into [kind, value, joined, at line start] pieces in order: item, head, id, model, udi, date, version. */
-function segments(text, desc = "") {
+function segments(text, desc, code) {
   const marks = [...text.matchAll(ITEM)].map((m) => [m.index, m.index + m[0].length, "item", ""]);
+  // WHY: a single FDA "Model Number [UDI]" heading can introduce several models, each followed by its own barcodes.
+  if (text.includes("(01)")) {
+    const groups = [...code.matchAll(BARCODE_MODEL)];
+    const positions = text === code ? groups : [...text.matchAll(BARCODE_MODEL)];
+    groups.forEach((m, n) => {
+      const at = positions[n].index;
+      marks.push([at, at, "model", "", "", { model: m[1], start: m.index, end: groups[n + 1]?.index ?? code.length }]);
+    });
+  }
   for (const m of text.matchAll(LABEL)) {
+    if (text[m.index - 1] === ")" && scannedKind(text, m.index)) continue;
     const kind = ["id", "model", "udi", "date", "version"].find((k) => m.groups[k]);
     marks.push([m.index, m.index + m[0].length, kind, m.groups.more || "", m[0]]);
   }
@@ -127,13 +138,13 @@ function segments(text, desc = "") {
   for (const mark of marks) if (!clean.length || mark[0] >= clean.at(-1)[1]) clean.push(mark);
   const out = [];
   if (!clean.length || clean[0][0] > 0) out.push(["head", clean.length ? text.slice(0, clean[0][0]) : text, "", true]);
-  clean.forEach(([s, e, kind, more, label], n) => {
+  clean.forEach(([s, e, kind, more, label, group], n) => {
     const next = n + 1 < clean.length ? clean[n + 1][0] : text.length;
     let at = s;
     while (at > 0 && (text[at - 1] === " " || text[at - 1] === "\t")) at--;
     // "No UDI" on a line of its own opens the next product as a UDI label does
     if (kind === "udi" && /(?:^|\n)[ \t]*no[ \t]+$/iu.test(text.slice(Math.max(0, at - 40), s))) at = text.lastIndexOf("\n", s - 1) + 1;
-    out.push([kind, text.slice(e, next), more, at === 0 || text[at - 1] === "\n", label ?? ""]);
+    out.push([kind, text.slice(e, next), more, at === 0 || text[at - 1] === "\n", label ?? "", group]);
   });
   // a product heading on a line of its own inside a list starts the next product: its lots are not the list's
   const heads = headings(text, desc);
@@ -205,13 +216,14 @@ export function parse(code, desc = "") {
     }
   };
 
-  for (let [kind, value, more, atStart, label] of segments(text, desc)) {
+  for (let [kind, value, more, atStart, label, group] of segments(text, desc, code)) {
     if (more.trim()) flags.push("a label joins several fields with slashes");
     if (kind === "item") { close(); kind = "head"; }
     else if (b.hasScope && /[A-Za-z0-9]/.test(value.replaceAll("⟦ALL⟧", ""))) {
       // after ids, a model or free text starts the next product; so does any label that opens a new line
       if (kind === "model" || (kind === "udi" && atStart) || (kind === "head" && tokens(value).some((t) => /\d/u.test(t) && t.length > 2))) close();
     }
+    if (group) b.group = group;
     b.text += " " + kind + ": " + value.replace(ALLCOND, "⟦ALLCOND⟧");
     if (value.includes("⟦ALLCOND")) flags.push("'all' with a condition");
     if (value.includes("⟦ALL⟧")) b.all = b.hasScope = true;
@@ -358,6 +370,8 @@ export function once(about, key, make) {
 /** The blocks of a parsed text that are about this model, or the answer when there are none to ask. */
 function blocksOf(parsed, model) {
   const { blocks } = parsed;
+  const grouped = blocks.filter((x) => x.group && x.group.model.toUpperCase() === model.toUpperCase());
+  if (grouped.length) return { mine: grouped, groups: grouped.map((x) => x.group) };
   let mine = blocks.filter((x) => has(x.text, model));
   if (!mine.length) {
     if (!has(parsed.desc, model)) return { answer: "no" };
@@ -377,7 +391,9 @@ function blocksOf(parsed, model) {
 /**
  * recall: { code }. A test of whether a place in its text can be a unit's own id: not a list's item number "(5)", and
  * not inside what a model or software version label gives ("Model Number: 722225", "Software Version: R3.1"), up to
- * the next label or blank line. A header joining several fields is not such a label.
+ * the next label or blank line; a version's words also end where another field starts ("PCT v2.0.0; Equipment ID: …").
+ * A header joining several fields is not such a label. A barcode's own serial or lot is one wherever it stands
+ * ("Model Number (UDI): 722063 ((01)00884838085275(21)122").
  */
 export function idPlace(recall) {
   return once(recall, "id places", () => {
@@ -392,9 +408,16 @@ export function idPlace(recall) {
       const last = marks[lo - 1];
       if (!last) return true;
       if (last[2] === "item") return at >= last[1];
-      return !(last[2] === "model" || last[2] === "version") || code.slice(last[1], at).includes("\n\n");
+      if (last[2] !== "model" && last[2] !== "version") return true;
+      return scannedKind(code, at) !== null || (last[2] === "model" ? /\n\n/u : /\n\n|;[^;:\n]*:/u).test(code.slice(last[1], at));
     };
   });
+}
+
+/** The kind a barcode gives the id at this place: "serial" after "(21)", "lot" after "(10)", else null. */
+export function scannedKind(code, at) {
+  const ai = /\((21|10)\)\s*$/u.exec(code.slice(Math.max(0, at - 6), at));
+  return ai && (ai[1] === "21" ? "serial" : "lot");
 }
 
 /**
@@ -402,9 +425,8 @@ export function idPlace(recall) {
  * the nearest lot or serial label before it says (up to another label or a blank line), else "unknown".
  */
 export function kindAt(recall, at) {
-  const { code } = recall;
-  const ai = /\((21|10)\)\s*$/u.exec(code.slice(Math.max(0, at - 6), at));
-  if (ai) return ai[1] === "21" ? "serial" : "lot";
+  const { code } = recall, scanned = scannedKind(code, at);
+  if (scanned) return scanned;
   const marks = once(recall, "id kinds", () => [...code.matchAll(LABEL)].map((m) => [m.index, m.index + m[0].length, m.groups.id && !m.groups.more?.trim() ? idKind(m[0]) : "unknown"]));
   let lo = 0, hi = marks.length;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (marks[mid][0] < at) lo = mid + 1; else hi = mid; }
