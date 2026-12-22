@@ -8,7 +8,6 @@ import { states } from "./jira.js";
 import { LIMIT_USD, used } from "./reader.js";
 import { brief, checkedUpTo, recalls, textOf } from "./recalls.js";
 import { ORDER, stillAsked, unitOf } from "./run.js";
-import { fdaPage } from "./tasks.js";
 
 export const parsed = (a) => ({ ...a, quote: a.quote ? JSON.parse(a.quote) : null });
 
@@ -93,14 +92,17 @@ async function firstThings(units, answers, tasks, jira) {
     const due = e.units.map((u) => u.task?.due).filter(Boolean).sort()[0] ?? null;
     return { ...brief(store.get([...e.numbers].sort()[0])), event: e.event, yes: e.yes, check: e.check, no: e.no, none: e.none, due, units: e.units };
   }).sort((a, b) => (CLASS_RANK[a.class] ?? 3) - (CLASS_RANK[b.class] ?? 3) || String(a.due ?? "9").localeCompare(String(b.due ?? "9")));
-  const top = list.flatMap((e) => e.units).find((u) => u.answer === "yes" && u.quote?.in !== "product" && u.quote?.lines > 1);
+  const top = list.flatMap((e) => e.units.map((u) => ({ ...u, event: e.event }))).find((u) => u.answer === "yes" && u.quote?.in !== "product" && u.quote?.lines > 1);
   let around = null;
   if (top) {
     const code = (await textOf(top.recall)).code.split("\n");
     const from = Math.max(1, Math.min(top.quote.line - 3, code.length - 6));
-    around = { unit: top.unit, recall: top.recall, line: top.quote.line, lines: top.quote.lines, from, text: code.slice(from - 1, from + 6).map((t) => t.replace(/\r/g, "")) };
+    around = { unit: top.unit, recall: top.recall, event: top.event, line: top.quote.line, lines: top.quote.lines, from, text: code.slice(from - 1, from + 6).map((t) => t.replace(/\r/g, "")) };
   }
-  return { list, around, done, clear };
+  const open = new Map();
+  for (const { unit: u, answer } of list.flatMap((e) => e.units)) if (ORDER[answer] > (open.get(u.id) ?? ORDER.no)) open.set(u.id, ORDER[answer]);
+  const left = (answer) => [...open.values()].filter((v) => v === ORDER[answer]).length;
+  return { list, around, done, clear, open: { yes: left("yes"), check: left("check") } };
 }
 
 /**
@@ -156,6 +158,7 @@ export async function looseLinks() {
 /**
  * The recalls that name a model on the hospital's list, with how their units stand. A recall shows as closed only
  * while Jira confirms every request recorded as done; otherwise it is reopened, and its record stays under Records.
+ * Closed recalls come last.
  * live: ask Jira (the Teamwork Graph needs only which recalls there are).
  */
 export async function myRecalls({ live = true } = {}) {
@@ -175,7 +178,7 @@ export async function myRecalls({ live = true } = {}) {
   return [...events.values()].map((e) => {
     const first = store.get([...e.numbers].sort()[0]);
     return { ...e, numbers: [...e.numbers].sort(), ...brief(first), closed: doubt.has(e.event) ? null : shut.get(e.event) ?? null, reopened: doubt.has(e.event) };
-  }).sort((a, b) => (rank[a.class] ?? 3) - (rank[b.class] ?? 3) || (a.posted < b.posted ? 1 : -1));
+  }).sort((a, b) => Boolean(a.closed) - Boolean(b.closed) || (rank[a.class] ?? 3) - (rank[b.class] ?? 3) || (a.posted < b.posted ? 1 : -1));
 }
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -243,8 +246,8 @@ export async function recallPage(event, { live = true } = {}) {
   const holds = live ? holdsOf(shown, jiraNow) : [];
   const current = closed[0] && !holds.length ? { ...closed[0], at: closed[0].closed_at } : null;
   return {
-    event, ...brief(first), reason: first.reason, action: (await textOf(first.number)).action ?? "", fda: fdaPage(first),
-    lines: numbers.map((n) => ({ ...brief(store.get(n)), fda: fdaPage(store.get(n)) })),
+    event, ...brief(first), reason: first.reason, action: (await textOf(first.number)).action ?? "",
+    lines: numbers.map((n) => brief(store.get(n))),
     // Closed only while Jira confirms it: a recall whose requests Jira no longer holds as done is open again, and
     // the record made when it closed stays under Records.
     closed: current, reopened: Boolean(closed[0] && holds.length),

@@ -1,17 +1,16 @@
 import Button from "@atlaskit/button/new";
 import EmptyState from "@atlaskit/empty-state";
 import Lozenge from "@atlaskit/lozenge";
-import Spinner from "@atlaskit/spinner";
 import React, { useMemo } from "react";
 import { useCall } from "./api.js";
-import { RecallClass, count, date, returnTo } from "./parts.jsx";
+import { Failed, Loading, RecallClass, count, date, returnTo } from "./parts.jsx";
 import { Record } from "./RecallPage.jsx";
 
 export function Records({ go, back }) {
   const land = useMemo(() => back && returnTo(back), [back]);
-  const [records, error] = useCall("records");
-  if (error) return <p className="problem">{error}</p>;
-  if (!records) return <Spinner />;
+  const [records, error, reload] = useCall("records");
+  if (error) return <Failed what="The records" error={error} again={reload} />;
+  if (!records) return <Loading>Loading the records…</Loading>;
   return (
     <section>
       <h2>Records</h2>
@@ -47,14 +46,14 @@ export function Records({ go, back }) {
 }
 
 export function KeptRecord({ event, at, go }) {
-  const [r, error] = useCall("record", { event, at });
-  if (error) return <p className="problem">{error}</p>;
-  if (r === undefined) return <Spinner />;
-  return (
-    <section className="recall-page">
-      <p className="noprint"><Button appearance="subtle" onClick={() => go("records")}>← All records</Button></p>
+  const [r, error, reload] = useCall("record", { event, at });
+  const page = (shown) => <section className="recall-page"><p className="noprint"><Button appearance="subtle" onClick={() => go("records")}>← All records</Button></p>{shown}</section>;
+  if (error) return page(<Failed what="The record" error={error} again={reload} />);
+  if (r === undefined) return page(<Loading>Loading the record…</Loading>);
+  return page(
+    <>
       {r?.sample && <p className="note"><b>Sample hospital.</b> This recall was closed on the sample hospital: its units are made up, and its requests in Jira went with the sample's service space if the sample has been removed since.</p>}
       {r ? <Record r={r} /> : <p>This record is no longer here.</p>}
-    </section>
+    </>
   );
 }

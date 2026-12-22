@@ -94,7 +94,7 @@ test("a unit Jira refused a request for is counted and shown, holds its recall o
   assert.equal((await call("results")).noRequest, 1);
   const page = await call("recall.page", { event: "99036" });
   assert.equal(page.units.find((u) => u.unit.id === units[0].id).noRequest, true);
-  for (const u of page.units.filter((u) => u.task && !u.task.outcome)) await call("task.close", { unit: u.unit.id, event: "99036", outcome: "clear" });
+  for (const u of page.units.filter((u) => u.task && !u.task.outcome)) await call("task.close", { unit: u.unit.id, event: "99036", outcome: "clear", note: "Its label shows another model." });
   assert.match((await call("recall.close", { event: "99036" })).problem, /1 unit has no request in Jira/);
 
   // The next check asks Jira again. With Jira still refusing, it finishes saying so, not as a plain success.

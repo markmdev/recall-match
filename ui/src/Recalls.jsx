@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { device } from "./device.js";
-import { RecallClass, count, returnTo } from "./parts.jsx";
+import { Answer, RecallClass, count, returnTo } from "./parts.jsx";
 
 const DAY = 86400000;
 const RANK = { I: 0, II: 1, III: 2 };
@@ -44,11 +44,11 @@ export function Recalls({ recalls, work, go, back }) {
           {rows.map((r) => {
             const open = () => go("recall:" + r.event), due = waits(r) ? work.get(r.event) : null, name = device(r.product);
             return (
-              <tr key={r.event} ref={back?.row === "recall:" + r.event ? land : undefined} className={"class-" + (r.class ?? "none")} tabIndex={0} role="link" aria-label={`Open recall ${r.numbers[0]}, ${name}`} onClick={open} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}>
-                <td><RecallClass value={r.class} /><b title={r.numbers.join(", ")}>{r.numbers[0]}{r.numbers.length > 1 && ` +${r.numbers.length - 1}`}</b></td>
+              <tr key={r.event} ref={back?.row === "recall:" + r.event ? land : undefined} className={r.closed ? "shut" : "class-" + (r.class ?? "none")} tabIndex={0} role="link" aria-label={`Open recall ${r.numbers[0]}, ${name}`} onClick={open} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}>
+                <td><RecallClass value={r.class} quiet={Boolean(r.closed)} /><b title={r.numbers.join(", ")}>{r.numbers[0]}{r.numbers.length > 1 && ` +${r.numbers.length - 1}`}</b></td>
                 <td title={r.product}><b>{name}</b><small>{r.firm}</small></td>
                 <td>
-                  {[[r.yes, "affected"], [r.check, "to look at"], [r.none, "no answer now"]].filter(([n]) => n).map(([n, word]) => <span key={word} className={"n " + word.split(" ")[0]}>{n} {word}</span>)}
+                  {[[r.yes, "affected", "yes"], [r.check, "to look at", "check"], [r.none, "no answer now"]].filter(([n]) => n).map(([n, word, answer]) => <span key={word} className="n">{answer && !r.closed ? <Answer answer={answer}>{n} {word}</Answer> : `${n} ${word}`}</span>)}
                   {r.yes + r.check + r.none === 0 && <span className="n">{r.no} clear</span>}
                 </td>
                 <td>{due ? <Due due={due} /> : <span className="n" aria-label="No due date">–</span>}</td>

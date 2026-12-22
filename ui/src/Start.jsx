@@ -3,6 +3,7 @@ import Spinner from "@atlaskit/spinner";
 import { router } from "@forge/bridge";
 import React, { useEffect, useState } from "react";
 import { call, useCall } from "./api.js";
+import { Lookup } from "./CatchOut.jsx";
 import { Own } from "./Own.jsx";
 import { count, date } from "./parts.jsx";
 
@@ -185,14 +186,12 @@ export function Start({ home, reload, go }) {
       ) : (
         <div className="setup-hero">
           <h2 className="claim">Recall Match checks the FDA's device recalls against your hospital's equipment list in Jira Service Management, down to the serial number.</h2>
-          <p className="lead">It opens a service desk request for each unit a recall's list names, with the recall's own words, and routes unclear matches to a person for review.</p>
+          {!own && <Lookup to={home.to} />}
+          <p className="lead">On your own list, it opens a service desk request for each unit a recall names, with the recall's own words, and routes unclear matches to a person for review.</p>
           {!home.admin ? (
-            <>
-              {home.setup?.hidden
-                ? <p><b>Recall Match checks an equipment list on this site.</b> Only Jira admins see its units, recalls and records. Check a serial is open to everyone.</p>
-                : <p><b>No equipment list is checked on this site yet.</b> A Jira admin chooses the list. Check a serial is open to everyone.</p>}
-              <div className="setup-actions"><Button appearance="primary" onClick={() => go("catch")}>Check a serial</Button></div>
-            </>
+            home.setup?.hidden
+              ? <p><b>Recall Match checks an equipment list on this site.</b> Only Jira admins see its units, recalls and records. The search above is open to everyone.</p>
+              : <p><b>No equipment list is checked on this site yet.</b> A Jira admin chooses the list. The search above is open to everyone.</p>
           ) : working ? (
             <ol className="steps">
               {(step || run?.kind === "load") && STEPS.map(([name, title], n) => {
@@ -207,8 +206,7 @@ export function Start({ home, reload, go }) {
             <>
               <div className="setup-actions">
                 <Button appearance="primary" onClick={() => setOwn(true)}>Check your own list</Button>
-                <Button onClick={() => go("catch")}>Check a serial</Button>
-                <Button appearance="subtle" onClick={load}>Load a sample hospital</Button>
+                <Button onClick={load}>Load a sample hospital</Button>
               </div>
               <p className="small">No list in Assets yet? The sample hospital is a 411-unit example list, removed with one click. A list needs a Jira admin, and Jira Service Management with Assets.</p>
             </>

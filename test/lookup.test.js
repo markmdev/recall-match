@@ -24,16 +24,70 @@ test("the serial just past a range is never called Affected", async () => {
   assert.ok(found.hits.every((h) => h.answer === "check"));
 });
 
-test("a maker beside a serial preserves its recall even with the wrong maker", async () => {
-  const at = async (words) => numbers((await look(words)).bySerial[0].hits);
-  assert.deepEqual(await at("heartsine 23D98124865J23"), ["Z-3120-2026"]);
-  assert.deepEqual(await at("zoll 23D98124865J23"), ["Z-3120-2026"]);
+test("a product's name with a number in it finds that product, and never another maker's unit with that serial", async () => {
+  const lifepak = await look("LIFEPAK 15");
+  assert.equal(lifepak.recalls[0].number, "Z-2065-2026");
+  assert.deepEqual(lifepak.bySerial, [{ serial: "15", total: 0, hits: [], others: 0, inName: true }]);
+  const ventilator = await look("Puritan Bennett 980");
+  assert.equal(ventilator.total, 0);
+  assert.deepEqual(ventilator.bySerial[0].hits, []);
+  assert.ok(ventilator.bySerial[0].others > 0);
+  const servo = await look("Servo-i 12345");
+  assert.deepEqual([servo.beside, servo.bySerial[0].hits, servo.bySerial[0].others], ["Servo-i", [], 2]);
+});
+
+test("a product's name beside one of its serials is answered for the serial", async () => {
+  const { bySerial } = await look("LIFEPAK 15 43166573");
+  assert.deepEqual(bySerial.map((s) => [s.serial, s.inName, s.hits.map((h) => [h.number, h.answer])]), [["15", true, []], ["43166573", false, [["Z-2065-2026", "yes"]]]]);
+});
+
+test("a model in a product name limits serial hits to that exact model", async () => {
+  const { beside, bySerial: [model, serial] } = await look("Atlan A350 ASSL-0354");
+  assert.equal(model.inName, true);
+  assert.deepEqual(serial.hits.map((h) => [h.number, h.answer]), []);
+  assert.equal(serial.others, 1);
+  assert.equal(beside, "Atlan A350");
+  const right = await look("Atlan A350 ASSH-0234");
+  assert.deepEqual(right.bySerial[1].hits.map((h) => [h.number, h.answer]), [["Z-2207-2026", "yes"]]);
+  assert.deepEqual((await look("Atlan A350XL ASSH-0234")).bySerial[1].hits.map((h) => h.number), []);
+  assert.deepEqual(numbers((await look("Atlan A350")).recalls), ["Z-2207-2026"]);
+});
+
+test("a model named beside a serial also restricts hits within a multi-model recall", async () => {
+  const { bySerial } = await look("Philips 722068 1047");
+  const hit = bySerial[1].hits.find((h) => h.number === "Z-2225-2026");
+  assert.deepEqual([hit?.model, hit?.answer, hit?.quote?.under], ["722068", "check", "722226"]);
+});
+
+test("a serial typed beside the wrong maker says another recall lists it, and typed alone finds it", async () => {
+  const at = async (words) => (await look(words)).bySerial[0];
+  const right = await at("heartsine 23D98124865J23"), wrong = await at("zoll 23D98124865J23");
+  assert.deepEqual([numbers(right.hits), right.others], [["Z-3120-2026"], 0]);
+  assert.deepEqual([numbers(wrong.hits), wrong.others], [[], 1]);
+  assert.deepEqual(numbers((await at(wrong.serial)).hits), ["Z-3120-2026"]);
+});
+
+test("a maker written with an umlaut finds the recalls the FDA files without one", async () => {
+  const all = numbers((await look("Draeger")).recalls);
+  for (const words of ["Dräger", "Dra\u0308ger", "DRÄGER"]) assert.deepEqual(numbers((await look(words)).recalls), all, words);
+  assert.deepEqual((await look("Dräger ASSH-0234")).bySerial[0].hits.map((h) => [h.number, h.answer]), [["Z-2207-2026", "yes"]]);
 });
 
 test("each of several serials is looked for, and too many are refused rather than skipped", async () => {
   const { bySerial } = await look("23D98124865J23, ZZZ99999X ASSH-0234");
   assert.deepEqual(bySerial.map((s) => [s.serial, numbers(s.hits)[0] ?? null]), [["23D98124865J23", "Z-3120-2026"], ["ZZZ99999X", null], ["ASSH-0234", "Z-2207-2026"]]);
   assert.match((await look(Array.from({ length: 21 }, (_, n) => `ZZ${10000 + n}`).join(" "))).problem, /up to 20 serials at a time\. You entered 21/);
+});
+
+test("missing serials in a pasted column never filter its other rows by product", async () => {
+  for (const missing of ["unknown", "N/A, na, None, TBD, missing, -"]) {
+    const { beside, bySerial } = await look(`23D98124865J23, ${missing}, ASSH-0234`);
+    assert.deepEqual(bySerial.flatMap((s) => s.hits.map((h) => [s.serial, h.number, h.answer])), [
+      ["23D98124865J23", "Z-3120-2026", "yes"], ["ASSH-0234", "Z-2207-2026", "yes"],
+    ]);
+    assert.equal(beside, "");
+  }
+  assert.deepEqual(numbers((await look("LIFEPAK 15 unknown")).recalls), ["Z-2065-2026"]);
 });
 
 test("words still find recalls by number, maker and product", async () => {
@@ -121,11 +175,10 @@ test("model names, recall numbers and a product GTIN alone yield no serial hits"
   }
 });
 
-test("a maker ranks hits without hiding an affected unit from another maker", async () => {
-  const { bySerial: [{ hits }] } = await look("Baxter 12345");
-  assert.equal(hits[0].number, "Z-0151-2027");
-  assert.ok(hits.some((h) => h.number === "Z-2625-2026" && h.answer === "yes"));
-  assert.ok(hits.some((h) => h.number === "Z-0151-2027" && h.answer === "check"));
+test("a maker's own hits come without another maker's Affected, which is counted beside them", async () => {
+  const { bySerial: [found] } = await look("Baxter 12345");
+  assert.deepEqual([found.hits.map((h) => [h.number, h.answer]), found.others], [[["Z-0151-2027", "check"]], 1]);
+  assert.ok((await look("12345")).bySerial[0].hits.some((h) => h.number === "Z-2625-2026" && h.answer === "yes"));
 });
 
 test("short IDs match list entries without matching fragments of a product or longer serial", async () => {

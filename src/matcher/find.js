@@ -1,3 +1,4 @@
+import { UNKNOWN } from "../check/words.js";
 import { listedIn } from "./decide.js";
 import { DASH, RANGE, barcode, bare, computable, dashRange, each, idKinds, inRange, isDate, norm } from "./parse.js";
 
@@ -8,10 +9,11 @@ export function serialsIn(text) {
   const serials = [], words = [];
   const parts = text.replace(LABELS, " ").match(/\(01\)\s*\d{12,14}(?:\s*\((?!01\))\d{2,4}\)\s*[^(\s,;]+)+|[^\s,;]+/gu);
   for (const typed of new Set(parts)) {
+    if (UNKNOWN.test(typed)) continue;
     const read = barcode(typed);
     if (read) serials.push({ typed, ids: [read.serial, read.lot].filter(Boolean) });
     else if (/\d/u.test(typed) && !RECALL_NUMBER.test(typed) && !isDate(typed)) serials.push({ typed, ids: [typed] });
-    else words.push(typed.toLowerCase());
+    else words.push(typed);
   }
   return { serials, words };
 }

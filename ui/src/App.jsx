@@ -4,6 +4,7 @@ import { useCall } from "./api.js";
 import { BrandMark } from "./BrandMark.jsx";
 import { CatchOut } from "./CatchOut.jsx";
 import { Names } from "./Names.jsx";
+import { Failed, Loading } from "./parts.jsx";
 import { RecallPage } from "./RecallPage.jsx";
 import { KeptRecord, Records } from "./Records.jsx";
 import { Results } from "./Results.jsx";
@@ -14,7 +15,7 @@ export function App() {
   const [home, error, reload] = useCall("home");
   const loaded = Boolean(home?.setup?.ready);
   if (page === "" && home) setPage(loaded ? "recalls" : "setup");
-  const pages = loaded
+  const pages = !home ? [] : loaded
     ? [["recalls", "Recalls"], ["names", "Model names"], ["records", "Records"], ["catch", "Check a serial"], ["accuracy", "Accuracy"], ["setup", "Setup"]]
     : [["setup", "Setup"], ["catch", "Check a serial"], ...(home?.records > 0 ? [["records", "Records"]] : []), ["accuracy", "Accuracy"]];
   const on = (key) => page === key || (key === "recalls" && page.startsWith("recall:")) || (key === "records" && page.startsWith("record:")) || (key === "names" && page.startsWith("names:"));
@@ -38,14 +39,14 @@ export function App() {
         <nav aria-label="Recall Match">{pages.map(([key, title]) => <button key={key} className={on(key) ? "on" : ""} aria-current={on(key) ? "page" : undefined} onClick={() => go(key)}>{title}</button>)}</nav>
       </header>
       <main>
-        {error && <p className="problem">The app could not load: {error}</p>}
+        {error ? <Failed what="Recall Match" error={error} again={reload} /> : !home && <Loading>Loading Recall Match…</Loading>}
         {page === "recalls" && <Results reloadHome={reload} go={go} back={place.current} />}
         {page === "setup" && home && <Start home={home} reload={reload} go={go} />}
         {(page === "names" || page.startsWith("names:")) && <Names go={go} focus={page.startsWith("names:") ? page.slice(6) : ""} />}
         {page.startsWith("recall:") && <RecallPage event={page.slice(7)} go={go} />}
         {page === "records" && <Records go={go} back={place.current} />}
         {page.startsWith("record:") && <KeptRecord event={page.slice(7).split("|")[0]} at={page.slice(7).split("|")[1]} go={go} />}
-        {page === "catch" && <CatchOut />}
+        {page === "catch" && home && <CatchOut to={home.to} />}
         {page === "accuracy" && <Accuracy home={home} go={go} />}
       </main>
     </div>

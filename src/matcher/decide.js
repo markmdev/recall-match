@@ -5,7 +5,7 @@
 // Code reads the recall's text where it can. Where it says it can't (parse's flags), a model's reading of the text
 // is used, and code has already checked that every id in that reading is written in the text.
 import { soleLimit } from "./limits.js";
-import { bare, beside, computable, fits, grouped, gtinOk, has, idPlace, inRange, isEnd, isDate, kindAt, match, norm, once, parse, tokens, versioned } from "./parse.js";
+import { bare, beside, blocksFor, computable, fits, grouped, gtinOk, has, idPlace, inRange, isEnd, isDate, kindAt, match, norm, once, parse, tokens, versioned } from "./parse.js";
 
 const names = (p, model) => (p.models ?? []).some((m) => has(String(m), model) || has(model, String(m)));
 
@@ -132,7 +132,8 @@ export function decide(recall, model, ident, reading = null, parsed = parse(reca
       // Code can't be trusted with this text and nobody else has read it: a model the recall names goes to a person.
       if (answer === "no" && has(recall.code + " " + recall.desc, model)) answer = "check";
       by = "code, unsure";
-    } else {
+    } else if (!blocksFor(parsed, model).groups) {
+      // WHY: a reading can pool sibling models under one heading even when the FDA separates their barcode lists.
       const theirs = matchReading(reading, recall, model, ident, parsed, kind);
       if (reading.short) { answer = theirs; by = "model"; }
       // A long list was shortened for the model, so it saw the text's shape and code saw every id: take the stronger.

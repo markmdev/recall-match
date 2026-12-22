@@ -3,7 +3,7 @@
 // highlight the unit in it.
 import { productsFor } from "./decide.js";
 import { limitSpan, soleLimit } from "./limits.js";
-import { ALL, CONDITION, DASH, LABEL, NOTE, PART, QUALIFIER, RANGE, bare, beside, blocksFor, computable, dashRange, each, fits, gtinOk, has, idPlace, inRange, kindAt, noUnits, norm, onListIf, once, tokens, versionWords } from "./parse.js";
+import { ALL, CONDITION, DASH, LABEL, NOTE, PART, QUALIFIER, RANGE, bare, beside, blocksFor, computable, dashRange, each, fits, gtinOk, has, idPlace, inRange, kindAt, noUnits, norm, onListIf, once, scannedKind, tokens, versionWords } from "./parse.js";
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 const span = (kind, start, end) => ({ kind, start, end });
@@ -33,15 +33,16 @@ function firstFrom(matches, from) {
  * The id as the text writes it: the same, with other leading zeros, or with other punctuation inside. Never a list's
  * item number or a part of a model's or software version's name ("(5) Model Number: 722225", "R3.1").
  */
-function listed(recall, ident, from, kind = null) {
-  const { code } = recall, i = norm(ident), place = idPlace(recall), can = (at) => place(at) && fits(kindAt(recall, at), kind) !== null;
+function listed(recall, ident, from, kind = null, groups = null) {
+  const { code } = recall, i = norm(ident), place = idPlace(recall);
+  const can = (at) => (!groups || (scannedKind(code, at) && groups.some((g) => at >= g.start && at < g.end))) && place(at) && fits(kindAt(recall, at), kind) !== null;
   const plain = new RegExp(`(?<![A-Za-z0-9])0*${escape(i)}(?![A-Za-z0-9])`, "giu");
   let m = firstFrom([...code.matchAll(plain)].filter((x) => can(x.index)), from);
   if (!m && bare(i).length >= 4) {
     const loose = new RegExp(`(?<![A-Za-z0-9])0*${[...bare(i)].map(escape).join("[^A-Za-z0-9\\s,;]?")}(?![A-Za-z0-9])`, "giu");
     m = firstFrom([...code.matchAll(loose)].filter((x) => can(x.index)), from);
   }
-  if (!m && i.length >= 5 && !kind) {      // inside a longer code, as a serial is inside a full UDI
+  if (!m && i.length >= 5 && !kind && !groups) {
     const at = code.toUpperCase().indexOf(i);
     if (at >= 0) return span("listed", at, at + i.length);
   }
@@ -108,6 +109,16 @@ const NOUN = { lot: "Lot", serial: "Serial" };
 
 function answered(recall, model, ident, answer, reading, parsed, kind) {
   const { code } = recall, from = once(recall, "start of " + model, () => modelStart(code, recall.desc, model)), i = norm(ident);
+  const groups = blocksFor(parsed, model).groups;
+  if (groups) {
+    if (answer === "yes") return listed(recall, ident, from, kind, groups);
+    reading = null;
+    const other = answer === "check" && under(parsed, i);
+    if (other && !groups.some((g) => g.model === other)) {
+      const { start, model: own } = groups[0];
+      return { ...span("elsewhere", start, start + own.length), own, under: other };
+    }
+  }
   const written = () => once(recall, "ranges", () => ranges(code));
   const mine = () => (reading ? productsFor(reading, recall, model, parsed) : []);
   if (answer === "yes") {
@@ -185,7 +196,7 @@ function nearest(recall, model, ident, reading, parsed, from) {
     if (x > i && (above === null || x < above)) above = x;
   }
   const near = closer(i, below, above);
-  const at = near ? listed(recall, near, from) : first ? listed(recall, first, from) : null;
+  const at = (near ?? first) && listed(recall, near ?? first, from, null, blocksFor(parsed, model).groups);
   return at && span(near ? "nearest" : "list", at.start, at.end);
 }
 
@@ -244,6 +255,7 @@ function undecided(recall, model, ident, reading, parsed, from, written, mine) {
 /** The product a block of the recall's text is about: its first code that isn't one of its lots or serials. */
 function under(parsed, i) {
   const x = parsed.blocks.find((b) => b.ids.has(i));
+  if (x?.group) return x.group.model;
   return x ? tokens(x.text.replace(/\b(?:head|model|udi|id|date|version):/gu, " ")).find((t) => /\d/u.test(t) && t.length >= 4 && !x.ids.has(norm(t)) && !gtinOk(t)) ?? null : null;
 }
 

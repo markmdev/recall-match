@@ -45,5 +45,5 @@ test("weekly multi-megabyte lists load in bounded SQL responses for search and a
   await cold.fresh();
   for (const [number, text] of added) assert.deepEqual(await cold.textOf(number), text);
   t.diagnostic(`Largest SQL response: ${Math.max(...sizes)} bytes`);
-  assert.ok(Math.max(...sizes) < 1_500_000);
+  assert.ok(Math.max(...sizes) <= 720_000);
 });
