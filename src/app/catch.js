@@ -104,6 +104,11 @@ export async function lookUp(words) {
   const typed = serialsIn(words);
   if (typed.serials.length > AT_A_TIME) return { problem: tooMany(typed.serials.length) };
   const names = typed.serials.filter((s) => inName(s, typed)).map((s) => s.typed);
+  const models = typed.words.length ? names : typed.serials.map((s) => s.typed).filter((s) => search([s], [s]).total);
   const parts = [...typed.words, ...typed.serials.map((s) => s.typed)];
-  return { ...search(parts, names), beside: [...typed.words, ...names].join(" "), bySerial: await bySerial(typed, names) };
+  const product = [...typed.words, ...models], direct = search(parts, names);
+  const serials = await bySerial(typed, names);
+  // WHY: An unlisted serial must not hide a product recall, or turn a product match into a serial hit.
+  const retry = !direct.total && product.length && product.length < parts.length && !serials.some((s) => s.total);
+  return { ...(retry ? search(product, models) : direct), beside: product.join(" "), bySerial: serials };
 }

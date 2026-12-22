@@ -18,6 +18,7 @@ import { done, notFound } from "./app/tasks.js";
 import { coverage, inJira, looseLinks, myRecalls, recallPage, record, results } from "./app/views.js";
 import { ward } from "./app/ward.js";
 import { reclassKept } from "./app/week.js";
+import { UNKNOWN } from "./check/words.js";
 
 const resolver = new Resolver();
 const queue = new Queue({ key: "jobs" });
@@ -66,7 +67,16 @@ resolver.define("home", async () => {
   };
 });
 
-resolver.define("recalls.search", withRecalls(({ payload }) => lookUp(String(payload?.words ?? ""))));
+resolver.define("recalls.search", withRecalls(async ({ payload }) => {
+  const words = String(payload?.words ?? "").trim();
+  // WHY: A tag can also be a public serial. Keep both searches, but only admins may read the equipment list.
+  if (words && !UNKNOWN.test(words) && (await kvs.get("setup"))?.ready && await isAdmin(asUser())) {
+    const units = await rows("SELECT DISTINCT serial, model FROM units WHERE LOWER(tag) = LOWER(?)", words);
+    const tagged = units.map((u) => ({ serial: u.serial?.trim(), model: u.model })).filter((u) => u.serial?.toLowerCase() !== words.toLowerCase());
+    if (tagged.length) return { ...await lookUp(words), assetSerials: tagged.filter((u) => u.serial && !UNKNOWN.test(u.serial)) };
+  }
+  return lookUp(words);
+}));
 resolver.define("recalls.form", withRecalls(({ payload }) => recallForForm(String(payload?.number ?? ""))));
 resolver.define("catch.examples", () => Promise.all(EXAMPLES.map(async (e) => ({ ...e, recall: await recallForForm(e.recall) }))));
 resolver.define("catch.ask", withRecalls(({ payload }) => catchOut(payload ?? {})));

@@ -40,10 +40,30 @@ function Found({ found, words, to, pick, alone, again }) {
   if (found?.words !== words) return <p className="small" role="status">Looking through the recalls…</p>;
   if (found.problem) return <Failed what="The results" error={found.problem} again={again} />;
   const listed = found.bySerial.filter((s) => s.total), missed = found.bySerial.filter((s) => !s.total && !s.others && !s.inName).map((s) => s.serial);
-  const none = !found.total && !listed.length, aside = found.bySerial.some((s) => s.others || s.inName);
+  const none = !found.total && !listed.length;
   const through = `This covers FDA recalls through ${date(to)}, and finding nothing doesn't clear a device.`;
+  let message = "";
+  if (missed.length) {
+    message = found.beside
+      ? `${missed.join(", ")} ${missed.length === 1 ? "isn't" : "aren't"} listed by serial.`
+      : `No recall lists ${missed.join(", ")}. Search ${missed.length === 1 ? "its" : "their"} maker or model too.`;
+  } else if (none) {
+    message = found.beside && !found.bySerial.length ? `No recall mentions “${found.beside}”.` : "No recall matched directly.";
+  }
+  if (found.total && found.beside && found.bySerial.some((s) => !s.inName && !s.total)) {
+    message += ` Showing recalls that mention “${found.beside}”.`;
+  }
+  if (none && missed.length && found.beside) message += ` No recall mentions “${found.beside}”.`;
   return (
     <div className="search">
+      {found.assetSerials ? (
+        <p className="small" role="status">
+          {whole(words.trim())} is an asset tag on your list.{" "}
+          {found.assetSerials.length ? found.assetSerials.map(({ serial, model }) => (
+            <button type="button" className="toggle" key={serial} onClick={() => alone(`${model} ${serial}`)}>Check serial {whole(serial)}</button>
+          )) : `No serial is recorded for this tag. ${through}`}
+        </p>
+      ) : message && <p className={none ? "searched" : "small"} role="status">{message} {through}</p>}
       {found.total > 0 && (
         <ul className="found">
           {found.recalls.map((r) => (
@@ -52,9 +72,6 @@ function Found({ found, words, to, pick, alone, again }) {
           {found.total > found.recalls.length && <li className="more">{count(found.total, "recall")} match. These are the newest {found.recalls.length}; add a word to narrow it.</li>}
         </ul>
       )}
-      {missed.length > 0 || (none && !aside) ? (
-        <p className={none ? "searched" : "small"} role="status">{missed.length > 0 && `${missed.join(", ")}: `}No recall matched directly — search by recall number, maker, or product first, then check your serial against its FDA list. {through}</p>
-      ) : none && <p className="searched" role="status">No recall matched directly. {through}</p>}
       {found.bySerial.map((s) => (
         <React.Fragment key={s.serial}>
           {s.total > 0 && <Listed {...s} pick={pick} />}

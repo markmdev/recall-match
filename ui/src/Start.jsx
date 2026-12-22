@@ -208,7 +208,7 @@ export function Start({ home, reload, go }) {
                 <Button appearance="primary" onClick={() => setOwn(true)}>Check your own list</Button>
                 <Button onClick={load}>Load a sample hospital</Button>
               </div>
-              <p className="small">No list in Assets yet? The sample hospital is a 411-unit example list, removed with one click. A list needs a Jira admin, and Jira Service Management with Assets.</p>
+              <p className="small">No list in Assets yet? The sample hospital is a 411-unit example list you can remove at any time. A list needs a Jira admin, and Jira Service Management with Assets.</p>
             </>
           )}
         </div>

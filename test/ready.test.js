@@ -37,6 +37,32 @@ const closeOne = async () => {
   return closed;
 };
 
+test("only a Jira admin can look up an exact asset tag on the current list", async () => {
+  const search = (words) => call("recalls.search", { words, admin: true });
+  const before = await search("BME-20001");
+  await loadSample();
+  try {
+    const admin = await search("BME-20001");
+    site.admin = false;
+    assert.deepEqual(await search("BME-20001"), before, "the public answer reveals nothing about a loaded unit");
+    assert.equal((await search("ASSH-0234")).bySerial[0].hits[0].number, "Z-2207-2026", "public serial search stays open");
+    site.admin = true;
+    assert.deepEqual(admin.assetSerials, [{ serial: "ASSH-0234", model: "Atlan A350" }]);
+    const [{ serial, model }] = (await search("BME-20367")).assetSerials;
+    assert.ok((await search(`${model} ${serial}`)).recalls.some((r) => r.number === "Z-1646-2026"), "a unit under a recall that lists no serials still leads to it");
+    assert.deepEqual((await search(" bme-20001 ")).assetSerials, admin.assetSerials);
+    assert.equal((await search("BME-2000")).assetSerials, undefined);
+    await run("UPDATE units SET tag = serial WHERE tag = ?", "BME-20001");
+    const same = await search("ASSH-0234");
+    assert.equal(same.assetSerials, undefined, "a serial used as its own tag must not prompt the same search again");
+    assert.equal(same.bySerial[0].hits[0].answer, "yes");
+  } finally {
+    site.admin = true;
+    await call("setup.remove");
+  }
+  assert.deepEqual(await search("BME-20001"), before);
+});
+
 test("only a Jira admin confirms a model name, takes one back, runs or loads, sees how a run went, or closes a recall's record", async () => {
   await loadSample();
   const panda = { maker: "GE Healthcare", model: "Panda iRes", recall: "Z-2358-2026" };

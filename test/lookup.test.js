@@ -37,8 +37,28 @@ test("a product's name with a number in it finds that product, and never another
 });
 
 test("a product's name beside one of its serials is answered for the serial", async () => {
-  const { bySerial } = await look("LIFEPAK 15 43166573");
+  const { bySerial, recalls } = await look("LIFEPAK 15 43166573");
+  assert.deepEqual(recalls, [], "the serial's answer takes precedence over a product search");
   assert.deepEqual(bySerial.map((s) => [s.serial, s.inName, s.hits.map((h) => [h.number, h.answer])]), [["15", true, []], ["43166573", false, [["Z-2065-2026", "yes"]]]]);
+});
+
+for (const [product, serial, recall] of [
+  ["Draeger Atlan A350", "ASSH-0999", "Z-2207-2026"],
+  ["alaris pump", "14567890", "Z-3080-2026"],
+  ["HeartSine", "11D98124865J23", "Z-3120-2026"],
+]) {
+  test(`an unlisted serial keeps the recalls for ${product} without claiming a serial hit`, async () => {
+    const result = await look(`${product} ${serial}`);
+    assert.ok(numbers(result.recalls).includes(recall), recall);
+    assert.deepEqual(result.recalls, (await look(product)).recalls);
+    assert.deepEqual(result.bySerial.filter((s) => !s.inName).map((s) => [s.serial, s.hits]), [[serial, []]]);
+  });
+}
+
+test("a model typed without its maker keeps its recall beside an unlisted serial", async () => {
+  const result = await look("A350 ASSH-0999");
+  assert.deepEqual(numbers(result.recalls), ["Z-2207-2026"]);
+  assert.ok(result.bySerial.every((s) => !s.total));
 });
 
 test("a model in a product name limits serial hits to that exact model", async () => {
