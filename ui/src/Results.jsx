@@ -102,7 +102,7 @@ export function Results({ go, reloadHome, back }) {
   const [r, error, reload] = useCall("results");
   const [recalls, recallsError, reloadRecalls] = useCall("recalls.mine");
   const refresh = useCallback(() => { reload(); reloadRecalls(); reloadHome(); }, [reload, reloadRecalls, reloadHome]);
-  if (error) return <Failed what="Your recalls" error={error} again={reload} />;
+  if (error) return <Failed what="Your recalls" error={error} again={refresh} />;
   if (!r) return <Loading>Loading your recalls…</Loading>;
   if (!r.setup) return <p className="row">No equipment list is loaded yet. <Button appearance="primary" onClick={() => go("setup")}>Go to Setup</Button></p>;
   // WHY: the queue is the recalls the app holds work for, which outlast the answers: a unit gone from the list leaves its recall's request behind.

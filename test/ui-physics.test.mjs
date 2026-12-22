@@ -246,6 +246,30 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
       }
     });
 
+    await t.test("an unlisted serial shows the product recall without a verdict", (t) => walked(t, 390, 844, async (page, broken) => {
+      await page.getByLabel("Recall number, maker, product, or serial").fill("Draeger Atlan A350 ASSH-0999");
+      const results = page.locator(".search");
+      const status = await results.getByRole("status").innerText();
+      assert.match(status, /ASSH-0999.*serial.*Draeger Atlan A350/);
+      assert.match(status, /FDA recalls through [A-Z][a-z]+ \d+, \d{4}.*doesn't clear a device/);
+      assert.doesNotMatch(await results.innerText(), /Affected|Not affected|No recall matched directly/i);
+      const recall = results.getByRole("button", { name: /Z-2207-2026/ });
+      assert.match(await recall.innerText(), /Class I/i);
+      await check(page, "a model with an unlisted serial", broken);
+      await recall.click();
+      await page.locator(".asked h3", { hasText: "Z-2207-2026" }).waitFor();
+    }));
+
+    await t.test("a product miss names the search and keeps the coverage warning", (t) => walked(t, 1280, 800, async (page) => {
+      await page.getByLabel("Recall number, maker, product, or serial").fill("ResMed AirSense");
+      const status = await page.locator(".search [role=status]").innerText();
+      assert.match(status, /No recall mentions “ResMed AirSense”/);
+      assert.doesNotMatch(status, /search by recall number|search its maker/i);
+      await page.getByLabel("Recall number, maker, product, or serial").fill("ResMed AirSense 12345678");
+      assert.match(await page.locator(".search [role=status]").innerText(), /12345678 isn't listed by serial\. No recall mentions “ResMed AirSense”/);
+      assert.match(status, /FDA recalls through [A-Z][a-z]+ \d+, \d{4}.*doesn't clear a device/);
+    }));
+
     await t.test("unresolved IDs are named even if none in a batch matched", (t) => walked(t, 390, 844, async (page, broken) => {
       await tab(page, "Check a serial").click();
       const box = page.getByLabel("Recall number, maker, product, or serial");
@@ -276,7 +300,7 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
       await page.locator(".listed article", { hasText: "Z-2625-2026" }).getByText("Affected", { exact: true }).waitFor();
       assert.equal(await box.inputValue(), "12345");
       await box.fill("draeger 1234 ZZQ77");
-      await results.getByText(/No recall matched directly/).waitFor();
+      assert.match(await results.getByRole("status").innerText(), /ZZQ77/);
       await check(page, "words, a short number and an unknown serial", broken);
     }));
 
@@ -320,6 +344,7 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
         const search = await page.getByLabel("Recall number, maker, product, or serial").boundingBox(), own = await page.getByRole("button", { name: "Check your own list" }).boundingBox();
         if (own.y + own.height > height || search.y > own.y) broken.add(`the search at ${Math.round(search.y)} px and the list's button at ${Math.round(own.y)} px of ${height}`);
         const first = await page.locator("main").innerText();
+        assert.match(first, /The sample hospital is a 411-unit example list you can remove at any time\./);
         assert.match(first, /FDA recalls through [A-Z][a-z]+ \d+, \d{4}[\s\S]*Check your own list[\s\S]*How accurate is it\?[\s\S]*What leaves your site/);
         assert.doesNotMatch(first, /missed|openFDA|Weekly FDA check|Teamwork Graph/, "nothing of the app's own workings before a list is loaded");
         for (const name of await page.locator("nav button, nav a").allInnerTexts()) {
@@ -338,7 +363,9 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
       assert.match(await hit.innerText(), /Affected[\s\S]*23D98124865J23 is on the recall's list/);
       await check(page, "a serial looked up", broken);
       await box.fill("ZZZ99999X");
-      await page.getByText("No recall matched directly — search by recall number, maker, or product first, then check your serial against its FDA list.").waitFor();
+      const status = await page.locator(".search [role=status]").innerText();
+      assert.match(status, /No recall lists ZZZ99999X\. Search its maker or model too\./);
+      assert.match(status, /FDA recalls through [A-Z][a-z]+ \d+, \d{4}.*doesn't clear a device/);
       assert.doesNotMatch(await page.locator(".search").innerText(), /Affected|Not affected/);
       await box.fill("23D98124865J23");
       await hit.getByRole("button").click();
@@ -353,6 +380,41 @@ test("the page holds its shape, answers the keyboard and lands on the work, at e
 
     for (const step of ["list", "project", "start"]) assert.equal((await ask("sample.step", { step })).problem, undefined);
     assert.equal((await ran()).failed, undefined, "the sample hospital loads");
+    await t.test("one press checks the serial behind a loaded asset tag", (t) => walked(t, 390, 844, async (page, broken) => {
+      await tab(page, "Check a serial").click();
+      await page.getByLabel("Recall number, maker, product, or serial").fill("BME-20001");
+      const results = page.locator(".search");
+      assert.match(await results.innerText(), /asset tag.*ASSH-0234/i);
+      assert.doesNotMatch(await results.innerText(), /No recall/);
+      await check(page, "an asset tag", broken);
+      await results.getByRole("button", { name: /ASSH-0234/ }).click();
+      await results.locator(".listed article", { hasText: "Z-2207-2026" }).getByText("Affected", { exact: true }).waitFor();
+      await page.getByLabel("Recall number, maker, product, or serial").fill("BME-20367");
+      await results.getByRole("button", { name: /Check serial/ }).click();
+      await results.getByRole("button", { name: /Z-1646-2026/ }).waitFor();
+    }));
+
+    await t.test("one Try again recovers both the headline and the recall list", async () => {
+      const { context, page } = await open(1280, 800);
+      try {
+        await tab(page, "Check a serial").click();
+        const failOnce = new Set(["results", "recalls.mine"]);
+        await page.route("**/invoke", (route) => failOnce.delete(route.request().postDataJSON().name)
+          ? route.fulfill({ status: 500, body: "Offline" }) : route.fallback());
+        await tab(page, "Recalls").click();
+        await page.getByText("Your recalls couldn't be loaded.").waitFor();
+        await still(page);
+        assert.equal(failOnce.size, 0);
+        await page.getByRole("button", { name: "Try again" }).click();
+        await page.locator(".headline").waitFor();
+        await still(page);
+        assert.equal(await page.getByRole("alert").count(), 0);
+        assert.ok(await page.locator(".queue tbody tr").count() > 0);
+      } finally {
+        await context.close();
+      }
+    });
+
     const recalls = await Promise.all((await ask("recalls.mine")).map((r) => ask("recall.page", { event: r.event })));
     const strip = recalls.find((r) => r.lines.some((l) => l.number === "Z-3132-2026"));
     for (const [width, height] of SIZES) {
